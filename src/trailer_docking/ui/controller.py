@@ -1382,6 +1382,16 @@ class AppController:
             lines.append(
                 f"Run {run['run']} (seed {run['seed']}): {tests or 'not tested'}"
             )
+            for result in run.get("evaluation", ()):
+                if "median_final_dock_distance_m" in result:
+                    distance = result["median_final_dock_distance_m"]
+                    aligned = result["aligned_within_1_m"]
+                    total = result["diagnostic_episodes"]
+                    lines.append(
+                        f"  {result['backend']} validation: "
+                        f"median final {distance:.2f} m,"
+                        f" aligned within 1 m {aligned}/{total}"
+                    )
         return lines
 
     def test_result_lines(self) -> tuple[str, ...]:

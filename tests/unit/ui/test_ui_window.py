@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from math import radians
 from pathlib import Path
+from time import monotonic, sleep
 from types import SimpleNamespace
 from typing import Any
 
@@ -245,6 +246,111 @@ def test_model_browser_discovers_and_selects_previous_checkpoint(window: Any) ->
     )
     assert window._policy_file.get() == checkpoint.as_posix()
     assert window._evaluation_target.get() == "Saved PPO model"
+
+
+def test_2d_ppo_training_save_and_replay(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("stable_baselines3")
+    from tkinter import filedialog
+
+    def wait_while_busy() -> None:
+        deadline = monotonic() + 45.0
+        while window.controller.busy:
+            window.root.update()
+            assert monotonic() < deadline, window.controller.training_status_lines()
+            sleep(0.01)
+        window._refresh()
+
+    controller = window.controller
+    window._training_backend.set("2d")
+    window._timesteps.set("128")
+    window._max_episode_steps.set("40")
+    window._checkpoint_interval.set("64")
+    window._evaluation_episodes.set("1")
+    window._ppo_vars["n_steps"].set("64")
+    window._ppo_vars["batch_size"].set("32")
+    window._ppo_vars["n_epochs"].set("1")
+    window._train_button.invoke()
+    assert controller.training_active
+    wait_while_busy()
+
+    assert controller.training_progress.status == "finished"
+    assert window._shown_state.simulation_time > 0
+    checkpoint = controller.latest_checkpoint
+    assert checkpoint is not None and checkpoint.is_file()
+    assert controller.training_progress.episodes > 0
+    assert checkpoint.name in window._training_status.get("1.0", "end")
+    assert window._training_status.cget("state") == "disabled"
+    assert checkpoint in window._saved_policy_paths.values()
+    window._displays.select(window._metrics_frame)
+    window._refresh()
+    assert window._metrics_view._dock.lines
+    assert "Mean reward terms" in window._metrics_view._summary.get("1.0", "end")
+    assert "median final" in window._training_status.get("1.0", "end")
+    assert window._metrics_view._lateral_curve.lines
+    assert window._metrics_view._dock_curve.lines
+    metrics_view = window._metrics_view
+    metrics_view._pages.select(metrics_view._learning_page)
+    window._refresh()
+    rolling_success = metrics_view._learning_axes[1, 0].lines[0]
+    assert list(rolling_success.get_xdata()) == [
+        episode.timesteps for episode in controller.episode_history
+    ]
+    assert len(metrics_view._learning_axes[1, 1].lines) == 2
+    metrics_view._learning_x_axis.set("Training episodes")
+    window._refresh()
+    assert list(metrics_view._learning_axes[1, 0].lines[0].get_xdata()) == list(
+        range(1, len(controller.episode_history) + 1)
+    )
+    assert (
+        len(list(controller.output_root.glob("artifacts/*/tracking_run1_2d.csv"))) == 1
+    )
+
+    bundle_path = controller.output_root / "export.dockpolicy.zip"
+    monkeypatch.setattr(filedialog, "asksaveasfilename", lambda **_: str(bundle_path))
+    window._export_button.invoke()
+    assert bundle_path.is_file()
+    monkeypatch.setattr(filedialog, "askopenfilename", lambda **_: str(bundle_path))
+    window._on_load_result()
+    assert window._evaluation_target.get() == "Loaded portable model"
+    window._test_backend.set("2d")
+    window._episodes.set("1")
+    window._test_button.invoke()
+    wait_while_busy()
+    assert controller.test_status == "finished"
+    assert len(controller.test_results) == 1
+    assert controller.test_results[0].steps <= 40
+    assert controller.test_results[0].diagnostics is not None
+    assert not window.errors
+
+
+def test_reward_curves_use_the_loaded_scenario(window: Any) -> None:
+    window.controller.load_scenario(
+        "configs/scenarios/open_dock_arc_30_convex_drift_v1.yaml"
+    )
+    window._displays.select(window._metrics_frame)
+    window._refresh()
+    view = window._metrics_view
+    configured, previous = view._lateral_curve.lines
+    assert configured.get_ydata()[130] == pytest.approx(-0.80)
+    assert previous.get_ydata()[130] == pytest.approx(-0.16)
+    assert view._dock_curve.lines[0].get_ydata()[100] == pytest.approx(-0.02)
+
+
+def test_paper_preset_shows_gaussian_curves_and_active_reward_controls(
+    window: Any,
+) -> None:
+    window.controller.load_scenario(
+        "configs/scenarios/open_dock_arc_30_paper_gaussian_v1.yaml"
+    )
+    window._displays.select(window._metrics_frame)
+    window._refresh()
+    view = window._metrics_view
+    assert view._lateral_curve.lines[0].get_ydata()[100] == pytest.approx(1.0)
+    assert view._lateral_curve.lines[0].get_ydata()[130] == pytest.approx(0.697676326)
+    assert window._reward_entries["path_lateral_weight"].instate(["disabled"])
+    assert window._reward_entries["reward_progress"].instate(["!disabled"])
 
 
 def test_clicking_the_map_places_boxes_only_while_placing(window: Any) -> None:

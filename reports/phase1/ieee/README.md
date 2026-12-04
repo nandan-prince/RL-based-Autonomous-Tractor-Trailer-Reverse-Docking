@@ -117,3 +117,25 @@ The two Phase 1 controller runs are deterministic, perturbed straight-path
 acceptance tests. They prove end-to-end closed-loop integration and do not
 constitute the planned randomized controller comparison. The report states
 this distinction explicitly.
+
+The gentle-curve PPO transfer pilot has a
+[paired summary](../../../results/20261126-1942_comparison_gentle-curve-ppo-transfer-pilot/summary.json)
+and [per-episode metrics](../../../results/20261126-1942_comparison_gentle-curve-ppo-transfer-pilot/metrics.csv).
+It uses the 100k checkpoint selected in the 2D gentle-curve study.
+
+To reproduce the recorded MuJoCo replays from the repository root, run
+`.venv/bin/python reports/phase1/make_mujoco_replay_videos.py`. The script
+uses the exported 100k policy bundle and the saved transfer-pilot episode
+set. It writes a fixed-start PPO replay, a perturbed-start PPO replay, and
+an aligned zero-steering baseline under `artifacts/mujoco_replays/`.
+MuJoCo offscreen rendering needs access to the macOS graphics context.
+Use `--output-dir` with a fresh directory to keep previous recordings.
+
+Extract the Phase 2 figure from the existing perturbed-start MP4:
+
+~~~bash
+.venv/bin/python reports/phase1/make_mujoco_replay_videos.py \
+  --report-montage reports/phase1/ieee/figures/mujoco_ppo_perturbed_transfer.png
+~~~
+
+Extraction reads the encoded frames and can run without a graphics context.

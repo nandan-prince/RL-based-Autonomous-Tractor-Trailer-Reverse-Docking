@@ -88,3 +88,87 @@ at $10^{-4}$ for 60,000 steps. Success, straight-approach tracking,
 maximum articulation, and steering-rate effort will be evaluated on
 the same validation starts. Both the intervention and matched
 gated-only control have been evaluated on the validation starts.
+
+The balanced-tracking pilot reuses the same one-sided $30^\circ$ route,
+120,000-step initialization, validation starts, and 60,000-step budget.
+The intervention caps positive progress at the nominal one-step
+progress reward, balances it with a bounded cross-track cost, and adds
+a symmetric, bounded lateral correction term. The gated-only arm
+retains its previous reward. Compare steering and tracking outcomes on
+identical episodes, since raw returns differ under the two objectives.
+
+The pose-reward pilot uses a factorial comparison with the balanced
+reward as its baseline. The two factors are a $10^\circ$--$20^\circ$
+linear gate on positive progress and a dock-pose shaping term of up
+to 40 points. The shaping term rewards changes in proximity, dock
+heading, and articulation together. Its score returns to zero when
+the vehicle leaves the scoring region or reaches a terminal event.
+All four arms use the same weights-only initialization, training budget,
+and validation poses and paths. Replay metrics include the closest
+safe approach with dock heading error at most $15^\circ$ and
+articulation at most $20^\circ$, separately from the final dock error.
+
+For subsequent runs, training and deterministic evaluation log the minimum
+and terminal rear-point distance, minimum distance at a safe aligned pose,
+mean absolute cross-track error, peak articulation, and undiscounted totals
+for each reward term, with earned and lost amounts recorded separately.
+Alignment requires at most $15^\circ$ of dock-heading
+error and $20^\circ$ articulation. Recovery is a return to within
+$0.3\,\mathrm{m}$ of the reference after an error exceeding $0.5\,\mathrm{m}$.
+For arc references with an explicit straight approach, segment means use
+only steps in the relevant segment, and absent segments are recorded as
+missing. Training traces describe behavior under exploration. Checkpoint
+comparisons use deterministic evaluation over matched starts.
+
+The convex-drift preset tests a steeper lateral state cost on the same
+$30^\circ$ route. The cost is quadratic through $0.6\,\mathrm{m}$ of
+absolute tail deviation and grows linearly with the matching derivative
+outside that interval. A small squared rear-point distance cost gives the
+spatial terms a joint minimum at the dock. The heading gate,
+near-dock shaping, and terminal rewards are carried over. The
+trajectory-state method of \cite{yan2024trajectory} also assigns its
+highest tracking reward at zero error, using Gaussian shaping. This
+preset tests a convex penalty with a steeper far-error response.
+
+The Gaussian reward condition implements the tracking component of
+\cite[Eq.~17]{yan2024trajectory} using tractor heading error, trailer heading
+error, and rear-point lateral error, with an identity weight matrix in radians
+and metres. Equation~16 leaves the travel-distance term unspecified. We use
+signed reference progress at 10 points per metre and retain our explicit
+terminal rewards. This condition uses the same $30^\circ$ route, observations,
+fixed reverse speed, and steering-rate action. The Gaussian condition is a
+reward intervention; the paper's steering-angle action and trajectory-state
+predictor are outside this comparison.
+
+A separate sensitivity condition narrows only the trailer path-heading
+factor to a Gaussian standard deviation of $10^\circ$ ($W_{22}\approx16.414$
+with heading in radians). Conditional on perfect tractor alignment and
+zero cross-track error, this factor is approximately 0.61 at $10^\circ$
+and 0.14 at $20^\circ$. The tractor-heading and lateral terms,
+signed progress, terminal rewards, and validation starts are held fixed.
+
+An alignment-weighted progress condition reuses the narrower Gaussian
+tracking score $G$. Positive signed path progress is multiplied by $G$,
+negative progress keeps its original coefficient, and the standalone
+Gaussian reward is replaced by a per-step cost of $0.20(1-G)$.
+Terminal rewards and scenario geometry match the narrower Gaussian
+condition. This experiment tests whether tying progress to alignment
+reduces the incentive to extend poorly tracked episodes.
+
+The proximity condition retains alignment-weighted progress and adds the
+stepwise change in a radial dock potential
+$30\max(0,1-d/(2\,\mathrm{m}))$, where $d$ is the Euclidean distance
+from the trailer's rear docking point to the target. Position alone
+determines this term, so a lateral approach can earn shaping. Leaving the
+region or ending without success reverses previously accrued shaping in the
+undiscounted return. Docking still requires the standard pose and footprint
+criteria and earns the separate 100-point bonus.
+
+The learning dashboard reports trailing 50-episode means of return, duration
+in control steps, and success, alongside lateral and heading tracking errors.
+New logs store both episode index and cumulative environment steps. Signed
+lateral, tractor-heading, and trailer-heading errors are retained at each
+control step during campaign evaluation for comparison with the tracking
+plots in \cite{yan2024trajectory}. The paper uses mixed budget terminology,
+while its public example requests 500,000 environment steps
+\cite{yanTrajectoryCode}.

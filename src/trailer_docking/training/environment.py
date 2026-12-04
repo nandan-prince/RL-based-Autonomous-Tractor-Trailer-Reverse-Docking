@@ -39,6 +39,7 @@ from trailer_docking.paths.planners import plan_reference
 from trailer_docking.paths.reference import ReferencePath
 from trailer_docking.simulators.kinematic import KinematicSimulator
 from trailer_docking.training.config import validate_backend
+from trailer_docking.training.metrics import EpisodeMetrics
 
 OUTCOME_SUCCESS = "success"
 OUTCOME_TIME_LIMIT = "time_limit"
@@ -104,6 +105,7 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
         self._reference_planner = self.scenario.planner
         self._obstacle_layout: int | None = None
         self._steps = 0
+        self._metrics = EpisodeMetrics(None, arc=False)
         self.built: BuiltScenario = self.scenario.build()
         # The task's own fingerprints describe the base specifications only;
         # this one also covers every override, start range, and randomization.
@@ -306,6 +308,13 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
         observation, info = self.task_env.reset(seed=seed, options=chosen)
         self._annotate(info, resolved)
         self._steps = 0
+        arc = self._reference_planner in ("quarter_arc", "arc_30")
+        straight_length = None
+        if arc:
+            straight_length = self.reference_path.segment_lengths[0]
+        elif self._reference_planner == "centerline":
+            straight_length = self.reference_path.length
+        self._metrics = EpisodeMetrics(straight_length, arc=arc)
         if self.on_route is not None:
             self.on_route(self.task_env.path)
         self._publish(force_frame=True)
@@ -317,6 +326,11 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
         observation, reward, terminated, truncated, info = self.task_env.step(action)
         self._annotate(info, self._resolved_episode)
         self._steps += 1
+        self._metrics.observe(
+            info, self.task_env.tracking.lateral_error, self.state.articulation_angle
+        )
+        if terminated or truncated:
+            info["episode_diagnostics"] = self._metrics.finish(info)
         self._publish(force_frame=terminated or truncated)
         return (
             self._policy_observation(observation),

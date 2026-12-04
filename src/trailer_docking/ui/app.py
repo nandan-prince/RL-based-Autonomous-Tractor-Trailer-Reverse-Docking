@@ -23,6 +23,7 @@ from collections.abc import Callable, Sequence
 from math import degrees, isfinite, radians
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
+from tkinter.scrolledtext import ScrolledText
 from typing import Any
 
 from trailer_docking.core.config import ConfigurationError
@@ -103,6 +104,13 @@ TRAINING_REWARD_KEYS = (
     "reward_heading_improvement",
     "reward_articulation",
     "reward_steering_rate",
+    "reward_success",
+    "reward_collision",
+    "reward_jackknife",
+    "reward_out_of_bounds",
+)
+GAUSSIAN_REWARD_KEYS = (
+    "reward_progress",
     "reward_success",
     "reward_collision",
     "reward_jackknife",
@@ -340,6 +348,7 @@ class DockingApp:
         self._rendered_3d_size: tuple[int, int] | None = None
         self._resize_3d_after_id: str | None = None
         self._shown_results: tuple[str, ...] = ()
+        self._shown_training_status = ""
         self._parameter_vars: dict[str, tk.StringVar] = {}
         self._saved_policy_paths: dict[str, Path] = {}
         self._last_model_refresh_checkpoint: str | None = None
@@ -385,6 +394,11 @@ class DockingApp:
         self._displays.add(self._view_frame, text="Top-down (2D and 3D runs)")
         self._frame_3d = ttk.Frame(self._displays)
         self._displays.add(self._frame_3d, text="3D view (MuJoCo)")
+        from trailer_docking.ui.metrics_view import TrainingMetricsView
+
+        self._metrics_frame = ttk.Frame(self._displays)
+        self._displays.add(self._metrics_frame, text="Training metrics")
+        self._metrics_view = TrainingMetricsView(self._metrics_frame)
         self._image_3d = ttk.Label(
             self._frame_3d,
             anchor=tk.CENTER,
@@ -937,7 +951,7 @@ class DockingApp:
         self._training_entries.append(normalize)
 
         rewards.columnconfigure(1, weight=1)
-        self._reward_entries: list[ttk.Entry] = []
+        self._reward_entries: dict[str, ttk.Entry] = {}
         specs = {spec.key: spec for spec in PARAMETERS}
         for row, key in enumerate(TRAINING_REWARD_KEYS):
             spec = specs[key]
@@ -946,12 +960,15 @@ class DockingApp:
             )
             entry = ttk.Entry(rewards, textvariable=self._parameter_vars[key], width=14)
             entry.grid(row=row, column=1, sticky=tk.EW, pady=1)
-            self._reward_entries.append(entry)
-        ttk.Label(
+            self._reward_entries[key] = entry
+        self._reward_mode = ttk.Label(
             rewards,
-            text="These are the effective coefficients saved with the run.",
             style="Muted.TLabel",
-        ).grid(row=len(TRAINING_REWARD_KEYS), column=0, columnspan=2, sticky=tk.W)
+            wraplength=300,
+        )
+        self._reward_mode.grid(
+            row=len(TRAINING_REWARD_KEYS), column=0, columnspan=2, sticky=tk.W
+        )
 
         buttons = ttk.Frame(tab)
         buttons.pack(fill=tk.X, pady=(10, 8))
@@ -977,14 +994,15 @@ class DockingApp:
         self._export_button.pack(side=tk.LEFT)
         self._progress = ttk.Progressbar(tab, mode="determinate", maximum=1.0)
         self._progress.pack(fill=tk.X)
-        self._training_text = tk.StringVar()
-        ttk.Label(
+        self._training_status = ScrolledText(
             tab,
-            textvariable=self._training_text,
-            justify=tk.LEFT,
-            anchor=tk.NW,
-            wraplength=320,
-        ).pack(fill=tk.BOTH, expand=True, pady=(6, 0))
+            width=37,
+            height=5,
+            wrap=tk.WORD,
+            font="TkDefaultFont",
+            state=tk.DISABLED,
+        )
+        self._training_status.pack(fill=tk.BOTH, expand=True, pady=(6, 0))
 
     def _build_test_tab(self, notebook: ttk.Notebook) -> None:
         tab = ttk.Frame(notebook, padding=8)
@@ -1566,8 +1584,13 @@ class DockingApp:
             # Reward fields are part of the scenario contract consumed by the
             # environment. Apply exactly the fields shown on the training tab
             # before creating the immutable training configuration.
+            reward_keys = (
+                GAUSSIAN_REWARD_KEYS
+                if self.controller.built.task.gaussian_tracking_weights
+                else TRAINING_REWARD_KEYS
+            )
             self.controller.apply_parameters(
-                {key: self._parameter_vars[key].get() for key in TRAINING_REWARD_KEYS}
+                {key: self._parameter_vars[key].get() for key in reward_keys}
             )
             backends = tuple(
                 name
@@ -1740,9 +1763,22 @@ class DockingApp:
     def _refresh(self) -> None:
         controller = self.controller
         self._refresh_view()
+        if self._displays.select() == str(self._metrics_frame):
+            built = controller.built
+            self._metrics_view.show_reward_configuration(
+                built.task, built.dock.geometry.interior_width
+            )
+            self._metrics_view.refresh(controller.episode_history)
 
-        training = controller.training_status_lines()
-        self._training_text.set("\n".join(training))
+        training = "\n".join(controller.training_status_lines())
+        if training != self._shown_training_status:
+            scroll_top = self._training_status.yview()[0]
+            self._training_status.configure(state=tk.NORMAL)
+            self._training_status.delete("1.0", tk.END)
+            self._training_status.insert("1.0", training)
+            self._training_status.configure(state=tk.DISABLED)
+            self._training_status.yview_moveto(scroll_top)
+            self._shown_training_status = training
         progress = controller.training_progress
         fraction = 0.0
         if progress is not None and progress.total_timesteps > 0:
@@ -1786,7 +1822,6 @@ class DockingApp:
             *self._test_backend_buttons.values(),
             *self._policy_buttons.values(),
             *self._training_entries,
-            *self._reward_entries,
             *self._test_entries,
             self._policy_file_entry,
             self._browse_button,
@@ -1797,6 +1832,18 @@ class DockingApp:
         )
         for controlled_widget in controlled_widgets:
             controlled_widget.configure(state=idle_state)
+        weights = controller.built.task.gaussian_tracking_weights
+        for key, entry in self._reward_entries.items():
+            entry.configure(
+                state=tk.DISABLED
+                if weights and key not in GAUSSIAN_REWARD_KEYS
+                else idle_state
+            )
+        self._reward_mode.configure(
+            text=f"Gaussian tracking weights from the scenario YAML {weights}"
+            if weights
+            else ""
+        )
         evaluations_enabled = False
         try:
             evaluations_enabled = int(self._evaluation_episodes.get()) > 0

@@ -7,14 +7,16 @@ wrapper are all tested through the same function.
 
 from __future__ import annotations
 
+import csv
 import io
 import time
 import zipfile
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field, fields
 from math import hypot, sqrt
 from pathlib import Path
+from statistics import median
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -30,6 +32,7 @@ from trailer_docking.evaluation.episodes import ResolvedEpisode
 from trailer_docking.evaluation.scenarios import Scenario
 from trailer_docking.training.config import validate_backend
 from trailer_docking.training.methods import ControllerFactory
+from trailer_docking.training.metrics import DIAGNOSTIC_COLUMNS, EpisodeDiagnostics
 
 if TYPE_CHECKING:
     from trailer_docking.training.environment import EnvironmentFactory
@@ -65,11 +68,20 @@ class EpisodeResult:
     episode_fingerprint: str = ""
     # Wall-clock time differs between identical rollouts.
     mean_policy_time_ms: float = field(default=0.0, compare=False)
+    diagnostics: EpisodeDiagnostics | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON/YAML-compatible representation."""
 
-        return asdict(self)
+        row = {
+            item.name: getattr(self, item.name)
+            for item in fields(self)
+            if item.name != "diagnostics"
+        }
+        row.update(dict.fromkeys(DIAGNOSTIC_COLUMNS))
+        if self.diagnostics is not None:
+            row.update(self.diagnostics.csv_row())
+        return row
 
 
 def straight_reverse_policy(observation: np.ndarray) -> np.ndarray:
@@ -209,6 +221,7 @@ def run_docking_test(
     should_stop: Callable[[], bool] | None = None,
     controller_factory: ControllerFactory | None = None,
     resolved_episodes: Sequence[ResolvedEpisode] | None = None,
+    tracking_csv: Path | None = None,
 ) -> list[EpisodeResult]:
     """Run ``episodes`` episodes of ``policy`` and return their results.
 
@@ -252,7 +265,25 @@ def run_docking_test(
     )
     results: list[EpisodeResult] = []
     action_size = int(np.prod(env.action_space.shape or (1,)))
+    tracking_stream = None
     try:
+        tracking_writer = None
+        if tracking_csv is not None:
+            tracking_stream = tracking_csv.open("x", encoding="utf-8", newline="")
+            tracking_writer = csv.writer(tracking_stream)
+            tracking_writer.writerow(
+                (
+                    "episode",
+                    "seed",
+                    "episode_fingerprint",
+                    "step",
+                    "time_s",
+                    "path_progress_m",
+                    "lateral_error_m",
+                    "tractor_heading_error_rad",
+                    "trailer_heading_error_rad",
+                )
+            )
         for index in range(episodes):
             if stopping():
                 break
@@ -298,6 +329,20 @@ def run_docking_test(
                 total_reward += float(reward)
                 steps += 1
                 state = env.state
+                if tracking_writer is not None:
+                    tracking_writer.writerow(
+                        (
+                            index,
+                            episode_seed,
+                            info.get("episode_fingerprint", ""),
+                            steps,
+                            state.simulation_time,
+                            info["path_progress"],
+                            env.task_env.tracking.lateral_error,
+                            env.task_env.tracking.tractor_heading_error,
+                            env.task_env.tracking.trailer_heading_error,
+                        )
+                    )
                 point = env.built.vehicle.trailer.rear_face(state.trailer_pose)
                 path_length += hypot(point.x - previous.x, point.y - previous.y)
                 previous = point
@@ -324,9 +369,12 @@ def run_docking_test(
                     episode_seed=info.get("episode_seed", episode_seed),
                     episode_fingerprint=str(info.get("episode_fingerprint", "")),
                     mean_policy_time_ms=1000.0 * policy_seconds / steps,
+                    diagnostics=info.get("episode_diagnostics"),
                 )
             )
     finally:
+        if tracking_stream is not None:
+            tracking_stream.close()
         env.close()
     return results
 
@@ -387,4 +435,25 @@ def summarize(results: Sequence[EpisodeResult]) -> dict[str, float | int]:
     outcomes = Counter(r.outcome for r in results)
     for name in sorted(outcomes):
         summary[f"outcome_{name}"] = outcomes[name]
+    diagnostics = [
+        result.diagnostics for result in results if result.diagnostics is not None
+    ]
+    if diagnostics:
+        aligned = [
+            item.closest_aligned_dock_distance_m
+            for item in diagnostics
+            if item.closest_aligned_dock_distance_m is not None
+        ]
+        summary["diagnostic_episodes"] = len(diagnostics)
+        summary["median_final_dock_distance_m"] = median(
+            item.final_dock_distance_m for item in diagnostics
+        )
+        summary["aligned_within_1_m"] = sum(distance <= 1.0 for distance in aligned)
+        summary["drifted_episodes"] = sum(item.drifted for item in diagnostics)
+        summary["recovered_episodes"] = sum(item.recovered for item in diagnostics)
+        graded = [item for item in diagnostics if item.full_rig_success is not None]
+        if graded:
+            full_rig_successes = sum(item.full_rig_success is True for item in graded)
+            summary["full_rig_successes"] = full_rig_successes
+            summary["full_rig_success_rate"] = full_rig_successes / len(graded)
     return summary

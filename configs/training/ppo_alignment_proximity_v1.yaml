@@ -1,0 +1,11 @@
+scenario: configs/scenarios/open_dock_arc_30_alignment_proximity_v1.yaml
+training:
+  purpose: arc30-alignment-proximity
+  backend: 2d
+  seed: 0
+  total_timesteps: 12000000
+  max_episode_steps: 50000
+  learning_rate: 0.0001
+  checkpoint_interval: 20000
+  evaluation_episodes: 20
+  evaluation_backends: [2d]

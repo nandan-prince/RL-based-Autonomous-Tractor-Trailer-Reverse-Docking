@@ -1,4 +1,5 @@
 import csv
+import json
 import time
 
 import numpy as np
@@ -17,8 +18,26 @@ from trailer_docking.training import (
     run_docking_test,
 )
 from trailer_docking.training.environment import ScenarioDockingEnv
+from trailer_docking.training.metrics import DIAGNOSTIC_COLUMNS
 
 TINY = {"n_steps": 64, "batch_size": 32, "max_episode_steps": 40}
+
+
+def test_completed_episode_is_written_before_training_finishes(
+    aligned_scenario: Scenario, tmp_path
+) -> None:
+    session = TrainingSession(aligned_scenario, output_root=tmp_path)
+    session._reserve_directories()
+    session._initialize_metrics()
+    session._record_episode(
+        40, {"termination_reason": "time_limit", "is_success": False}, 40, 2.5
+    )
+    metrics = next(tmp_path.glob("results/*/metrics.csv"))
+    with metrics.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 1
+    assert rows[0]["timesteps"] == "40"
+    assert rows[0]["outcome"] == "time_limit"
 
 
 def test_tiny_training_run_writes_the_experiment_package(
@@ -117,13 +136,21 @@ def test_tiny_training_run_writes_the_experiment_package(
         "success",
         "steps",
         "total_reward",
+        *DIAGNOSTIC_COLUMNS,
     ]
     assert rows[-1]["timesteps"] == "240"
     assert float(rows[0]["total_reward"]) == pytest.approx(history[0].total_reward)
+    assert float(rows[0]["final_dock_distance_m"]) >= 0.0
+    reward_terms = json.loads(rows[0]["reward_terms"])
+    assert sum(reward_terms.values()) == pytest.approx(history[0].total_reward)
 
     policy = load_policy(final)
     tested = run_docking_test(aligned_scenario, policy, max_episode_steps=5)
     assert tested[0].steps == 5
+    assert tested[0].diagnostics is not None
+    assert sum(tested[0].diagnostics.reward_terms.values()) == pytest.approx(
+        tested[0].total_reward
+    )
     env = ScenarioDockingEnv(aligned_scenario)
     action = policy(np.zeros(env.observation_space.shape, dtype=np.float32))
     env.close()
@@ -255,5 +282,15 @@ def test_failing_environment_factory_reports_failure(
     assert manifest["error"] == "simulator exploded"
     assert manifest["episodes"] == 0
     assert (results / "metrics.csv").read_text(encoding="utf-8").splitlines() == [
-        "index,timesteps,outcome,success,steps,total_reward"
+        ",".join(
+            (
+                "index",
+                "timesteps",
+                "outcome",
+                "success",
+                "steps",
+                "total_reward",
+                *DIAGNOSTIC_COLUMNS,
+            )
+        )
     ]

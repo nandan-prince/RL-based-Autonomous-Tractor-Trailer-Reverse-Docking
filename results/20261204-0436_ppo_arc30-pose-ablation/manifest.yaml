@@ -1,0 +1,196 @@
+experiment_id: 20261204-0436_ppo_arc30-pose-ablation
+status: finished
+protocol: configs/experiments/20261204-0436_ppo_arc30-pose-ablation.yaml
+training_environment: Activate the project environment and set PYTHONPATH=src.
+base_commit: 41aa9b65e77203542f9f7be0d2a90252aa479136
+input_files_sha256:
+  configs/scenarios/open_dock_arc_30_balanced_reward_v1.yaml: 624701c8e57c574e4aedf88ba94c743992ea856c5f0845c26f87a7377aea345e
+  configs/vehicles/compact_semitrailer_v1.yaml: 795c256aa9e8683a035083bdf5cd01fe1fc05e267ba7c632877c89871856252d
+  configs/environments/open_dock_training_v1.yaml: 228046a7489fa74feeb6321fed2e12fa774c4b960086cc3db49767db73e1dddf
+  configs/environments/gymnasium_open_arc_balanced_v1.yaml: 6a112b0f074733e57a4bec170e937a180a054599a3d1defa078f5f2d080f8f74
+  configs/scenarios/open_dock_arc_30_heading_v1.yaml: 35578ce88137d3610363563b4ba535cabf21c20e15959839e3edb6e0d9bcb15c
+  configs/environments/gymnasium_open_arc_heading_v1.yaml: b908fea71cb0fa4ba5a8ccfae453c3f2f0a8164547228f5fbdc8bddcc95acd27
+  configs/scenarios/open_dock_arc_30_near_dock_v1.yaml: ee2cab28afae251035dde4ab5c4a390bd1062116db48c1a9a69f2c088f20ccc8
+  configs/environments/gymnasium_open_arc_near_dock_v1.yaml: 4bfb2be5e9d7a942865c38ca4caee3c550de0b65072cf8b92f6d331c081b353f
+  configs/scenarios/open_dock_arc_30_heading_near_dock_v1.yaml: 190bfd5895017f72a56d7c47335b799915c3c022cab3e0c7facee74990b80adf
+  configs/environments/gymnasium_open_arc_heading_near_dock_v1.yaml: 7a97eb9d8792c8e10b21f4b62a7f538c59ebe94a2b11c05a0c94cd84f9efdb9b
+code_patch:
+  path: inputs/code.patch
+  sha256: 7a30bf489123af5518769d6f644ce90123853de0d518c76f262295041635a02d
+versions:
+  stable_baselines3: 2.9.2
+  gymnasium: 1.4.0
+  torch: 2.15.0
+  numpy: 2.4.6
+  mujoco: 3.17.0
+runtime:
+  python: 3.11.0
+  platform: macOS-15.2-arm64-arm-64bit
+  machine: arm64
+  command:
+  - /Users/nandanprince/Desktop/Autonomous Trailer reverse docking/artifacts/controller-worktree/src/trailer_docking/training/cli.py
+  - train
+  - --scenario
+  - configs/scenarios/open_dock_arc_30_heading_near_dock_v1.yaml
+  - --initial-policy
+  - ../../artifacts/20261126-1316_ppo_ppo-ui-run-1-of-1/checkpoints/policy_120000.zip
+  - --timesteps
+  - '60000'
+  - --learning-rate
+  - '0.0001'
+  - --max-episode-steps
+  - '2000'
+  - --seed
+  - '0'
+  - --backend
+  - 2d
+  - --method
+  - ppo
+  - --eval-episodes
+  - '20'
+  - --eval-backends
+  - 2d
+  - --purpose
+  - arc30-pose-ablation-both
+arms:
+  baseline:
+    scenario: configs/scenarios/open_dock_arc_30_balanced_reward_v1.yaml
+    scenario_fingerprint: 69b2daf09586e1c3f2d4ffff01abeca7d262df507993d868cce4feb2ce9dbbd9
+    campaign_id: 20261204-0436_ppo_arc30-pose-ablation-baseline-campaign
+    run_id: 20261204-0436_ppo_arc30-pose-ablation-baseline-run-1-of-1
+    training_manifest: results/20261204-0436_ppo_arc30-pose-ablation-baseline-run-1-of-1/manifest.yaml
+    evaluation_csv: baseline.csv
+    training_command: python -m trailer_docking.training.cli train --scenario configs/scenarios/open_dock_arc_30_balanced_reward_v1.yaml
+      --initial-policy ../../artifacts/20261126-1316_ppo_ppo-ui-run-1-of-1/checkpoints/policy_120000.zip
+      --timesteps 60000 --learning-rate 0.0001 --max-episode-steps 2000 --seed 0 --backend
+      2d --method ppo --eval-episodes 20 --eval-backends 2d --purpose arc30-pose-ablation-baseline
+    replay_command: python reports/phase1/check_arc_checkpoints.py 20261204-0436_ppo_arc30-pose-ablation-baseline-run-1-of-1
+      --episodes 20 --seed 100000 --checkpoints initial 20000 40000 60000 final --output
+      results/20261204-0436_ppo_arc30-pose-ablation/baseline.csv
+    realized_hyperparameters:
+      policy: MlpPolicy
+      learning_rate: 0.0001
+      n_steps: 1024
+      batch_size: 256
+      n_epochs: 10
+      gamma: 0.99
+      gae_lambda: 0.95
+      clip_range: 0.2
+      ent_coef: 0.0
+      vf_coef: 0.5
+      max_grad_norm: 0.5
+      clip_range_vf: null
+      normalize_advantage: true
+      target_kl: null
+      device: cpu
+    final_checkpoint_sha256: fec95e9a2ad3011a88cfe7996e30cad0c98bf0e72269fd85992d17a9abcc7860
+    initial_policy_sha256: 9cf7a3ef450cf32019e190aa879b3a1955639c2ede95bc40bc71394a3febad0d
+    code_git:
+      commit: 41aa9b65e77203542f9f7be0d2a90252aa479136
+      dirty: true
+      diff_sha256: 9731753abe0457f719d6bf10a7e456c82b1fee64a3a3f4dfc295deb6983c0de9
+  heading:
+    scenario: configs/scenarios/open_dock_arc_30_heading_v1.yaml
+    scenario_fingerprint: 9056aa4ebf790e2e8285fa1920fe524c892db03333bbc8704b4774665478686e
+    campaign_id: 20261204-0436_ppo_arc30-pose-ablation-heading-campaign
+    run_id: 20261204-0436_ppo_arc30-pose-ablation-heading-run-1-of-1
+    training_manifest: results/20261204-0436_ppo_arc30-pose-ablation-heading-run-1-of-1/manifest.yaml
+    evaluation_csv: heading.csv
+    training_command: python -m trailer_docking.training.cli train --scenario configs/scenarios/open_dock_arc_30_heading_v1.yaml
+      --initial-policy ../../artifacts/20261126-1316_ppo_ppo-ui-run-1-of-1/checkpoints/policy_120000.zip
+      --timesteps 60000 --learning-rate 0.0001 --max-episode-steps 2000 --seed 0 --backend
+      2d --method ppo --eval-episodes 20 --eval-backends 2d --purpose arc30-pose-ablation-heading
+    replay_command: python reports/phase1/check_arc_checkpoints.py 20261204-0436_ppo_arc30-pose-ablation-heading-run-1-of-1
+      --episodes 20 --seed 100000 --checkpoints 20000 40000 60000 final --output results/20261204-0436_ppo_arc30-pose-ablation/heading.csv
+    realized_hyperparameters:
+      policy: MlpPolicy
+      learning_rate: 0.0001
+      n_steps: 1024
+      batch_size: 256
+      n_epochs: 10
+      gamma: 0.99
+      gae_lambda: 0.95
+      clip_range: 0.2
+      ent_coef: 0.0
+      vf_coef: 0.5
+      max_grad_norm: 0.5
+      clip_range_vf: null
+      normalize_advantage: true
+      target_kl: null
+      device: cpu
+    final_checkpoint_sha256: 6d3677d729798d2a0d37c565440d17d6d3d73857a7d033bdc2fd1ca47689415b
+    initial_policy_sha256: 9cf7a3ef450cf32019e190aa879b3a1955639c2ede95bc40bc71394a3febad0d
+    code_git:
+      commit: 41aa9b65e77203542f9f7be0d2a90252aa479136
+      dirty: true
+      diff_sha256: 9731753abe0457f719d6bf10a7e456c82b1fee64a3a3f4dfc295deb6983c0de9
+  near-dock:
+    scenario: configs/scenarios/open_dock_arc_30_near_dock_v1.yaml
+    scenario_fingerprint: 36671ef852872463c9290a429c78e28e3428fe8b1227dfd51857f276724bdff2
+    campaign_id: 20261204-0436_ppo_arc30-pose-ablation-near-dock-campaign
+    run_id: 20261204-0436_ppo_arc30-pose-ablation-near-dock-run-1-of-1
+    training_manifest: results/20261204-0436_ppo_arc30-pose-ablation-near-dock-run-1-of-1/manifest.yaml
+    evaluation_csv: near-dock.csv
+    training_command: python -m trailer_docking.training.cli train --scenario configs/scenarios/open_dock_arc_30_near_dock_v1.yaml
+      --initial-policy ../../artifacts/20261126-1316_ppo_ppo-ui-run-1-of-1/checkpoints/policy_120000.zip
+      --timesteps 60000 --learning-rate 0.0001 --max-episode-steps 2000 --seed 0 --backend
+      2d --method ppo --eval-episodes 20 --eval-backends 2d --purpose arc30-pose-ablation-near-dock
+    replay_command: python reports/phase1/check_arc_checkpoints.py 20261204-0436_ppo_arc30-pose-ablation-near-dock-run-1-of-1
+      --episodes 20 --seed 100000 --checkpoints 20000 40000 60000 final --output results/20261204-0436_ppo_arc30-pose-ablation/near-dock.csv
+    realized_hyperparameters:
+      policy: MlpPolicy
+      learning_rate: 0.0001
+      n_steps: 1024
+      batch_size: 256
+      n_epochs: 10
+      gamma: 0.99
+      gae_lambda: 0.95
+      clip_range: 0.2
+      ent_coef: 0.0
+      vf_coef: 0.5
+      max_grad_norm: 0.5
+      clip_range_vf: null
+      normalize_advantage: true
+      target_kl: null
+      device: cpu
+    final_checkpoint_sha256: 114740fb9a4395ffcd6a8acd694160a64dc80169969db9aee892acfe408aefe8
+    initial_policy_sha256: 9cf7a3ef450cf32019e190aa879b3a1955639c2ede95bc40bc71394a3febad0d
+    code_git:
+      commit: 41aa9b65e77203542f9f7be0d2a90252aa479136
+      dirty: true
+      diff_sha256: 9731753abe0457f719d6bf10a7e456c82b1fee64a3a3f4dfc295deb6983c0de9
+  both:
+    scenario: configs/scenarios/open_dock_arc_30_heading_near_dock_v1.yaml
+    scenario_fingerprint: ec2ce7b93ed00371623410d5ec08ebdefb9a7c6ef1d10fccd253b3a85c427548
+    campaign_id: 20261204-0436_ppo_arc30-pose-ablation-both-campaign
+    run_id: 20261204-0436_ppo_arc30-pose-ablation-both-run-1-of-1
+    training_manifest: results/20261204-0436_ppo_arc30-pose-ablation-both-run-1-of-1/manifest.yaml
+    evaluation_csv: both.csv
+    training_command: python -m trailer_docking.training.cli train --scenario configs/scenarios/open_dock_arc_30_heading_near_dock_v1.yaml
+      --initial-policy ../../artifacts/20261126-1316_ppo_ppo-ui-run-1-of-1/checkpoints/policy_120000.zip
+      --timesteps 60000 --learning-rate 0.0001 --max-episode-steps 2000 --seed 0 --backend
+      2d --method ppo --eval-episodes 20 --eval-backends 2d --purpose arc30-pose-ablation-both
+    replay_command: python reports/phase1/check_arc_checkpoints.py 20261204-0436_ppo_arc30-pose-ablation-both-run-1-of-1
+      --episodes 20 --seed 100000 --checkpoints 20000 40000 60000 final --output results/20261204-0436_ppo_arc30-pose-ablation/both.csv
+    realized_hyperparameters:
+      policy: MlpPolicy
+      learning_rate: 0.0001
+      n_steps: 1024
+      batch_size: 256
+      n_epochs: 10
+      gamma: 0.99
+      gae_lambda: 0.95
+      clip_range: 0.2
+      ent_coef: 0.0
+      vf_coef: 0.5
+      max_grad_norm: 0.5
+      clip_range_vf: null
+      normalize_advantage: true
+      target_kl: null
+      device: cpu
+    final_checkpoint_sha256: ebc28d64ed0fa0717b167cc4cb2c3980cf46daacec0147ba9116912f603c4e23
+    initial_policy_sha256: 9cf7a3ef450cf32019e190aa879b3a1955639c2ede95bc40bc71394a3febad0d
+    code_git:
+      commit: 41aa9b65e77203542f9f7be0d2a90252aa479136
+      dirty: true
+      diff_sha256: 9731753abe0457f719d6bf10a7e456c82b1fee64a3a3f4dfc295deb6983c0de9

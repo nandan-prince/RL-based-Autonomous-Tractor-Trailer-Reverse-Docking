@@ -1,0 +1,257 @@
+diff --git a/reports/phase1/check_arc_checkpoints.py b/reports/phase1/check_arc_checkpoints.py
+index c7eb3de..b93d188 100644
+--- a/reports/phase1/check_arc_checkpoints.py
++++ b/reports/phase1/check_arc_checkpoints.py
+@@ -5,6 +5,7 @@ from __future__ import annotations
+ import argparse
+ import csv
+ import sys
++from math import hypot, radians
+ from pathlib import Path
+ from statistics import mean
+ 
+@@ -60,6 +61,9 @@ def main() -> None:
+         "mean_straight_approach_error_m",
+         "straight_drifted_gt_0_5_m",
+         "straight_recovered_to_0_3_m",
++        "closest_aligned_dock_distance_m",
++        "final_dock_distance_m",
++        "final_dock_heading_error_rad",
+     )
+     stream = (
+         args.output.open("x", encoding="utf-8", newline="")
+@@ -91,11 +95,27 @@ def main() -> None:
+                 errors = []
+                 approach_errors = []
+                 drifted = recovered = False
++                closest_aligned = None
+                 while True:
+                     observation, _, ended, truncated, info = env.step(
+                         policy(observation)
+                     )
+                     tracking = env.task_env.tracking
++                    dock_distance = hypot(
++                        info["docking_error_longitudinal"],
++                        info["docking_error_lateral"],
++                    )
++                    dock_heading = abs(info["docking_error_yaw"])
++                    if (
++                        dock_heading <= radians(15)
++                        and abs(env.state.articulation_angle) <= radians(20)
++                        and not (info["collision"] or info["out_of_bounds"])
++                    ):
++                        closest_aligned = (
++                            dock_distance
++                            if closest_aligned is None
++                            else min(closest_aligned, dock_distance)
++                        )
+                     error = abs(tracking.lateral_error)
+                     coverage = min(
+                         max((route.length - tracking.progress) / arc_length, 0.0), 1.0
+@@ -130,6 +150,9 @@ def main() -> None:
+                         ),
+                         "straight_drifted_gt_0_5_m": drifted,
+                         "straight_recovered_to_0_3_m": recovered,
++                        "closest_aligned_dock_distance_m": closest_aligned,
++                        "final_dock_distance_m": dock_distance,
++                        "final_dock_heading_error_rad": dock_heading,
+                     }
+                 )
+                 stream.flush()
+diff --git a/src/trailer_docking/core/config.py b/src/trailer_docking/core/config.py
+index 18f6989..2c82972 100644
+--- a/src/trailer_docking/core/config.py
++++ b/src/trailer_docking/core/config.py
+@@ -680,6 +680,9 @@ class DockingTaskConfiguration:
+     preview_distances: tuple[float, ...] = (0.5, 1.0, 2.0)
+     reward_progress: float = 10.0
+     progress_tracking_scale: float | None = None
++    balanced_tracking: bool = False
++    progress_heading_gate_deg: tuple[float, ...] = ()
++    reward_near_dock: float = 0.0
+     reward_time: float = 0.01
+     reward_lateral_error: float = 0.5
+     reward_heading_error: float = 0.2
+@@ -707,6 +710,7 @@ class DockingTaskConfiguration:
+         )
+         rewards = (
+             "reward_progress",
++            "reward_near_dock",
+             "reward_time",
+             "reward_lateral_error",
+             "reward_heading_error",
+@@ -736,6 +740,18 @@ class DockingTaskConfiguration:
+             raise ConfigurationError(
+                 "progress_tracking_scale must be finite and positive"
+             )
++        if not isinstance(self.balanced_tracking, bool):
++            raise ConfigurationError("balanced_tracking must be boolean")
++        if self.balanced_tracking and self.progress_tracking_scale is None:
++            raise ConfigurationError(
++                "balanced_tracking requires progress_tracking_scale"
++            )
++        if self.progress_heading_gate_deg:
++            gate = self.progress_heading_gate_deg
++            if len(gate) != 2 or not 0.0 <= gate[0] < gate[1] <= 180.0:
++                raise ConfigurationError(
++                    "progress_heading_gate_deg requires ordered angles in [0, 180]"
++                )
+         if not isfinite(self.workspace_rear_padding) or self.workspace_rear_padding < 0:
+             raise ConfigurationError("workspace_rear_padding has an invalid value")
+         if self.workspace_outward_limit is not None and (
+@@ -1238,6 +1254,11 @@ def load_docking_task_configuration(path: str | Path) -> DockingTaskConfiguratio
+         reward_fields.update(improvement_fields)
+     if "progress_tracking_scale" in reward:
+         reward_fields.add("progress_tracking_scale")
++    if "balanced_tracking" in reward:
++        reward_fields.add("balanced_tracking")
++    reward_fields.update(
++        reward.keys() & {"progress_heading_gate_deg", "near_dock"}
++    )
+     _exact_keys(reward, reward_fields, "reward")
+     previews = _numbers(
+         observation["preview_distances"], "observation.preview_distances"
+@@ -1273,6 +1294,14 @@ def load_docking_task_configuration(path: str | Path) -> DockingTaskConfiguratio
+             else None
+         ),
+         reward_time=_number(reward["time"], "reward.time"),
++        balanced_tracking=_boolean(
++            reward.get("balanced_tracking", False), "reward.balanced_tracking"
++        ),
++        progress_heading_gate_deg=_numbers(
++            reward.get("progress_heading_gate_deg", []),
++            "reward.progress_heading_gate_deg",
++        ),
++        reward_near_dock=_number(reward.get("near_dock", 0.0), "reward.near_dock"),
+         reward_lateral_error=_number(reward["lateral_error"], "reward.lateral_error"),
+         reward_heading_error=_number(reward["heading_error"], "reward.heading_error"),
+         reward_lateral_improvement=(
+diff --git a/src/trailer_docking/environments/docking_env.py b/src/trailer_docking/environments/docking_env.py
+index b51cb54..22f78fe 100644
+--- a/src/trailer_docking/environments/docking_env.py
++++ b/src/trailer_docking/environments/docking_env.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ from collections.abc import Mapping, Sequence
++from math import degrees, hypot, radians
+ from pathlib import Path
+ from typing import Any, Literal, cast
+ 
+@@ -147,6 +148,7 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
+         self._previous_distance = 0.0
+         self._previous_lateral_distance = 0.0
+         self._previous_heading_distance = 0.0
++        self._previous_near_dock_score = 0.0
+         self._steps = 0
+         self._episode_ended = False
+         self._last_reward = 0.0
+@@ -312,6 +314,7 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
+             abs(self.tracking.lateral_error) / lateral_scale
+         )
+         self._previous_heading_distance = abs(self.tracking.trailer_heading_error)
++        self._previous_near_dock_score = self._near_dock_score(state)
+         self._steps = 0
+         self._episode_ended = False
+         self._last_reward = 0.0
+@@ -337,17 +340,52 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
+             speed = normalized_speed * speed_limit
+         return VehicleCommand(rate, speed)
+ 
++    def _near_dock_score(self, state: VehicleState) -> float:
++        if not self.settings.reward_near_dock or self.status.terminated:
++            return 0.0
++        errors = self.status.errors
++        distance = hypot(errors.longitudinal, errors.lateral)
++        position_score = max(0.0, 1.0 - distance / 1.0)
++        heading_score = max(0.0, 1.0 - abs(errors.trailer_yaw) / radians(15.0))
++        articulation_score = max(
++            0.0, 1.0 - abs(state.articulation_angle) / radians(20.0)
++        )
++        return position_score * heading_score * articulation_score
++
+     def _reward(self, state: VehicleState) -> float:
+         progress = self._previous_distance - self.tracking.distance_to_goal
+         progress_reward = self.settings.reward_progress * progress
+         tracking_scale = self.settings.progress_tracking_scale
+-        if progress_reward > 0.0 and tracking_scale is not None:
+-            relative_error = self.tracking.lateral_error / tracking_scale
+-            progress_reward /= 1.0 + relative_error**2
++        tracking_discount = (
++            1.0
++            if tracking_scale is None
++            else 1.0 + (self.tracking.lateral_error / tracking_scale) ** 2
++        )
+         lateral_scale = max(self.dock.geometry.interior_width, 1.0)
+         heading = self.tracking.trailer_heading_error
+         lateral_distance = abs(self.tracking.lateral_error) / lateral_scale
+         lateral_improvement = self._previous_lateral_distance - lateral_distance
++        lateral_reward = -self.settings.reward_lateral_error * lateral_distance**2
++        if self.settings.balanced_tracking:
++            nominal_travel = (
++                abs(self.vehicle.command.nominal_target_speed)
++                * self.vehicle.timing.controller_period
++            )
++            progress_reward = min(
++                progress_reward, self.settings.reward_progress * nominal_travel
++            )
++            lateral_reward = -self.settings.reward_lateral_error * (
++                1.0 - 1.0 / tracking_discount
++            )
++            lateral_improvement = max(
++                -1.0, min(1.0, lateral_improvement * lateral_scale / nominal_travel)
++            )
++        if progress_reward > 0.0:
++            progress_reward /= tracking_discount
++            if self.settings.progress_heading_gate_deg:
++                full, zero = self.settings.progress_heading_gate_deg
++                angle = degrees(abs(heading))
++                progress_reward *= max(0.0, min(1.0, (zero - angle) / (zero - full)))
+         lateral_change_multiplier = (
+             1.0
+             if lateral_improvement >= 0.0
+@@ -362,8 +400,7 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
+         terms = {
+             "progress": progress_reward,
+             "time": -self.settings.reward_time,
+-            "lateral": -self.settings.reward_lateral_error
+-            * (self.tracking.lateral_error / lateral_scale) ** 2,
++            "lateral": lateral_reward,
+             "heading": -self.settings.reward_heading_error * heading**2,
+             "lateral_improvement": self.settings.reward_lateral_improvement
+             * lateral_change_multiplier
+@@ -383,6 +420,12 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
+             if self.status.out_of_bounds
+             else 0.0,
+         }
++        if self.settings.reward_near_dock:
++            near_dock_score = self._near_dock_score(state)
++            terms["near_dock"] = self.settings.reward_near_dock * (
++                near_dock_score - self._previous_near_dock_score
++            )
++            self._previous_near_dock_score = near_dock_score
+         self._reward_terms = terms
+         return float(sum(terms.values()))
+ 
+diff --git a/src/trailer_docking/training/cli.py b/src/trailer_docking/training/cli.py
+index 485e25f..7769936 100644
+--- a/src/trailer_docking/training/cli.py
++++ b/src/trailer_docking/training/cli.py
+@@ -110,6 +110,9 @@ def _parser() -> argparse.ArgumentParser:
+     train.add_argument("--scenario", type=Path, help="scenario YAML file")
+     train.add_argument("--timesteps", type=int, help="training budget per run")
+     train.add_argument("--max-episode-steps", type=int, help="step limit per episode")
++    train.add_argument(
++        "--initial-policy", type=Path, help="PPO weights-only warm start"
++    )
+     train.add_argument("--purpose", help="experiment name for saved outputs")
+     train.add_argument("--runs", type=int, help="number of training runs")
+     train.add_argument("--seed", type=int, default=0, help="seed of the first run")
+@@ -298,6 +301,7 @@ def _train(arguments: argparse.Namespace) -> int:
+         scenario,
+         config,
+         output_root=arguments.output_root,
++        initial_policy=arguments.initial_policy,
+         controller_loader=lambda: nmpc_controller_factory(
+             controller_configurations.nmpc
+         ),
