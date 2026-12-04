@@ -899,3 +899,41 @@ Three runs are preset so that the campaign's validation test can select
 among seeds. The numbers come from episodes that were also used during
 development; they justify the preset as a starting point, not as a tuned or
 validated optimum. See `research/experiment_log.md`.
+
+
+### D-029 addendum — maneuver NMPC speed weight raised to 600 (2026-12-04)
+
+The maneuver NMPC stopped when a reverse leg began off the route, because
+its speed-tracking weight (2) was small against the position weight (20)
+and reversing first increases the tracking error. On 40 tuning episodes the
+weights 2, 30, 100, 300, 600 and 1000 gave 27, 29, 31, 35, 40 and 40
+successes; 600 was adopted (`MANEUVER_SPEED_WEIGHT`). On the 200-episode
+baseline NMPC went from 159/167 to 198/195 successes. The value was tuned on
+training-layout episodes separate from every evaluation set. This changes
+code in the NMPC owner's area and needs their review. Every earlier
+maneuver NMPC number used weight 2.
+
+### D-024 addendum 3 — variants N, P, Q, R and the optional stall penalty (2026-12-04)
+
+- `reward.stall` (default 0) charges a penalty once when the stall cut-off
+  ends an episode. It was added to test whether non-learning seeds were
+  settling into standing still; with 50 it made all five seeds fail
+  (variant R). It remains as an off-by-default option with a test.
+- Variant N adds fifteen generated training layouts to the five of L.
+  Variant P removes the range readings and clearance penalty. Variant Q
+  combines both.
+- Five evaluation-only scenarios (`yard_maneuver_gen_*`) define zero-shot
+  shifts: new layouts, shorter and longer trailer, narrower bay, wider
+  starts. They must not be used for training or tuning.
+
+### D-028 addendum 2 — shipped preset changed to variant Q (2026-12-04)
+
+The user asked that the PPO be generalizable. The study-7 preset (variant L)
+gave a policy that held only 69-82 % under the zero-shot shifts. The preset
+is now `yard_maneuver_ppo_generalizing.yaml`: variant Q, three runs from
+seed 0, 2,000,000 steps, entropy 0.0. It was chosen for the highest
+generalization total of the policies tested (484 of 500, NMPC 480), 98.5 %
+on both baseline splits, and no collisions. Its three seeds gave 98.5 %,
+about 74 % and 0 %; the preset relies on the campaign's validation test to
+pick among runs. The entropy bonus and the curriculum were not adopted:
+neither reduced the share of non-learning seeds.

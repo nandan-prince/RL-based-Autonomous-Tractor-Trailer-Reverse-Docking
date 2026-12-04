@@ -1,0 +1,10 @@
+# Record of a completed exploratory evaluation; see research/experiment_log.md.
+experiment_id: 20261204-1451_comparison_yard-maneuver-generalization
+kind: zero-shot-generalization
+episodes_per_case: 100
+episode_seed: 700000
+scenarios: yard_maneuver_gen_{newlayouts,shorttrailer,longtrailer,narrowbay,widestart}_{l,p}_v1
+backend: 2d
+deterministic: true
+methods: PPO policies of the 2026-12-04 improvement campaign, maneuver NMPC, maneuver LQR
+status: development evidence; not a held-out comparison

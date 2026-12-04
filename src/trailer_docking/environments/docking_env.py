@@ -631,6 +631,10 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         truncated = not terminated and (
             stalled or self._steps >= self.settings.max_episode_steps
         )
+        if stalled and truncated and self.settings.reward_stall > 0.0:
+            reward -= self.settings.reward_stall
+            self._reward_terms["stall"] = -self.settings.reward_stall
+            self._last_reward = reward
         self._episode_ended = terminated or truncated
         observation = self._observation(state, self.tracking, self.status)
         info = self._info()

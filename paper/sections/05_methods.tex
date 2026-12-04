@@ -193,16 +193,29 @@ optional stall limit ends an episode as a time limit after a set number of
 control steps without 0.05\,m of new route progress; it applies to every
 method run on that task file.
 
-\textbf{Observed.} In one exploratory run (experiment
-\texttt{20261204-0941\_ppo\_yardman7-l}, paired evaluation
-\texttt{20261204-1106\_comparison\_yard-maneuver-l}), PPO was trained from
-scratch for $2\times10^{6}$ steps with three seeds. On 50 frozen episodes with
-training obstacle layouts and 50 with held-out layouts, two seeds reached
-45/50 and 46/50, and 36/50 and 30/50, successes; the third reached none. On
-the same episodes NMPC reached 46/50 and 33/50 and LQR 29/50 and 20/50. These
-episodes were also inspected during development of the reward, observation,
-and projection, so the figures are development evidence and not a held-out
-comparison; with 50 episodes the PPO and NMPC rates are not distinguishable.
+\textbf{Observed.} On 200 previously unused episodes with training obstacle
+layouts and 200 with held-out layouts (experiment
+\texttt{20261204-1117\_comparison\_yard-maneuver-baseline200}), PPO trained
+from scratch for $2\times10^{6}$ steps produced policies that succeeded on
+196--198 of 200 episodes on both splits under four training variants, and
+the maneuver NMPC succeeded on 198 and 195. That NMPC result required
+raising its speed-tracking weight from 2 to 600, chosen on 40 separate
+tuning episodes; with the original weight it stopped at the start of
+off-route reverse legs and succeeded on 159 and 167. LQR succeeded on 101
+and 97, failing mainly by jackknife. PPO training was not reliable: of 19
+from-scratch seeds across four task variants, 6 ended at 0--1\,\% success,
+and neither a stall penalty, an entropy bonus, nor a gated curriculum
+removed such seeds. In a zero-shot test of 100 episodes each on new obstacle
+layouts, a shorter and a longer trailer, a narrower bay, and a wider start
+distribution (experiment
+\texttt{20261204-1451\_comparison\_yard-maneuver-generalization}), the best
+PPO policy, trained on twenty layouts without range readings, succeeded on
+484 of 500 episodes and NMPC on 480; the policy trained on five layouts
+succeeded on 378. The PPO policies in that test were selected by their
+baseline results, the classical controllers are rebuilt from the changed
+geometry while the policies are not informed of it, and both episode sets
+influenced the choice of training variant, so these figures are development
+evidence and not a held-out comparison.
 
 \subsection{PPO training framework}
 

@@ -697,6 +697,9 @@ class DockingTaskConfiguration:
     """Range readings per body added to the observation; 0 adds none."""
     clearance_range: float = 10.0
     """Longest range reading in metres; also its normalization."""
+    reward_stall: float = 0.0
+    """Penalty applied once when the stall cut-off ends an episode, so that
+    standing still is not a cheaper way to fail than a jackknife."""
     stall_steps: int = 0
     """Consecutive control steps without new progress along the route after
     which the episode is cut short as a time limit; 0 disables the check."""
@@ -750,6 +753,7 @@ class DockingTaskConfiguration:
             "reward_articulation_soft",
             "reward_wrong_direction",
             "reward_speed_change",
+            "reward_stall",
             "lateral_error_saturation",
             "observation_lateral_scale",
             "observation_distance_scale",
@@ -1300,6 +1304,7 @@ def load_docking_task_configuration(path: str | Path) -> DockingTaskConfiguratio
         "articulation_soft": "reward_articulation_soft",
         "wrong_direction": "reward_wrong_direction",
         "speed_change": "reward_speed_change",
+        "stall": "reward_stall",
         "lateral_error_saturation": "lateral_error_saturation",
     }
     reward_fields.update(set(optional_terms) & set(reward))

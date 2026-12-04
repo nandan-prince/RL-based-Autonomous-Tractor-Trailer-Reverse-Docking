@@ -124,3 +124,26 @@ whether held-out failures come from unseen routes (planner outputs with
 different gear-change patterns) or from the range readings; and whether the
 PPO–NMPC ordering survives fresh evaluation seeds and more than 50 episodes.
 Candidate observation only; not checked against the literature.
+
+
+Update 2026-12-04: over 19 from-scratch seeds on four task variants, 6 ended
+at 0-1 % success, and neither a stall penalty, an entropy bonus, nor a gated
+curriculum removed the problem (`research/experiment_log.md`). Non-learning
+seeds resemble learning ones for the first 250k steps and then never reach
+the dock. Untested: several parallel environments, a larger initial action
+spread, and restarting runs that show no success by a fixed step count.
+Removing the range readings did not reduce generalization (the best
+zero-shot policy has none), which suggests the readings are not what the
+successful policies rely on; this has not been isolated on matched seeds.
+
+## Q-012 — Start-join tolerance of the kinematic planner
+
+The planner accepts a route whose end differs from the start pose by up to
+0.2 rad of trailer yaw. For the full-size trailer this moves the docking
+point by up to about 2.6 m, and when the route begins with a forward link
+the error appears as a heading kink at the first gear change. The maneuver
+NMPC stalled there until its speed weight was raised; PPO policies learned
+to absorb it. Tightening the tolerance would change every route and
+invalidate trained policies, so it was not changed. Open: how planner
+success rate and search time respond to a tighter tolerance, and whether
+tracking results improve for all methods.

@@ -31,13 +31,14 @@ settings, the reward fields, and the evaluation episode count and seed.
 **Save as…** writes the current form to `configs/training/presets/<name>.yaml`,
 so a preset can be committed and shared. A preset records inputs only.
 
-One preset ships with the repository: **Yard maneuver PPO (reward L)**. It
-loads the service-center yard maneuver scenario with reward variant L and
-fills in 2,000,000 timesteps, three independent runs from training seed 0, a
-1500-step episode limit, and the PPO settings of the run recorded as study 7
-in `research/experiment_log.md`. Choose it and press **Start training** to
-train from scratch. Two of the three recorded seeds learned to dock and one
-did not, so keep several runs.
+One preset ships with the repository: **Yard maneuver PPO (generalizing)**.
+It loads the service-center yard maneuver scenario with twenty training
+obstacle layouts and no range readings (variant Q) and fills in 2,000,000
+timesteps, three independent runs from training seed 0, a 1500-step episode
+limit, and the PPO settings recorded in `research/experiment_log.md`. Choose
+it and press **Start training** to train from scratch. Of the three recorded
+seeds one reached 98.5 % on held-out layouts, one about 75 %, and one did
+not learn, so keep several runs.
 
 The window also remembers the form and scenario it was closed with (and the
 ones a training run was started with) in `~/.trailer_docking/last_session.yaml`

@@ -323,8 +323,14 @@ class BasicNMPCController:
         return normalized_steering_rate(float(controls[0, 0]), self.vehicle)
 
 
-MANEUVER_SPEED_WEIGHT = 2.0
-"""Weight on the squared deviation from the reference speed."""
+MANEUVER_SPEED_WEIGHT = 600.0
+"""Weight on the squared deviation from the reference speed.
+
+It must dominate the position weight.  With a small value the controller
+stops when it starts a reverse leg off the route: reversing first increases
+the tracking error, so over the horizon standing still costs less than
+driving.  Chosen on 40 tuning episodes (seed 600000): 2, 30, 100, 300, 600
+and 1000 gave 27, 29, 31, 35, 40 and 40 successes."""
 MANEUVER_ACCELERATION_WEIGHT = 0.05
 """Weight on squared longitudinal acceleration."""
 

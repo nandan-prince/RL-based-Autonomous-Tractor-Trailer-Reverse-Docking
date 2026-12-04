@@ -103,3 +103,124 @@ Interpretation and caveats:
   `configs/training/presets/yard_maneuver_ppo_reward_l.yaml` (seed 0, three
   runs). The preset records inputs; these results are what those inputs
   produced once.
+
+- Superseded as the shipped preset on the same day by variant Q; see the
+  next section.
+
+## 2026-12-04 — Improvement campaign (branch `chris/maneuver-improvements`)
+
+Purpose: address seed reliability, generalization, and the NMPC stalls.
+Training outputs are under the ignored `runs/improve1/`; the paired
+evaluations are tracked as `20261204-1117_comparison_yard-maneuver-baseline200` and `20261204-1451_comparison_yard-maneuver-generalization`. All PPO runs use the study-7
+PPO settings and 2,000,000 steps unless noted. Task/scenario variants:
+
+| Variant | Definition |
+|---|---|
+| L | Study-7 task, five training layouts |
+| N | L with twenty training layouts (five of L plus fifteen generated, fixed seed) |
+| P | L without range readings and without the clearance penalty |
+| Q | P with the twenty layouts of N |
+| R | P with a stall penalty of 50 (equal to the jackknife penalty) |
+
+### Clean baseline: 200 fresh episodes per split
+
+Episode seeds 400000 (training layouts of L) and 500000 (held-out layouts),
+never used before this campaign. Success counts out of 200, training /
+held-out. "curr" is the three-stage gated curriculum (600k + 500k + 1.2M
+steps); "ent" is entropy coefficient 0.01.
+
+| Setup | Per-seed results | Seeds at 0-1 % |
+|---|---|---|
+| L scratch (seeds 0-4) | 171/157, 176/128, 0/0, 104/93, 0/0 | 2 of 5 |
+| L curr (0-2) | 51/30, 153/166, 93/93 | 0 of 3 |
+| P scratch (0-2) | 190/186, 100/96, 0/0 | 1 of 3 |
+| P curr (0-2) | gate not met in stage 3, 197/196, 155/146 | 1 of 3 without a final policy |
+| N scratch (0-7) | 142/113, 196/197, 146/132, 130/93, 0/0, 177/179, 2/2, 137/124 | 2 of 8 |
+| N curr (0-2) | gate not met in stage 3, 160/168, 152/149 | 1 of 3 without a final policy |
+| N ent (0-6) | 0/0, 179/170, 186/188, 0/0, 193/194, 161/154, 183/166 | 2 of 7 |
+| Q scratch (0-2) | 197/197, 146/151, 0/0 | 1 of 3 |
+| Q ent (0-4) | 0/0, 0/0, 0/0, 198/197, 0/0 | 4 of 5 |
+| R scratch (0-4) | 0/0 on every seed | 5 of 5 |
+| NMPC, speed weight 2 | 159/167 | |
+| NMPC, speed weight 600 | 198/195 | |
+| LQR | 101/97 | |
+
+Observations:
+
+- No training recipe removed non-learning seeds. Pooled over L, N, P and Q
+  from scratch, 6 of 19 seeds end at 0-1 %. Such seeds end every episode in a
+  stall or jackknife and never reach the dock.
+- The stall penalty (R) was a hypothesis for that failure and is refuted:
+  all five seeds failed. The option stays in the code, off by default.
+- The entropy bonus first appeared to rescue N seeds 4 and 6 (0 and 1 %
+  without, 96.5 and 91.5 % with). Over more seeds it did not change the
+  failure rate on N (2 of 7 against 2 of 8) and was worse on Q (4 of 5).
+  Seeds that learned with it on N were more uniform (77-97 % held-out).
+- The curriculum gave no 0 % policies but its final policies sit at 15-84 %
+  held-out, except one P seed (98 %); two runs stopped at the last gate.
+- Four setups produced a policy at 98 % on both splits (N s1, Q s0,
+  Q ent s3, P curr s1), level with the corrected NMPC.
+- Mean of successful episodes, best PPO policies against NMPC (weight 600):
+  final lateral error 4-9 cm against under 1 cm; maneuver time 52-55 s
+  against 83 s; controller time per step about 0.2 ms against 27 ms.
+
+### NMPC stall diagnosis and speed weight
+
+Traced episode (training split, seed 400003): the route joins the start pose
+with the planner's 0.2 rad trailer-yaw tolerance, which displaces the
+docking point by about 2.6 m at the first gear change; the reverse leg then
+starts 0.45 rad off the route heading. With speed weight 2 against position
+weight 20, the NMPC plan decelerates to a stop, because reversing first
+increases the tracking error over the 8 s horizon. On 40 tuning episodes
+(training layouts, seed 600000, not used elsewhere) speed weights 2, 30,
+100, 300, 600, 1000 gave 27, 29, 31, 35, 40, 40 successes. The weight is now
+600. The planner tolerance was left unchanged because every trained policy
+depends on the current routes.
+
+Route analysis on the baseline episodes (weight 2): 7 of 200 training and 11
+of 200 held-out episodes failed for NMPC and both learning study-7 seeds.
+Their final reverse leg averaged 8 m against 20 m for episodes all solved.
+
+### Zero-shot generalization
+
+Experiment `20261204-1451_comparison_yard-maneuver-generalization`: 100 episodes per case, seed 700000, held-out layouts as
+the base. Cases: twelve newly generated layouts; trailer hitch-to-axle 7.5 m
+and 10.5 m (nominal 9.0 m); bay width 3.3 m (nominal 3.7 m); wider starts
+(standoff 10-32 m, lateral +/-9 m, trailer yaw +/-0.45 rad). Successes out
+of 100:
+
+| Method | New layouts | Short trailer | Long trailer | Narrow bay | Wide starts | Total |
+|---|---|---|---|---|---|---|
+| NMPC (weight 600) | 97 | 92 | 100 | 97 | 94 | 480 |
+| Q s0 | 99 | 89 | 100 | 99 | 97 | 484 |
+| N s1 | 99 | 93 | 96 | 91 | 95 | 474 |
+| P curr s1 | 100 | 87 | 100 | 90 | 96 | 473 |
+| N ent s4 | 98 | 81 | 98 | 98 | 94 | 469 |
+| Q ent s3 | 99 | 87 | 100 | 70 | 97 | 453 |
+| P s0 | 92 | 78 | 96 | 93 | 84 | 443 |
+| N ent s2 | 91 | 69 | 96 | 88 | 82 | 426 |
+| L s0 (study 7) | 79 | 82 | 71 | 77 | 69 | 378 |
+| N s5 | 84 | 61 | 83 | 29 | 83 | 340 |
+| LQR | 52 | 40 | 57 | 59 | 47 | 255 |
+
+Caveats:
+
+- The policies entered here were chosen by their baseline results, so each
+  row is a selected seed, not a typical one. N s5 (88.5 % / 89.5 % on the
+  baseline) shows how far a second-tier seed can fall under shift.
+- NMPC and LQR are rebuilt from the changed vehicle geometry; the PPO
+  policies are not told about it. This is an information asymmetry.
+- The baseline and generalization episodes were each evaluated once per
+  policy, but the choice of the preset used both, so a final report
+  comparison still needs untouched seeds.
+- The NMPC weight was tuned on 40 episodes of the training-layout
+  distribution; PPO training settings were not re-tuned in this campaign.
+- 2D kinematic plant only.
+
+### Preset
+
+`configs/training/presets/yard_maneuver_ppo_generalizing.yaml` replaces the
+study-7 preset: variant Q, seeds 0-2, 2,000,000 steps, entropy 0.0
+(experiments `20261204-1235_ppo_yardman8-q-s{0,1,2}`). Q s0 has the highest
+generalization total and no collisions on the baseline. The preset's three
+runs are the three recorded seeds, one of which did not learn.

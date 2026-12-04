@@ -1,0 +1,801 @@
+{
+ "episodes_per_case": 100,
+ "episode_seed": 700000,
+ "methods": {
+  "nmpc-w600": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 97,
+    "outcomes": {
+     "success": 97,
+     "time_limit": 2,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.001122506012938676,
+    "mean_abs_yaw_success": 0.0005516348394790931,
+    "mean_time_success": 85.18969072164926,
+    "mean_max_articulation": 0.5160710902731693,
+    "mean_policy_ms": 28.20621741164558
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 92,
+    "outcomes": {
+     "success": 92,
+     "collision": 2,
+     "time_limit": 6
+    },
+    "mean_abs_lateral_success": 1.933874919553665e-05,
+    "mean_abs_yaw_success": 0.0002276471637247576,
+    "mean_time_success": 84.17934782608702,
+    "mean_max_articulation": 0.4776273347038941,
+    "mean_policy_ms": 28.45390322438358
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 100,
+    "outcomes": {
+     "success": 100
+    },
+    "mean_abs_lateral_success": 4.392118423634367e-06,
+    "mean_abs_yaw_success": 0.00023461982590688207,
+    "mean_time_success": 84.22200000000002,
+    "mean_max_articulation": 0.49950708318950965,
+    "mean_policy_ms": 27.795132755110398
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 97,
+    "outcomes": {
+     "success": 97,
+     "time_limit": 2,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 1.1944644095278197e-05,
+    "mean_abs_yaw_success": 0.0003316018544365677,
+    "mean_time_success": 84.17422680412375,
+    "mean_max_articulation": 0.5075794057267725,
+    "mean_policy_ms": 27.987092261222074
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 94,
+    "outcomes": {
+     "success": 94,
+     "jackknife": 3,
+     "collision": 2,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 9.42306106268067e-05,
+    "mean_abs_yaw_success": 0.0004307272021883973,
+    "mean_time_success": 93.14361702127509,
+    "mean_max_articulation": 0.5424516503054755,
+    "mean_policy_ms": 28.31691346098488
+   }
+  },
+  "lqr": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 52,
+    "outcomes": {
+     "success": 52,
+     "jackknife": 41,
+     "collision": 2,
+     "time_limit": 5
+    },
+    "mean_abs_lateral_success": 0.000576450708823392,
+    "mean_abs_yaw_success": 0.0005238831269096443,
+    "mean_time_success": 87.38269230769171,
+    "mean_max_articulation": 0.7213113434218337,
+    "mean_policy_ms": 0.05641962067219431
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 40,
+    "outcomes": {
+     "success": 40,
+     "jackknife": 57,
+     "collision": 2,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 5.068499589504764e-05,
+    "mean_abs_yaw_success": 0.00017414511619773428,
+    "mean_time_success": 80.00000000000082,
+    "mean_max_articulation": 0.7744475163231792,
+    "mean_policy_ms": 0.05484481266697224
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 57,
+    "outcomes": {
+     "success": 57,
+     "jackknife": 36,
+     "collision": 3,
+     "time_limit": 4
+    },
+    "mean_abs_lateral_success": 0.00039420167465876576,
+    "mean_abs_yaw_success": 0.0008903852848841724,
+    "mean_time_success": 82.6000000000003,
+    "mean_max_articulation": 0.7212281581362374,
+    "mean_policy_ms": 0.05450499503469329
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 59,
+    "outcomes": {
+     "success": 59,
+     "jackknife": 36,
+     "collision": 2,
+     "time_limit": 3
+    },
+    "mean_abs_lateral_success": 0.0012530194404488193,
+    "mean_abs_yaw_success": 0.0006057453238881561,
+    "mean_time_success": 85.48305084745746,
+    "mean_max_articulation": 0.6894082327670269,
+    "mean_policy_ms": 0.055108088033635136
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 47,
+    "outcomes": {
+     "success": 47,
+     "jackknife": 49,
+     "time_limit": 1,
+     "collision": 3
+    },
+    "mean_abs_lateral_success": 0.00021285018559972975,
+    "mean_abs_yaw_success": 0.001266363549059232,
+    "mean_time_success": 91.57659574467958,
+    "mean_max_articulation": 0.792708398634406,
+    "mean_policy_ms": 0.05453767537127014
+   }
+  },
+  "N-s1": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 99,
+    "outcomes": {
+     "success": 99,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 0.11282612614704031,
+    "mean_abs_yaw_success": 0.005762655813111789,
+    "mean_time_success": 54.05555555555819,
+    "mean_max_articulation": 0.3193518863210912,
+    "mean_policy_ms": 0.21156914958654727
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 93,
+    "outcomes": {
+     "success": 93,
+     "time_limit": 7
+    },
+    "mean_abs_lateral_success": 0.0887257288202035,
+    "mean_abs_yaw_success": 0.015249681416495537,
+    "mean_time_success": 53.11290322580877,
+    "mean_max_articulation": 0.32011330742838984,
+    "mean_policy_ms": 0.21150317862475526
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 96,
+    "outcomes": {
+     "success": 96,
+     "time_limit": 2,
+     "collision": 2
+    },
+    "mean_abs_lateral_success": 0.09587213924507774,
+    "mean_abs_yaw_success": 0.012337980919251227,
+    "mean_time_success": 53.06666666666896,
+    "mean_max_articulation": 0.3175778987198028,
+    "mean_policy_ms": 0.2069293687767247
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 91,
+    "outcomes": {
+     "success": 91,
+     "collision": 7,
+     "time_limit": 2
+    },
+    "mean_abs_lateral_success": 0.09990063291497833,
+    "mean_abs_yaw_success": 0.013009790936765825,
+    "mean_time_success": 53.12197802198045,
+    "mean_max_articulation": 0.30250299485068993,
+    "mean_policy_ms": 0.2054111943136465
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 95,
+    "outcomes": {
+     "success": 95,
+     "time_limit": 4,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.09269378642477209,
+    "mean_abs_yaw_success": 0.013743265868689791,
+    "mean_time_success": 60.24105263158159,
+    "mean_max_articulation": 0.3797828401699572,
+    "mean_policy_ms": 0.2054959403379601
+   }
+  },
+  "Q-s0": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 99,
+    "outcomes": {
+     "success": 99,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 0.062175055226452655,
+    "mean_abs_yaw_success": 0.008470110428995084,
+    "mean_time_success": 54.257575757578415,
+    "mean_max_articulation": 0.3320226291623378,
+    "mean_policy_ms": 0.18717315872987048
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 89,
+    "outcomes": {
+     "success": 89,
+     "time_limit": 9,
+     "jackknife": 2
+    },
+    "mean_abs_lateral_success": 0.07047199154752536,
+    "mean_abs_yaw_success": 0.009669623684617792,
+    "mean_time_success": 52.19213483146303,
+    "mean_max_articulation": 0.3461897576534392,
+    "mean_policy_ms": 0.18809895377358657
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 100,
+    "outcomes": {
+     "success": 100
+    },
+    "mean_abs_lateral_success": 0.05471160859157012,
+    "mean_abs_yaw_success": 0.008532675314180206,
+    "mean_time_success": 53.352000000002334,
+    "mean_max_articulation": 0.3206219869486485,
+    "mean_policy_ms": 0.18606279684551222
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 99,
+    "outcomes": {
+     "success": 99,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 0.06220131180875314,
+    "mean_abs_yaw_success": 0.008483086656999603,
+    "mean_time_success": 53.60202020202268,
+    "mean_max_articulation": 0.3234399454714638,
+    "mean_policy_ms": 0.1872638673190216
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 97,
+    "outcomes": {
+     "success": 97,
+     "time_limit": 2,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.061868353497556865,
+    "mean_abs_yaw_success": 0.008443663235098885,
+    "mean_time_success": 59.37938144330178,
+    "mean_max_articulation": 0.39511489207301925,
+    "mean_policy_ms": 0.1860599463187496
+   }
+  },
+  "P-s0": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 92,
+    "outcomes": {
+     "success": 92,
+     "time_limit": 6,
+     "jackknife": 1,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.08307701473017998,
+    "mean_abs_yaw_success": 0.01362956903699235,
+    "mean_time_success": 53.766304347828566,
+    "mean_max_articulation": 0.3451765129377711,
+    "mean_policy_ms": 0.18620403226404914
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 78,
+    "outcomes": {
+     "success": 78,
+     "time_limit": 15,
+     "collision": 1,
+     "jackknife": 6
+    },
+    "mean_abs_lateral_success": 0.0988375632274188,
+    "mean_abs_yaw_success": 0.016643264241654483,
+    "mean_time_success": 51.041025641027886,
+    "mean_max_articulation": 0.360780861574719,
+    "mean_policy_ms": 0.18541885975378064
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 96,
+    "outcomes": {
+     "success": 96,
+     "time_limit": 4
+    },
+    "mean_abs_lateral_success": 0.07195423798146178,
+    "mean_abs_yaw_success": 0.011520073539366515,
+    "mean_time_success": 52.706250000002306,
+    "mean_max_articulation": 0.31575283516505903,
+    "mean_policy_ms": 0.18552977498222187
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 93,
+    "outcomes": {
+     "success": 93,
+     "time_limit": 5,
+     "jackknife": 1,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.08290833863971611,
+    "mean_abs_yaw_success": 0.013535436882347346,
+    "mean_time_success": 53.117204301077585,
+    "mean_max_articulation": 0.34601198391095606,
+    "mean_policy_ms": 0.18430334383328098
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 84,
+    "outcomes": {
+     "success": 84,
+     "time_limit": 13,
+     "jackknife": 2,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.08509431021709962,
+    "mean_abs_yaw_success": 0.013920780465717082,
+    "mean_time_success": 59.34047619047893,
+    "mean_max_articulation": 0.37652889774182813,
+    "mean_policy_ms": 0.18774132370801525
+   }
+  },
+  "P-curr-s1": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 100,
+    "outcomes": {
+     "success": 100
+    },
+    "mean_abs_lateral_success": 0.038867007856888645,
+    "mean_abs_yaw_success": 0.017254562934895717,
+    "mean_time_success": 56.905000000002616,
+    "mean_max_articulation": 0.34775496473282,
+    "mean_policy_ms": 0.18562495145567137
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 87,
+    "outcomes": {
+     "success": 87,
+     "jackknife": 5,
+     "time_limit": 5,
+     "collision": 3
+    },
+    "mean_abs_lateral_success": 0.05696707696050844,
+    "mean_abs_yaw_success": 0.018827978340773287,
+    "mean_time_success": 54.211494252876086,
+    "mean_max_articulation": 0.3810744912808029,
+    "mean_policy_ms": 0.18725613064570074
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 100,
+    "outcomes": {
+     "success": 100
+    },
+    "mean_abs_lateral_success": 0.024768629656623603,
+    "mean_abs_yaw_success": 0.015413555616276307,
+    "mean_time_success": 55.3010000000023,
+    "mean_max_articulation": 0.3446956728398816,
+    "mean_policy_ms": 0.18710902345457472
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 90,
+    "outcomes": {
+     "success": 90,
+     "collision": 9,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 0.039688153530457036,
+    "mean_abs_yaw_success": 0.016759038752932907,
+    "mean_time_success": 55.82444444444692,
+    "mean_max_articulation": 0.3347448364135778,
+    "mean_policy_ms": 0.1848199057366723
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 96,
+    "outcomes": {
+     "success": 96,
+     "collision": 2,
+     "time_limit": 1,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": 0.03951633204540384,
+    "mean_abs_yaw_success": 0.017233776746809603,
+    "mean_time_success": 61.71354166666932,
+    "mean_max_articulation": 0.4122264667012677,
+    "mean_policy_ms": 0.1856346406204987
+   }
+  },
+  "L-s0": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 79,
+    "outcomes": {
+     "success": 79,
+     "collision": 4,
+     "time_limit": 17
+    },
+    "mean_abs_lateral_success": 0.08088598049486188,
+    "mean_abs_yaw_success": 0.011252508299787063,
+    "mean_time_success": 54.62025316455953,
+    "mean_max_articulation": 0.2987901152524187,
+    "mean_policy_ms": 0.2064679052020475
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 82,
+    "outcomes": {
+     "success": 82,
+     "time_limit": 15,
+     "collision": 2,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": 0.08932687233344623,
+    "mean_abs_yaw_success": 0.0180125721151325,
+    "mean_time_success": 52.68536585366093,
+    "mean_max_articulation": 0.33825562035657697,
+    "mean_policy_ms": 0.20678950009878558
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 71,
+    "outcomes": {
+     "success": 71,
+     "time_limit": 15,
+     "collision": 14
+    },
+    "mean_abs_lateral_success": 0.09014796565715948,
+    "mean_abs_yaw_success": 0.014908908298321854,
+    "mean_time_success": 52.99859154929808,
+    "mean_max_articulation": 0.30385912052798913,
+    "mean_policy_ms": 0.20815849041185316
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 77,
+    "outcomes": {
+     "success": 77,
+     "time_limit": 20,
+     "collision": 3
+    },
+    "mean_abs_lateral_success": 0.08075980449523867,
+    "mean_abs_yaw_success": 0.010109626102931982,
+    "mean_time_success": 52.76233766233996,
+    "mean_max_articulation": 0.27957909582503937,
+    "mean_policy_ms": 0.20685435981016634
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 69,
+    "outcomes": {
+     "success": 69,
+     "time_limit": 25,
+     "collision": 6
+    },
+    "mean_abs_lateral_success": 0.07127197716341,
+    "mean_abs_yaw_success": 0.009084922770102536,
+    "mean_time_success": 60.040579710147526,
+    "mean_max_articulation": 0.35491356739620417,
+    "mean_policy_ms": 0.20708218663748115
+   }
+  },
+  "N-ent-s4": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 98,
+    "outcomes": {
+     "success": 98,
+     "time_limit": 2
+    },
+    "mean_abs_lateral_success": 0.06452576604074993,
+    "mean_abs_yaw_success": 0.00394043986270338,
+    "mean_time_success": 54.04081632653327,
+    "mean_max_articulation": 0.35183215229500175,
+    "mean_policy_ms": 0.15552196459876297
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 81,
+    "outcomes": {
+     "success": 81,
+     "jackknife": 8,
+     "collision": 1,
+     "time_limit": 10
+    },
+    "mean_abs_lateral_success": 0.09058864638203368,
+    "mean_abs_yaw_success": 0.007774399864844309,
+    "mean_time_success": 51.4049382716072,
+    "mean_max_articulation": 0.39738464393199296,
+    "mean_policy_ms": 0.15137474200601353
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 98,
+    "outcomes": {
+     "success": 98,
+     "collision": 1,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 0.07964602995545496,
+    "mean_abs_yaw_success": 0.004529425922498284,
+    "mean_time_success": 52.933673469390044,
+    "mean_max_articulation": 0.35070185744621085,
+    "mean_policy_ms": 0.1474901343687416
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 98,
+    "outcomes": {
+     "success": 98,
+     "time_limit": 2
+    },
+    "mean_abs_lateral_success": 0.08530906363245123,
+    "mean_abs_yaw_success": 0.004820907371532935,
+    "mean_time_success": 53.30204081632901,
+    "mean_max_articulation": 0.3426765216112441,
+    "mean_policy_ms": 0.14824198409825365
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 94,
+    "outcomes": {
+     "success": 94,
+     "time_limit": 4,
+     "jackknife": 1,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.08514946770712004,
+    "mean_abs_yaw_success": 0.004958818027715588,
+    "mean_time_success": 58.895744680853895,
+    "mean_max_articulation": 0.40372007504910035,
+    "mean_policy_ms": 0.1491215738100329
+   }
+  },
+  "N-ent-s2": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 91,
+    "outcomes": {
+     "success": 91,
+     "time_limit": 7,
+     "collision": 2
+    },
+    "mean_abs_lateral_success": 0.10949910185096212,
+    "mean_abs_yaw_success": 0.005293535767850974,
+    "mean_time_success": 54.31428571428831,
+    "mean_max_articulation": 0.37010459993142086,
+    "mean_policy_ms": 0.14860909168311365
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 69,
+    "outcomes": {
+     "success": 69,
+     "time_limit": 26,
+     "collision": 2,
+     "jackknife": 3
+    },
+    "mean_abs_lateral_success": 0.08561093138136645,
+    "mean_abs_yaw_success": 0.010979643076136839,
+    "mean_time_success": 49.93623188406013,
+    "mean_max_articulation": 0.396842397435919,
+    "mean_policy_ms": 0.1514466674498597
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 96,
+    "outcomes": {
+     "success": 96,
+     "time_limit": 2,
+     "jackknife": 2
+    },
+    "mean_abs_lateral_success": 0.11337906889281857,
+    "mean_abs_yaw_success": 0.004873717839668367,
+    "mean_time_success": 53.148958333335635,
+    "mean_max_articulation": 0.3723452167838987,
+    "mean_policy_ms": 0.15115986977101506
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 88,
+    "outcomes": {
+     "success": 88,
+     "collision": 6,
+     "time_limit": 5,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": 0.10844142443462562,
+    "mean_abs_yaw_success": 0.004734234229855191,
+    "mean_time_success": 53.55454545454788,
+    "mean_max_articulation": 0.35750851857229293,
+    "mean_policy_ms": 0.14770966823232323
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 82,
+    "outcomes": {
+     "success": 82,
+     "time_limit": 17,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": 0.10815505675942214,
+    "mean_abs_yaw_success": 0.005103591453712163,
+    "mean_time_success": 58.54878048780752,
+    "mean_max_articulation": 0.3917400318048423,
+    "mean_policy_ms": 0.14770867310819086
+   }
+  },
+  "Q-ent-s3": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 99,
+    "outcomes": {
+     "success": 99,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 0.02511157436450776,
+    "mean_abs_yaw_success": 0.016696135070070218,
+    "mean_time_success": 55.75454545454813,
+    "mean_max_articulation": 0.27553524876950847,
+    "mean_policy_ms": 0.1272250816578062
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 87,
+    "outcomes": {
+     "success": 87,
+     "collision": 1,
+     "time_limit": 7,
+     "jackknife": 5
+    },
+    "mean_abs_lateral_success": 0.04183903839724645,
+    "mean_abs_yaw_success": 0.01953668102471621,
+    "mean_time_success": 52.998850574715135,
+    "mean_max_articulation": 0.3495849037262604,
+    "mean_policy_ms": 0.1309872653797857
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 100,
+    "outcomes": {
+     "success": 100
+    },
+    "mean_abs_lateral_success": 0.01283159072253935,
+    "mean_abs_yaw_success": 0.014379553900706521,
+    "mean_time_success": 54.66300000000234,
+    "mean_max_articulation": 0.27089507785695194,
+    "mean_policy_ms": 0.1299007008667887
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 70,
+    "outcomes": {
+     "success": 70,
+     "collision": 29,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 0.026304413173534952,
+    "mean_abs_yaw_success": 0.015012962212141526,
+    "mean_time_success": 53.310000000002354,
+    "mean_max_articulation": 0.2714290646809826,
+    "mean_policy_ms": 0.12814878702497853
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 97,
+    "outcomes": {
+     "success": 97,
+     "time_limit": 2,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.0255889657156765,
+    "mean_abs_yaw_success": 0.016462400234591335,
+    "mean_time_success": 60.84432989690997,
+    "mean_max_articulation": 0.35351788043671006,
+    "mean_policy_ms": 0.13082469842982342
+   }
+  },
+  "N-s5": {
+   "newlayouts": {
+    "episodes": 100,
+    "successes": 84,
+    "outcomes": {
+     "success": 84,
+     "time_limit": 15,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.061612257549139245,
+    "mean_abs_yaw_success": 0.014591917582278255,
+    "mean_time_success": 53.89761904762146,
+    "mean_max_articulation": 0.3543127830639778,
+    "mean_policy_ms": 0.14918853572327487
+   },
+   "shorttrailer": {
+    "episodes": 100,
+    "successes": 61,
+    "outcomes": {
+     "success": 61,
+     "collision": 20,
+     "jackknife": 4,
+     "time_limit": 15
+    },
+    "mean_abs_lateral_success": 0.08735549893606497,
+    "mean_abs_yaw_success": 0.02425424644972166,
+    "mean_time_success": 51.5295081967235,
+    "mean_max_articulation": 0.38035369088769544,
+    "mean_policy_ms": 0.15049299526147736
+   },
+   "longtrailer": {
+    "episodes": 100,
+    "successes": 83,
+    "outcomes": {
+     "success": 83,
+     "time_limit": 15,
+     "jackknife": 1,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.0529691379098124,
+    "mean_abs_yaw_success": 0.018559118928353314,
+    "mean_time_success": 52.154216867471995,
+    "mean_max_articulation": 0.375654164271459,
+    "mean_policy_ms": 0.1513500093034451
+   },
+   "narrowbay": {
+    "episodes": 100,
+    "successes": 29,
+    "outcomes": {
+     "success": 29,
+     "time_limit": 8,
+     "collision": 62,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": 0.05071601264182723,
+    "mean_abs_yaw_success": 0.015307843700952414,
+    "mean_time_success": 57.27586206896831,
+    "mean_max_articulation": 0.34988216103511877,
+    "mean_policy_ms": 0.15186993385076497
+   },
+   "widestart": {
+    "episodes": 100,
+    "successes": 83,
+    "outcomes": {
+     "success": 83,
+     "time_limit": 16,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.06825304107518995,
+    "mean_abs_yaw_success": 0.021880079592086397,
+    "mean_time_success": 58.77108433735223,
+    "mean_max_articulation": 0.4044968668553091,
+    "mean_policy_ms": 0.13803930057547967
+   }
+  }
+ }
+}

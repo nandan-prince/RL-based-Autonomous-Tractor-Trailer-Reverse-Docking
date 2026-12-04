@@ -345,3 +345,12 @@ relevant only if NMPC is extended beyond it:
 - Whether NMPC uses the task's polyline reference directly or smooths it.
 - The 3D backend's event parity with 2D has not been validated, so 3D numbers
   for either controller are engineering checks until it is.
+
+
+## Maneuver NMPC speed weight (2026-12-04)
+
+`MANEUVER_SPEED_WEIGHT` in `controllers/nmpc.py` was raised from 2 to 600
+after the two-action controller was found to stop at the start of reverse
+legs that begin off the route. The tuning record is D-029's addendum in
+`research/decisions.md`. Please review: the value is a tuning choice on the
+maneuver task only and does not affect the fixed-speed controller.

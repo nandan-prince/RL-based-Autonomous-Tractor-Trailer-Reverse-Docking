@@ -37,6 +37,12 @@ constants embedded in simulator or controller code.
   with metric observation scales and a 150-step stall cut-off. They are
   exploratory study inputs, not tuned or validated settings; observed
   results are in `research/experiment_log.md`.
+  Later variants: N is L with twenty training layouts; P is L without
+  range readings or the clearance penalty; Q is P with the twenty layouts;
+  R is P with a stall penalty (a refuted hypothesis, kept for the record).
+  `yard_maneuver_gen_*` are evaluation-only zero-shot tests (new layouts,
+  shorter and longer trailer, narrower bay, wider starts); never train on
+  them.
 - `controllers/baseline_controllers_v1.yaml` versions all implemented LQR and
   NMPC costs, horizons, tolerances, and iteration limits.
 - `experiments/compact_docking_suite_v1.yaml` owns disjoint training,

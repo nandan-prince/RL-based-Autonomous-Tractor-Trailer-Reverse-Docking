@@ -456,3 +456,27 @@ def test_progress_cannot_skip_ahead_to_the_leg_after_a_gear_change(
         assert checked == 4
     finally:
         env.close()
+
+
+def test_stall_penalty_is_charged_once_when_the_cut_off_fires(yard: Scenario) -> None:
+    """Variant R charges the stall penalty on the step that ends the episode."""
+
+    variant_r = ROOT / "configs" / "environments" / "service_center_maneuver_r_v1.yaml"
+    assert load_docking_task_configuration(variant_r).reward_stall == 50.0
+    assert yard.build().task.reward_stall == 0.0
+    scenario = replace(yard, task_path=variant_r, start=ALIGNED, obstacle_layouts=())
+    env = ScenarioDockingEnv(scenario)
+    try:
+        env.reset(seed=0)
+        stand = np.zeros(2, np.float32)
+        rewards = []
+        truncated = False
+        while not truncated:
+            _, reward, terminated, truncated, info = env.step(stand)
+            assert not terminated
+            rewards.append(reward)
+        assert info["stalled"]
+        assert rewards[-1] == pytest.approx(rewards[-2] - 50.0)
+        assert info["reward_terms"]["stall"] == -50.0
+    finally:
+        env.close()

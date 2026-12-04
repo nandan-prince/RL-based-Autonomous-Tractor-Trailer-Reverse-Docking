@@ -92,7 +92,9 @@ observation keys, `observation.lateral_scale` and `observation.distance_scale`
 route length, which on a 50-100 m yard route shrinks docking-size errors and
 the preview points to a few hundredths. `episode.stall_steps` ends an episode
 as a time limit (with `info["stalled"]`) after that many control steps
-without 0.05 m of new progress along the route. All default to off. `info` adds
+without 0.05 m of new progress along the route; `reward.stall` charges a
+penalty once when that happens (in the one study that used it, no seed
+learned). All default to off. `info` adds
 `route_direction`, `route_has_directions`, and `obstacle_clearance`. Obstacles
 can be replaced per episode with `reset(options={"obstacles": (...)})`.
 The `hybrid_astar` planner produces forward/reverse routes for this variant
