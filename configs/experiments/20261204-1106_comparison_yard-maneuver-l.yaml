@@ -1,0 +1,17 @@
+# Paired PPO / NMPC / LQR replay on the yard maneuver task, variant L.
+# Record of a completed exploratory evaluation; see research/experiment_log.md.
+experiment_id: 20261204-1106_comparison_yard-maneuver-l
+purpose: >
+  How do the study-7 PPO policies compare with the maneuver NMPC and LQR on
+  identical frozen episodes with training and held-out obstacle layouts?
+scenarios:
+  train: configs/scenarios/yard_maneuver_train_l_v1.yaml
+  heldout: configs/scenarios/yard_maneuver_heldout_l_v1.yaml
+backend: 2d
+episodes_per_split: 50
+episode_seeds: {train: 300000, heldout: 200000}
+policies: 20261204-0941_ppo_yardman7-l (seeds 0, 1, 2; final bundles)
+controllers: configs/controllers/maneuver_controllers_v1.yaml
+deterministic: true
+metrics: [success, outcome, final pose errors, max articulation, maneuver time, path length, steering-rate RMS, policy time]
+status: development evidence; episode seeds were used during development

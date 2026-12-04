@@ -174,24 +174,25 @@ def test_cli_test_subcommand(aligned_scenario: Scenario, tmp_path, capsys) -> No
     assert "episode 0: success" in output
     assert "success_rate: 1.000" in output
     assert "outcome_success: 1" in output
-    assert cli.main(
-        ["test", "--scenario", str(path), "--lqr", "--episodes", "1"]
-    ) == 0
+    assert cli.main(["test", "--scenario", str(path), "--lqr", "--episodes", "1"]) == 0
     assert "episode 0: success" in capsys.readouterr().out
 
-    assert cli.main(
-        [
-            "compare",
-            "--scenario",
-            str(path),
-            "--controllers",
-            "lqr",
-            "--episodes",
-            "1",
-            "--seed",
-            "7",
-        ]
-    ) == 0
+    assert (
+        cli.main(
+            [
+                "compare",
+                "--scenario",
+                str(path),
+                "--controllers",
+                "lqr",
+                "--episodes",
+                "1",
+                "--seed",
+                "7",
+            ]
+        )
+        == 0
+    )
     comparison = capsys.readouterr().out
     assert "[lqr | 2d]" in comparison
     assert "episodes: " in comparison

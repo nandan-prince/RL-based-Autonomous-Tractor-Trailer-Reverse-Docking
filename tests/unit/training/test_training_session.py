@@ -184,10 +184,7 @@ def test_training_can_warm_start_from_safe_policy_weights(
     assert second.progress.experiment_id is not None
     manifest = yaml.safe_load(
         (
-            tmp_path
-            / "results"
-            / second.progress.experiment_id
-            / "manifest.yaml"
+            tmp_path / "results" / second.progress.experiment_id / "manifest.yaml"
         ).read_text(encoding="utf-8")
     )
     assert manifest["initial_policy_path"] == checkpoint.as_posix()

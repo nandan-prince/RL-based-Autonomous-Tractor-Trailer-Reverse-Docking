@@ -161,12 +161,8 @@ PARAMETERS: tuple[ParameterSpec, ...] = (
         "reward_steering_rate", "Steering-rate penalty", "Reward", "float", unit="-"
     ),
     ParameterSpec("reward_success", "Docking bonus", "Reward", "float", unit="-"),
-    ParameterSpec(
-        "reward_collision", "Collision penalty", "Reward", "float", unit="-"
-    ),
-    ParameterSpec(
-        "reward_jackknife", "Jackknife penalty", "Reward", "float", unit="-"
-    ),
+    ParameterSpec("reward_collision", "Collision penalty", "Reward", "float", unit="-"),
+    ParameterSpec("reward_jackknife", "Jackknife penalty", "Reward", "float", unit="-"),
     ParameterSpec(
         "reward_out_of_bounds", "Boundary penalty", "Reward", "float", unit="-"
     ),
@@ -272,8 +268,7 @@ PARAMETER_HELP: dict[str, str] = {
     "reward_heading_improvement": "Reward per reduction in absolute trailer"
     " heading error relative to the path. Blank = 1.0.",
     "reward_articulation": "Squared articulation penalty. Blank = 0.15.",
-    "reward_steering_rate": "Squared normalized steering-rate penalty."
-    " Blank = 0.02.",
+    "reward_steering_rate": "Squared normalized steering-rate penalty. Blank = 0.02.",
     "reward_success": "Terminal reward for successful docking. Blank = 100.",
     "reward_collision": "Terminal penalty magnitude for collision. Blank = 100.",
     "reward_jackknife": "Terminal penalty magnitude for jackknifing. Blank = 100.",
@@ -761,7 +756,11 @@ class AppController:
         with self._lock:
             self._require_idle("change obstacles", ParameterError)
             try:
-                candidate = replace(self._scenario, obstacles=tuple(obstacles))
+                # A fixed list replaces any per-episode layouts: a scenario
+                # holds one or the other.
+                candidate = replace(
+                    self._scenario, obstacles=tuple(obstacles), obstacle_layouts=()
+                )
                 built = candidate.build()
             except ValueError as error:
                 raise ParameterError(str(error)) from error
@@ -788,6 +787,19 @@ class AppController:
             except ValueError as error:
                 raise ParameterError(str(error)) from error
             self._scenario, self._built = candidate, built
+            self._forget_spectator()
+            self._forget_test()
+
+    def replace_scenario(self, scenario: Scenario) -> None:
+        """Replace the scenario with an already loaded one after validating it."""
+
+        with self._lock:
+            self._require_idle("load a scenario", ParameterError)
+            try:
+                built = scenario.build()
+            except ValueError as error:
+                raise ParameterError(str(error)) from error
+            self._scenario, self._built = scenario, built
             self._forget_spectator()
             self._forget_test()
 
@@ -1264,11 +1276,19 @@ class AppController:
         dock = self._built.dock.geometry
         if self._route_planner is not None:
             return tuple(self._route_planner(geometry, dock, state).points)
+        from trailer_docking.environments.task import route_options
         from trailer_docking.paths.planners import plan_reference
 
         return tuple(
             plan_reference(
-                self._scenario.planner, geometry, dock, state, self._built.obstacles
+                self._scenario.planner,
+                geometry,
+                dock,
+                state,
+                self._built.obstacles,
+                **route_options(
+                    self._built.vehicle, dock, self._built.task, state.tractor_pose
+                ),
             ).points
         )
 

@@ -33,7 +33,10 @@ from typing import Any
 
 import yaml
 
-from trailer_docking.controllers.configuration import ControllerConfigurations
+from trailer_docking.controllers.configuration import (
+    ControllerConfigurations,
+    default_controller_config_path,
+)
 from trailer_docking.core.state import Point2D, VehicleState
 from trailer_docking.evaluation.episodes import resolve_episodes
 from trailer_docking.evaluation.scenarios import Scenario
@@ -158,12 +161,16 @@ class TrainingCampaign:
         self._session_factory = session_factory or _default_session_factory
         self._test_runner = test_runner or _default_test_runner
         self._policy_loader = policy_loader or _default_policy_loader
+        if controller_configurations is None and controller_loader is None:
+            # The versioned settings for this scenario's task, so the record
+            # names what the controller actually ran with.
+            controller_configurations = ControllerConfigurations.load(
+                default_controller_config_path(scenario)
+            )
+            settings = controller_configurations.nmpc
+            controller_loader = lambda: nmpc_controller_factory(settings)  # noqa: E731
         self._controller_loader = controller_loader or nmpc_controller_factory
-        self._controller_configurations = (
-            ControllerConfigurations()
-            if controller_configurations is None and controller_loader is None
-            else controller_configurations
-        )
+        self._controller_configurations = controller_configurations
         self._lock = threading.Lock()
         self._stop_requested = threading.Event()
         self._thread: threading.Thread | None = None

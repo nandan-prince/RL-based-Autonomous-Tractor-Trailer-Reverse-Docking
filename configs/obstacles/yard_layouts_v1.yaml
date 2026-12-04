@@ -1,0 +1,60 @@
+# Named static-obstacle layouts for the full-size service-center yard
+# (dock frame, metres, yaw in radians). `split` records how the layout was
+# used in the maneuver reward study: `train` layouts were seen during PPO
+# training, `heldout` layouts only in evaluation. Keep that distinction when a
+# layout is shown in a report or demonstration.
+format: trailer-docking-obstacle-layouts
+format_version: 1
+layouts:
+  - name: 01 Open yard
+    split: train
+    obstacles: []
+  - name: 02 Parked trailers both sides
+    split: train
+    obstacles:
+      - {x: 7.75, y: 10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+      - {x: 7.75, y: -10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+  - name: 03 Left trailer and right bollard
+    split: train
+    obstacles:
+      - {x: 7.75, y: 10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+      - {x: 24.0, y: -6.5, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}
+  - name: 04 Right trailer and angled pallet
+    split: train
+    obstacles:
+      - {x: 7.75, y: -10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+      - {x: 26.0, y: 7.0, length: 2.4, width: 1.2, yaw: 0.4, height: 2.0}
+  - name: 05 Parked van and bollard in the apron
+    split: train
+    obstacles:
+      - {x: 22.0, y: 7.5, length: 6.0, width: 2.5, yaw: 0.0, height: 3.0}
+      - {x: 27.0, y: -8.0, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}
+  - name: 06 Trailers both sides with bollard gate
+    split: train
+    obstacles:
+      - {x: 7.75, y: 10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+      - {x: 7.75, y: -10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+      - {x: 25.0, y: 8.0, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}
+      - {x: 25.0, y: -8.0, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}
+  - name: 07 Left trailer and angled van (held out)
+    split: heldout
+    obstacles:
+      - {x: 7.75, y: 10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+      - {x: 23.0, y: -7.0, length: 6.0, width: 2.5, yaw: 0.2, height: 3.0}
+  - name: 08 Right trailer and two bollards (held out)
+    split: heldout
+    obstacles:
+      - {x: 7.75, y: -10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+      - {x: 26.0, y: 6.5, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}
+      - {x: 21.0, y: 9.0, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}
+  - name: 09 Angled pallets funnel (held out)
+    split: heldout
+    obstacles:
+      - {x: 24.0, y: 8.5, length: 2.4, width: 1.2, yaw: -0.5, height: 2.0}
+      - {x: 24.0, y: -8.5, length: 2.4, width: 1.2, yaw: 0.5, height: 2.0}
+  - name: 10 Staged trailers and bollard (held out)
+    split: heldout
+    obstacles:
+      - {x: 20.0, y: 20.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+      - {x: 20.0, y: -20.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+      - {x: 28.0, y: 6.0, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}

@@ -326,3 +326,80 @@ def test_top_down_view_maps_clicks_back_to_the_dock_frame() -> None:
     shown = view._display_point(point)
     assert view.dock_point(shown.x, shown.y) == point
     plt.close(view.figure)
+
+
+def test_theme_switch_restyles_the_window_and_keeps_input(window: Any) -> None:
+    from trailer_docking.ui.theme import DARK, LIGHT
+
+    assert window._colors is LIGHT
+    window._timesteps.set("12345")
+    window.set_theme("dark")
+    assert window._colors is DARK
+    assert window._timesteps.get() == "12345"
+    assert str(window._results.cget("background")) == DARK.field
+    assert window._view.figure.get_facecolor()[:3] != (1.0, 1.0, 1.0)
+    assert "Light" in str(window._theme_button.cget("text"))
+    with pytest.raises(ValueError, match="theme must be"):
+        window.set_theme("sepia")
+
+
+def test_header_describes_the_loaded_scenario(window: Any) -> None:
+    assert "compact-semitrailer-v1" in window._subtitle.get()
+    assert window._activity.get() == "Idle"
+
+
+def test_presets_layouts_and_session_survive_closing(tmp_path: Path) -> None:
+    """A saved preset and the closed window's form come back in a new window."""
+
+    import tkinter as tk
+
+    from trailer_docking.evaluation.scenarios import Scenario
+    from trailer_docking.ui.app import DockingApp
+    from trailer_docking.ui.presets import load_preset
+
+    yard = Scenario.load(
+        Path(__file__).resolve().parents[3]
+        / "configs"
+        / "scenarios"
+        / "yard_maneuver_train_e_v1.yaml"
+    )
+
+    def open_window(scenario: Scenario, **options: object) -> DockingApp:
+        try:
+            root = tk.Tk()
+        except tk.TclError as error:
+            pytest.skip(f"no display available: {error}")
+        root.withdraw()
+        return DockingApp(
+            root,
+            AppController(scenario, output_root=tmp_path),
+            preset_directory=tmp_path / "presets",
+            session_file=tmp_path / "session.yaml",
+            **options,  # type: ignore[arg-type]
+        )
+
+    app = open_window(yard, restore_session=False)
+    assert len(app._layouts) == 10
+    for name, layout in app._layouts.items():
+        app._layout_choice.set(name)
+        app._on_layout_chosen()
+        assert tuple(app.controller.scenario.obstacles) == layout.obstacles
+    app._training_seed.set("7")
+    app._test_seed.set("4242")
+    app._ppo_vars["learning_rate"].set("0.0001")
+    path = app.save_preset("Check preset")
+    assert path is not None and load_preset(path).seed == "7"
+    closed_with = app.controller.scenario
+    app.close()
+
+    app = open_window(Scenario())
+    try:
+        assert app._training_seed.get() == "7" and app._test_seed.get() == "4242"
+        assert app._ppo_vars["learning_rate"].get() == "0.0001"
+        assert app.controller.scenario == closed_with
+        app._training_seed.set("1")
+        app._preset_choice.set("Check preset")
+        app._on_preset_chosen()
+        assert app._training_seed.get() == "7"
+    finally:
+        app.close()

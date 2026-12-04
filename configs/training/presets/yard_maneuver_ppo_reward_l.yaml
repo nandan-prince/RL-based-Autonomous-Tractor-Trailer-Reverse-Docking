@@ -1,0 +1,182 @@
+format: trailer-docking-training-preset
+format_version: 1
+name: Yard maneuver PPO (reward L)
+note: 'Reward variant L on the service-center yard (full-size vehicle, hybrid A* routes,
+  five training obstacle layouts). Three from-scratch runs with seeds 0, 1, 2; the
+  campaign keeps the run with the best validation test. Recorded in research/experiment_log.md
+  (study 7, experiment 20261204-0941_ppo_yardman7-l-*): seeds 0 and 1 reached 90 %
+  / 92 % success on 50 frozen training-layout episodes and 72 % / 60 % on 50 held-out-layout
+  episodes; seed 2 did not learn (0 %). Expect seed-to-seed variation; about 70 min
+  per run on one CPU core when the three runs share the machine. Inputs only, not
+  a guarantee.'
+scenario:
+  name: yard-maneuver-train-l-v1
+  vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+  dock_path: configs/environments/service_center_dock_v1.yaml
+  task_path: configs/environments/service_center_maneuver_l_v1.yaml
+  overrides:
+    trailer_variant: null
+    dock_interior_width: null
+    dock_interior_depth: null
+    tractor_wheelbase: null
+    tractor_body_width: null
+    trailer_hitch_to_axle: null
+    trailer_rear_overhang: null
+    trailer_body_width: null
+    steering_angle_max: null
+    steering_rate_max: null
+    reverse_speed: null
+    path_lateral_weight: null
+    path_heading_weight: null
+    reward_progress: null
+    reward_time: null
+    reward_lateral_improvement: null
+    reward_lateral_deviation_multiplier: null
+    reward_heading_improvement: null
+    reward_articulation: null
+    reward_steering_rate: null
+    reward_success: null
+    reward_collision: null
+    reward_jackknife: null
+    reward_out_of_bounds: null
+    tractor_chassis_mass: null
+    trailer_body_mass: null
+    ground_friction: null
+  start:
+    standoff:
+    - 12.0
+    - 25.0
+    lateral:
+    - -6.0
+    - 6.0
+    trailer_yaw:
+    - -0.3
+    - 0.3
+    articulation:
+    - -0.05
+    - 0.05
+  randomization:
+    trailer_hitch_to_axle: null
+    observation_noise_std: 0.0
+    reference_planners: null
+  planner: hybrid_astar
+  obstacles: []
+  action_mode: maneuver
+  obstacle_layouts:
+  - []
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 24.0
+      y: -6.5
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+  - - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 26.0
+      y: 7.0
+      length: 2.4
+      width: 1.2
+      yaw: 0.4
+      height: 2.0
+  - - x: 22.0
+      y: 7.5
+      length: 6.0
+      width: 2.5
+      yaw: 0.0
+      height: 3.0
+    - x: 27.0
+      y: -8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 25.0
+      y: 8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+    - x: 25.0
+      y: -8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+run:
+  purpose: yard-maneuver-l
+  timesteps: '2000000'
+  seed: '0'
+  runs: '3'
+  max_episode_steps: '1500'
+  checkpoint_interval: '20000'
+  device: cpu
+  backend: 2d
+  evaluation_episodes: '50'
+  evaluate_2d: 'true'
+  evaluate_3d: 'false'
+  normalize_advantage: 'true'
+ppo:
+  learning_rate: '0.0003'
+  n_steps: '2048'
+  batch_size: '256'
+  n_epochs: '10'
+  gamma: '0.995'
+  gae_lambda: '0.95'
+  clip_range: '0.2'
+  clip_range_vf: ''
+  entropy_coefficient: '0.0'
+  value_coefficient: '0.5'
+  max_grad_norm: '0.5'
+  target_kl: ''
+rewards:
+  path_lateral_weight: '3'
+  path_heading_weight: '0.5'
+  reward_progress: '4'
+  reward_time: '0.05'
+  reward_lateral_improvement: '0'
+  reward_lateral_deviation_multiplier: '2'
+  reward_heading_improvement: '0'
+  reward_articulation: '0.02'
+  reward_steering_rate: '0.02'
+  reward_success: '150'
+  reward_collision: '50'
+  reward_jackknife: '50'
+  reward_out_of_bounds: '50'
+evaluation:
+  episodes: '50'
+  seed: '200000'
+  backend: 2d

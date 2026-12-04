@@ -648,3 +648,254 @@ not evidence of faster learning. The asymmetric term changes the optimization
 objective and can favor aggressive corrections, so articulation, steering,
 and absolute-error terms remain active. It must be evaluated against version 1
 with identical training seeds, budgets, scenarios, and validation episodes.
+
+## D-023 — Obstacle avoidance belongs to the route planner; controllers track and sense
+
+**Date:** 2026-12-03
+**Status:** implemented and software-tested; no tuned policy or controller comparison yet
+
+Obstacle avoidance is split into two layers. The route planner owns it: a new
+`hybrid_astar` planner (`paths/kinematic_planner.py`) searches forward and
+reverse motion primitives of the tractor-semitrailer kinematic model on a
+lattice of docking-point position, trailer yaw, articulation, and gear. Every
+expanded pose is checked for whole-body clearance (both chassis, 0.3 m margin)
+against dock walls and obstacles with a distance field, and steering and
+articulation stay inside configured fractions of the limits, so the returned
+route is one the vehicle can drive without contact or jackknife under the
+kinematic model. The search runs backward in time from a pose just outside the
+bay; reverse travel, gear changes, steering, articulation, and proximity are
+costed. Start poses are snapped to a coarse grid and routes are cached. When
+the search fails or exceeds its expansion budget the planner falls back to the
+existing geometric `astar` route, which carries no driving directions; the
+fallback is visible in `info["route_has_directions"]`.
+
+Controllers remain trackers. They receive obstacle information only as a
+safety layer: an optional fan of ground-truth range readings per body
+(`safety/clearance.py`, `observation.clearance_rays`) and an optional reward
+penalty for entering a configured safe distance of an obstacle. This keeps the
+learning problem a tracking problem and keeps PPO and NMPC on the same route.
+
+`ReferencePath` now carries an optional driving direction per segment
+(-1 reverse, +1 forward). Paths without directions behave exactly as before:
+every existing planner, fingerprint, and test is unchanged. On a directed path
+the nominal heading of a forward segment is opposite to the path tangent, the
+lateral-error sign follows the driving direction, and the tracking projection
+is restricted to a window around the previous progress so that a route that
+crosses or doubles back on itself is followed in order.
+
+Limitations: the planner is a lattice search, not an optimal or complete
+planner; it can fail for starts that need a near-U-turn; cached routes are
+shared by nearby starts, so the route begins within a tolerance of the vehicle
+rather than exactly at it; the range fan is ground truth, not a sensor model.
+
+## D-024 — Maneuver task variant: forward/reverse speed authority (separate from D-002)
+
+**Date:** 2026-12-03
+**Status:** implemented and software-tested; exploratory training only
+
+A third action mode, `maneuver`, gives the controller two normalized actions:
+steering rate and target speed, scaled by the forward or reverse speed limit.
+The plant's acceleration limit still applies, so the vehicle must slow and
+stop to change direction. The observation adds the route's driving direction
+at the vehicle and the normalized distance to the next gear change, followed
+by the range readings when enabled.
+
+This is a separately named experiment. It does not replace the fixed
+reverse-speed, steering-rate-only interface of the primary PPO-versus-NMPC
+comparison (D-002). A one-action controller is rejected with an explicit
+error on a maneuver scenario. (Superseded the same day by D-029: the LQR and
+NMPC factories now return two-action controllers for maneuver scenarios.)
+
+New optional reward terms, all zero-weighted unless a task file sets them, so
+existing tasks are unchanged: `articulation_soft` (quadratic in the excess
+over the soft articulation threshold, normalized by the soft-to-hard span),
+`clearance` (quadratic in the intrusion into `clearance_safe_distance` of an
+obstacle; dock walls are excluded because docking requires approaching them),
+`wrong_direction` (speed against the route's gear), and `speed_change`
+(squared change of the normalized speed command).
+
+## D-025 — Full-size vehicle and service-center yard selected for the maneuver study
+
+**Date:** 2026-12-03
+**Status:** selected for the maneuver study only
+
+At the user's direction the maneuver/obstacle study uses realistic dimensions:
+`full-size-semitrailer-v1` in `service-center-dock-v1`. This is an explicit,
+recorded selection for the scenarios `yard_maneuver_*_v1`; the compact
+`compact-semitrailer-v1` baseline of the frozen cross-team specification is
+not replaced and remains the vehicle of the primary comparison. The full-size
+parameters are engineering-plausible configuration values, not measurements
+of a specific vehicle, and the 2D model is kinematic (no tire slip, mass, or
+actuator dynamics beyond rate and acceleration limits).
+
+## D-026 — Per-episode obstacle layouts with a held-out split
+
+**Date:** 2026-12-03
+**Status:** implemented and software-tested
+
+A scenario may list `obstacle_layouts`; each episode draws one with the
+episode seed, before the start pose is sampled. Every layout is validated at
+build time against the dock target and the start ranges. Resolved episodes
+freeze the layout index and the route's driving directions. Both fields are
+serialized only when used, so fingerprints of existing scenarios and episodes
+are unchanged. `yard_maneuver_train_*_v1` holds six training layouts
+(including an empty yard) and `yard_maneuver_heldout_*_v1` four different
+layouts used only for evaluation. The held-out layouts must not be used for
+reward or hyperparameter selection beyond the reported study; a further
+untouched set is needed for any final claim.
+
+## D-027 — Desktop interface theme
+
+**Date:** 2026-12-03
+**Status:** implemented; not a methods change
+
+The Tk control interface gained a light/dark theme (`ui/theme.py`), a header
+describing the loaded scenario, and a route-display toggle. Behavior of
+training, evaluation, and recorded outputs is unchanged.
+
+### D-023 addendum — commitment to the next leg at a gear change (2026-12-03)
+
+The first maneuver training runs exposed an implementation defect, not a
+controller property. At a change of direction the finished leg and the next
+leg leave the cusp side by side, and the windowed nearest-point projection
+could fall back onto the finished leg. The reported route direction then
+alternated every few steps and no controller could complete a gear change; a
+constant-speed scripted drive oscillated at the first cusp for a whole
+episode. The task now commits the vehicle to the next leg once its progress is
+within 0.5 m (`CUSP_TOLERANCE`) of a cusp: the projection is limited to the
+route beyond that cusp for the rest of the episode
+(`ReferencePath.nearest(max_progress=...)`). Regression tests cover the path
+projection and a drive through a gear change. All maneuver runs made before
+this fix are invalid implementation runs (see `research/experiment_log.md`).
+
+### D-024 addendum — bounded lateral penalty (2026-12-03)
+
+`reward.lateral_error_saturation` (optional, default off) caps the normalized
+lateral error counted by the lateral penalty. Rollouts of the first maneuver
+policies showed episode lateral penalties in the hundreds against a maximum
+progress reward near 100 and failure penalties of 100, with standing still
+costing only the time term (15 per episode); the policies converged to
+near-zero speed. Variants E–H bound the lateral term and rebalance progress,
+time, and failure terms. These are reasoned corrections under test, not
+validated settings.
+
+## D-028 — Saved training presets, remembered session, and named obstacle layouts
+
+**Date:** 2026-12-03
+**Status:** implemented; logic tested headless and with a never-shown window
+
+At the user's request the desktop interface keeps training inputs across
+restarts. A preset (`ui/presets.py`, YAML under `configs/training/presets/`)
+stores the whole scenario, the run settings including the training seed, the
+PPO settings, the reward fields of the training form, and the evaluation
+episode count and seed. The Train tab has a preset selector and a
+"Save as" button; presets live in the repository so they can be committed and
+shared. Independently, the form and scenario are written to
+`~/.trailer_docking/last_session.yaml` (override:
+`TRAILER_DOCKING_STATE_DIR`) on close and when training starts, and restored
+at the next start unless `--scenario` is given.
+
+`configs/obstacles/yard_layouts_v1.yaml` names ten obstacle layouts for the
+full-size yard (six used in training, four held out, each tagged with its
+split). The scenario tab's Layout selector applies one as the scenario's fixed
+obstacles and draws it. A preset records inputs only; it is not evidence that
+its settings work, and choosing a held-out layout for a demonstration does not
+make a policy's behaviour on it a held-out result unless the policy never
+trained on it.
+
+## D-029 — Classical controllers on the maneuver task, one route and one set of constants
+
+**Date:** 2026-12-03
+**Status:** implemented and software-tested; settings chosen on eight episodes, not tuned
+
+At the user's direction NMPC and LQR run on the maneuver task so that the
+planned route and every plant constant are shared one-to-one with PPO. This
+extends work on the NMPC side of the team split and should be reviewed by its
+owner; the fixed-speed controllers and the integration hook are unchanged.
+
+Shared by construction: the route (one planner call per episode; frozen in
+resolved episodes together with the start pose and obstacle layout), vehicle
+geometry, steering/steering-rate/articulation/speed/acceleration limits, the
+0.1 s controller period, the two-action interface, and all task events. No
+method has constants of its own for the plant.
+
+Method-specific, and therefore the documented asymmetries: PPO sees the
+normalized observation including range readings and is trained with a reward;
+NMPC and LQR see the full state and the route, use a prediction model equal
+to the 2D plant's kinematics, and ignore obstacles entirely (no constraints,
+no range readings), relying on the route having been planned around them.
+NMPC and LQR follow a hand-specified reference speed law
+(`leg_reference_speed`: 60 % of the speed limit for the driving direction,
+slowing to the end of each leg at half the acceleration limit); PPO chooses
+its speed freely. "Training" does not apply to NMPC or LQR: they are run, not
+trained, so the comparable quantity is evaluation on the same episodes.
+
+`ManeuverNMPCController`: state adds longitudinal speed; inputs are steering
+rate and acceleration; costs are the baseline NMPC weights plus speed
+tracking (2.0), acceleration (0.05), and a soft penalty (200) on predicted
+articulation beyond the soft threshold. With the baseline 40-step horizon it
+stopped short on four of eight training-layout episodes (seeds 2000-2007):
+with a 4 s lookahead, continuing to reverse looked worse than stopping. An
+80-step horizon docked all eight, so `maneuver_controllers_v1.yaml` differs
+from the baseline file only in that value. Those eight episodes were used for
+this choice and are not evaluation evidence.
+
+`ManeuverLQRController`: the existing error-state LQR with one gain per
+driving direction and the shared speed law. It has no constraint handling;
+on the same eight episodes it docked four and jackknifed on four. It is kept
+as an unconstrained linear reference, not tuned further.
+
+### D-023 addendum 2 — projection limited to the leg being driven (2026-12-04)
+
+A second defect of the same family surfaced once policies drove fast toward a
+gear change. The commitment above bounded the projection only from behind.
+When the leg after a cusp retraces the ground of the leg before it (reverse,
+pull forward along the same line, reverse again), a vehicle still several
+metres short of the cusp could be located on the following leg. Traces showed
+route progress jumping about 4 m in one step, which paid progress reward for
+skipping the gear change and left the vehicle driving against the reported
+direction until it stalled. The projection is now limited to the leg being
+driven, between the cusp last reached and the next one
+(`ReferencePath.nearest(min_progress=...)`), and cusps are committed one at a
+time. A regression test drives at full speed through gear changes and bounds
+the progress gained per step. Every maneuver result obtained before this fix
+on a route with gear changes is superseded (see `research/experiment_log.md`).
+
+### D-024 addendum 2 — metric observation scales and stall cut-off (2026-12-04)
+
+Two optional task settings were added after diagnosing policies that reached
+the dock but missed the pose tolerance:
+
+- `observation.lateral_scale` and `observation.distance_scale` (metres mapped
+  to 1). The default normalization divides lateral errors by the bay width
+  and preview points and distances by the route length. On 50-100 m yard
+  routes a 0.2 m docking error then appears as about 0.05 and a preview point
+  2 m ahead as about 0.03. The yard variants K, L and M use 1 m and 10 m.
+  The observation layout and size are unchanged; default task files are
+  unaffected.
+- `episode.stall_steps`. Policies that missed the lateral tolerance hovered in
+  front of the dock wall until the 1500-step limit, so most training samples
+  were spent standing. With the setting, an episode ends as a time limit
+  (`info["stalled"]`) after that many control steps without 0.05 m of new
+  route progress; K, L and M use 150 steps (15 s). The outcome class of such
+  an episode is unchanged (time limit, a failure); for evaluation it only
+  shortens episodes that could no longer succeed. It applies equally to PPO,
+  NMPC and LQR on those task files.
+
+These are corrections motivated by observed failures; their effect is
+reported in the experiment log, not assumed.
+
+### D-028 addendum — shipped preset for the yard maneuver study (2026-12-04)
+
+`configs/training/presets/yard_maneuver_ppo_reward_l.yaml` stores the inputs
+of study 7: scenario `yard_maneuver_train_l_v1`, 2,000,000 timesteps, three
+independent runs from training seed 0, a 1500-step episode limit, and PPO
+learning rate 3e-4, 2048 rollout steps, batch 256, gamma 0.995, entropy 0.0.
+Reward variant L was chosen because it was the only variant among K, L and M
+that produced docking policies in study 5, and after the projection fix two
+of its three seeds reached 90 % and 92 % success on the frozen training
+episodes (72 % and 60 % on held-out layouts); the third seed did not learn.
+Three runs are preset so that the campaign's validation test can select
+among seeds. The numbers come from episodes that were also used during
+development; they justify the preset as a starting point, not as a tuned or
+validated optimum. See `research/experiment_log.md`.

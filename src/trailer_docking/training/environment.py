@@ -26,10 +26,12 @@ from trailer_docking.environments.docking_env import (
     Backend,
     TrailerDockingEnv,
 )
+from trailer_docking.environments.task import route_options
 from trailer_docking.evaluation.episodes import ResolvedEpisode
 from trailer_docking.evaluation.scenarios import (
     BuiltScenario,
     Scenario,
+    sample_obstacle_layout,
     sample_reference_planner,
     sample_start,
 )
@@ -100,6 +102,7 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
         self._frame_renderer: Any = None
         self._resolved_episode: ResolvedEpisode | None = None
         self._reference_planner = self.scenario.planner
+        self._obstacle_layout: int | None = None
         self._steps = 0
         self.built: BuiltScenario = self.scenario.build()
         # The task's own fingerprints describe the base specifications only;
@@ -117,7 +120,7 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
             vehicle=built.vehicle,
             dock=built.dock,
             task_settings=settings,
-            action_mode="fixed_reverse",
+            action_mode=cast(Any, self.scenario.action_mode),
             backend=self.backend,
             planner=self.scenario.planner,
             obstacles=built.obstacles,
@@ -186,6 +189,8 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
         info["scenario_fingerprint"] = self.scenario_fingerprint
         info["trailer_hitch_to_axle"] = self.built.vehicle.trailer.hitch_to_axle
         info["planner"] = self._reference_planner
+        if self._obstacle_layout is not None:
+            info["obstacle_layout"] = self._obstacle_layout
         if episode is not None:
             info["episode_seed"] = episode.seed
             info["episode_fingerprint"] = episode.episode_fingerprint
@@ -256,8 +261,16 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
             self._use_resolved_vehicle(resolved)
             chosen.update(resolved.reset_options())
             self._reference_planner = resolved.reference_planner
+            self._obstacle_layout = resolved.obstacle_layout
         else:
             self._randomize_vehicle()
+            self._obstacle_layout = sample_obstacle_layout(
+                self.scenario, self._start_rng
+            )
+        if self._obstacle_layout is not None:
+            layout = self.scenario.obstacle_layouts[self._obstacle_layout]
+            self.built = replace(self.built, obstacles=layout)
+            chosen["obstacles"] = layout
         if "tractor_pose" not in chosen:
             tractor_pose, trailer_yaw = sample_start(
                 self.scenario, self.built, self._start_rng
@@ -281,6 +294,12 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
                 self.built.dock.geometry,
                 state,
                 self.built.obstacles,
+                **route_options(
+                    self.built.vehicle,
+                    self.built.dock.geometry,
+                    self.built.task,
+                    chosen["tractor_pose"],
+                ),
             )
         elif resolved is None:
             self._reference_planner = "explicit"

@@ -76,8 +76,7 @@ def lqr_controller_factory(configuration: Any = None) -> ControllerFactory:
     factory = getattr(module, LQR_HOOK, None)
     if not callable(factory):
         raise MethodUnavailableError(
-            f"LQR is not implemented: {LQR_MODULE} does not provide"
-            f" {LQR_HOOK}(env)"
+            f"LQR is not implemented: {LQR_MODULE} does not provide {LQR_HOOK}(env)"
         )
     if configuration is None:
         hook: ControllerFactory = factory

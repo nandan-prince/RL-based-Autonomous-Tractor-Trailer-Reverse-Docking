@@ -36,8 +36,8 @@ from typing import Any
 import yaml
 
 from trailer_docking.controllers.configuration import (
-    DEFAULT_CONTROLLER_CONFIG_PATH,
     ControllerConfigurations,
+    default_controller_config_path,
 )
 from trailer_docking.core.config import ConfigurationError
 from trailer_docking.evaluation.episodes import resolve_episodes
@@ -93,9 +93,7 @@ def _controller_list(text: str) -> tuple[str, ...]:
     values = tuple(part.strip().lower() for part in text.split(",") if part.strip())
     unknown = sorted(set(values) - {"lqr", "nmpc", "ppo"})
     if unknown:
-        raise argparse.ArgumentTypeError(
-            f"unknown controller(s): {', '.join(unknown)}"
-        )
+        raise argparse.ArgumentTypeError(f"unknown controller(s): {', '.join(unknown)}")
     return values
 
 
@@ -131,8 +129,9 @@ def _parser() -> argparse.ArgumentParser:
     train.add_argument(
         "--controller-config",
         type=Path,
-        default=DEFAULT_CONTROLLER_CONFIG_PATH,
-        help="versioned LQR/NMPC settings YAML",
+        default=None,
+        help="versioned LQR/NMPC settings YAML (default: the file for the"
+        " scenario's task)",
     )
     train.add_argument("--learning-rate", type=float)
     train.add_argument("--n-steps", type=int)
@@ -168,8 +167,9 @@ def _parser() -> argparse.ArgumentParser:
     test.add_argument(
         "--controller-config",
         type=Path,
-        default=DEFAULT_CONTROLLER_CONFIG_PATH,
-        help="versioned LQR/NMPC settings YAML",
+        default=None,
+        help="versioned LQR/NMPC settings YAML (default: the file for the"
+        " scenario's task)",
     )
 
     compare = commands.add_parser(
@@ -196,8 +196,9 @@ def _parser() -> argparse.ArgumentParser:
     compare.add_argument(
         "--controller-config",
         type=Path,
-        default=DEFAULT_CONTROLLER_CONFIG_PATH,
-        help="versioned LQR/NMPC settings YAML",
+        default=None,
+        help="versioned LQR/NMPC settings YAML (default: the file for the"
+        " scenario's task)",
     )
     compare.add_argument("--suite", type=Path, help="experiment-suite YAML")
     compare.add_argument("--split", choices=SPLIT_NAMES, default="validation")
@@ -212,9 +213,7 @@ def _parser() -> argparse.ArgumentParser:
     curriculum = commands.add_parser(
         "curriculum", help="run a gated, warm-started PPO curriculum"
     )
-    curriculum.add_argument(
-        "--config", type=Path, default=DEFAULT_CURRICULUM_PATH
-    )
+    curriculum.add_argument("--config", type=Path, default=DEFAULT_CURRICULUM_PATH)
     curriculum.add_argument("--initial-policy", type=Path)
     curriculum.add_argument("--start-stage", type=int, default=0)
     curriculum.add_argument("--output-root", type=Path, default=Path("."))
@@ -292,7 +291,7 @@ def _train(arguments: argparse.Namespace) -> int:
     scenario.build()  # reject an invalid scenario before starting the thread
     config = _training_config(arguments)
     controller_configurations = ControllerConfigurations.load(
-        arguments.controller_config
+        arguments.controller_config or default_controller_config_path(scenario)
     )
     campaign = TrainingCampaign(
         scenario,
@@ -381,7 +380,7 @@ def _test(arguments: argparse.Namespace) -> int:
         return EXIT_OK
     scenario = _load_scenario(arguments.scenario)
     controller_configurations = ControllerConfigurations.load(
-        arguments.controller_config
+        arguments.controller_config or default_controller_config_path(scenario)
     )
     if arguments.nmpc:
         results = run_docking_test(
@@ -390,9 +389,7 @@ def _test(arguments: argparse.Namespace) -> int:
             episodes=arguments.episodes,
             seed=arguments.seed,
             backend=arguments.backend,
-            controller_factory=nmpc_controller_factory(
-                controller_configurations.nmpc
-            ),
+            controller_factory=nmpc_controller_factory(controller_configurations.nmpc),
         )
         _print_results(results)
         return EXIT_OK
@@ -434,7 +431,7 @@ def _compare(arguments: argparse.Namespace) -> int:
         raise ValueError("--policy is required when ppo is selected")
     scenario = _load_scenario(arguments.scenario)
     controller_configurations = ControllerConfigurations.load(
-        arguments.controller_config
+        arguments.controller_config or default_controller_config_path(scenario)
     )
     suite = None if arguments.suite is None else ExperimentSuite.load(arguments.suite)
     if arguments.save_results and suite is None:

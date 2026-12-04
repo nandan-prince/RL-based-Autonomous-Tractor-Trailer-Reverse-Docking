@@ -123,9 +123,86 @@ the MuJoCo scene contains each obstacle as a body whose collision volume is
 extruded above both chassis, so the two plants apply the same planar rule.
 The A* planner routes around obstacles; the default planner does not. The
 policy observation contains no obstacle information, so avoidance depends
-entirely on tracking a route planned around them. A scenario is rejected when
-an obstacle overlaps the docked vehicle or an extreme start pose. No
-experiment with obstacles has been run.
+entirely on tracking a route planned around them, unless the task enables the
+range readings described below. A scenario is rejected when
+an obstacle overlaps the docked vehicle or an extreme start pose. A scenario
+may instead list several obstacle layouts; each episode draws one with its
+seed, and resolved episodes freeze the drawn layout.
+
+\subsection{Kinematic forward/reverse route planner}
+
+\implemented{} A third planner searches the tractor--semitrailer kinematic
+model directly, in the manner of Hybrid~A*~\cite{dolgov2010path}. Its lattice
+state is the docking-point cell, trailer yaw bin, articulation bin, and gear.
+Motion primitives integrate the kinematic model at a small set of steering
+angles in both gears; the search runs backward in time from a pose just outside
+the bay to the start. Each expanded pose is checked for clearance of both
+chassis footprints against dock walls and obstacles using a distance field and
+a covering of each body by circles, with a $0.3\,\mathrm{m}$ margin, and
+steering and articulation are kept inside configured fractions of their
+limits. Reverse travel, gear changes, steering, articulation, and proximity to
+obstacles carry costs; the heuristic combines an obstacle-free turning table
+with an obstacle-aware grid distance and is inflated, so routes are feasible
+under the kinematic model but not optimal. The reference path stores a driving
+direction per segment; the nominal heading, the sign of the lateral error, and
+the tracking projection respect it, and paths without directions behave as
+before. Start poses are snapped to a coarse grid so that nearby starts share a
+cached route, which therefore begins within a tolerance of the vehicle. When
+the search fails the planner falls back to the geometric A* route and the task
+reports that the route has no directions. The planner has been tested for
+contact-free, limit-respecting routes on fixed cases; its failure rate over
+the start distribution has not been characterized.
+
+\subsection{Maneuver task variant}
+
+\implemented{} A separately named task variant gives the controller a second
+normalized action, the target speed, scaled by the forward or reverse speed
+limit; the plant's acceleration limit still applies. Its observation adds the
+route's driving direction at the vehicle and the distance to the next gear
+change. A task may also enable a fan of range readings: from the centre of
+each body, evenly spaced rays return the free distance beyond the body's edge
+to the nearest wall or obstacle, capped at a maximum range. The readings are
+computed from simulator geometry and are not a sensor model. Four optional
+reward terms accompany the variant: a quadratic penalty on articulation beyond
+the soft threshold, a quadratic penalty on intrusion into a safe distance of
+an obstacle, a penalty on speed against the route's gear, and a penalty on
+changes of the speed command. All are zero unless a task file sets them. This
+variant is not the fixed-reverse-speed interface of the primary PPO--NMPC
+comparison. \implemented{} Two-action versions of the classical controllers
+run on it through the same factories. The maneuver NMPC extends the
+fixed-speed prediction model with longitudinal speed as a state and bounded
+acceleration as a second input, tracks the current leg of the directed route
+with a reference speed that slows to the leg's end, penalizes predicted
+articulation beyond the soft threshold, and commands the planned speed one
+period ahead; it uses the baseline cost weights with an 80-step horizon. The
+maneuver LQR uses one gain per driving direction, each from the same numerical
+linearization at that direction's reference speed, and the same reference-speed
+law. Neither has obstacle constraints. All three methods receive the same
+planned route, vehicle geometry, limits, and controller period; frozen
+resolved episodes fix the route, start, and obstacle layout across methods. The
+exploratory study of this variant uses the full-size vehicle and
+service-center yard rather than the compact baseline.
+
+\implemented{} Three further task settings support this variant. The
+reference projection is restricted to the route leg being driven, between the
+gear change last reached and the next one, so that overlapping legs cannot
+advance the progress estimate past a gear change. Optional metric observation
+scales replace the default normalization by bay width and route length, which
+on 50--100\,m routes reduces a 0.2\,m docking error to a few hundredths. An
+optional stall limit ends an episode as a time limit after a set number of
+control steps without 0.05\,m of new route progress; it applies to every
+method run on that task file.
+
+\textbf{Observed.} In one exploratory run (experiment
+\texttt{20261204-0941\_ppo\_yardman7-l}, paired evaluation
+\texttt{20261204-1106\_comparison\_yard-maneuver-l}), PPO was trained from
+scratch for $2\times10^{6}$ steps with three seeds. On 50 frozen episodes with
+training obstacle layouts and 50 with held-out layouts, two seeds reached
+45/50 and 46/50, and 36/50 and 30/50, successes; the third reached none. On
+the same episodes NMPC reached 46/50 and 33/50 and LQR 29/50 and 20/50. These
+episodes were also inspected during development of the reward, observation,
+and projection, so the figures are development evidence and not a held-out
+comparison; with 50 episodes the PPO and NMPC rates are not distinguishable.
 
 \subsection{PPO training framework}
 

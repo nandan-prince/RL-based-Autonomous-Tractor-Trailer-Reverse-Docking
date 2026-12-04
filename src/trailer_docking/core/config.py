@@ -692,6 +692,33 @@ class DockingTaskConfiguration:
     reward_collision: float = 100.0
     reward_jackknife: float = 100.0
     reward_out_of_bounds: float = 50.0
+    # Optional terms, all off by default so existing task files are unchanged.
+    clearance_rays: int = 0
+    """Range readings per body added to the observation; 0 adds none."""
+    clearance_range: float = 10.0
+    """Longest range reading in metres; also its normalization."""
+    stall_steps: int = 0
+    """Consecutive control steps without new progress along the route after
+    which the episode is cut short as a time limit; 0 disables the check."""
+    observation_lateral_scale: float = 0.0
+    """Metres that map to 1 for the lateral-error observations.  Zero keeps
+    the original normalization by the bay width."""
+    observation_distance_scale: float = 0.0
+    """Metres that map to 1 for preview points and along-route distances.
+    Zero keeps the original normalization by the route length."""
+    reward_clearance: float = 0.0
+    """Weight of the penalty for a body closer to an obstacle than
+    ``clearance_safe_distance``."""
+    clearance_safe_distance: float = 1.0
+    reward_articulation_soft: float = 0.0
+    """Weight of the extra penalty once articulation passes the soft limit."""
+    reward_wrong_direction: float = 0.0
+    """Weight of the penalty for driving against the route's direction."""
+    reward_speed_change: float = 0.0
+    """Weight of the penalty on changes of the speed command."""
+    lateral_error_saturation: float = 0.0
+    """Largest normalized lateral error the lateral penalty counts; beyond it
+    the penalty stays constant.  Zero leaves the penalty unbounded."""
     source_path: Path | None = None
     source_fingerprint: str = "unversioned"
 
@@ -719,11 +746,31 @@ class DockingTaskConfiguration:
             "reward_collision",
             "reward_jackknife",
             "reward_out_of_bounds",
+            "reward_clearance",
+            "reward_articulation_soft",
+            "reward_wrong_direction",
+            "reward_speed_change",
+            "lateral_error_saturation",
+            "observation_lateral_scale",
+            "observation_distance_scale",
         )
-        for name in positive + rewards:
+        if isinstance(self.clearance_rays, bool) or not isinstance(
+            self.clearance_rays, int
+        ):
+            raise ConfigurationError("clearance_rays must be a whole number")
+        if not 0 <= self.clearance_rays <= 64:
+            raise ConfigurationError("clearance_rays must be between 0 and 64")
+        if (
+            isinstance(self.stall_steps, bool)
+            or not isinstance(self.stall_steps, int)
+            or self.stall_steps < 0
+        ):
+            raise ConfigurationError("stall_steps must be a whole number, 0 or more")
+        strictly_positive = (*positive, "clearance_range", "clearance_safe_distance")
+        for name in strictly_positive + rewards:
             value = getattr(self, name)
             invalid = not isfinite(value) or value < 0.0
-            if invalid or (name in positive and value == 0.0):
+            if invalid or (name in strictly_positive and value == 0.0):
                 raise ConfigurationError(f"{name} has an invalid value")
         if self.reward_lateral_deviation_multiplier < 1.0:
             raise ConfigurationError(
@@ -1212,9 +1259,14 @@ def load_docking_task_configuration(path: str | Path) -> DockingTaskConfiguratio
         scenario_fields.add("workspace_outward_limit")
     _exact_keys(scenario, scenario_fields, "scenario")
     episode = _mapping(data["episode"], "episode")
-    _exact_keys(episode, {"max_steps"}, "episode")
+    _exact_keys(episode, {"max_steps"} | ({"stall_steps"} & set(episode)), "episode")
     observation = _mapping(data["observation"], "observation")
-    _exact_keys(observation, {"preview_distances"}, "observation")
+    observation_fields = {"preview_distances"}
+    observation_fields.update(
+        {"clearance_rays", "clearance_range", "lateral_scale", "distance_scale"}
+        & set(observation)
+    )
+    _exact_keys(observation, observation_fields, "observation")
     reward = _mapping(data["reward"], "reward")
     reward_fields = {
         "progress",
@@ -1236,8 +1288,41 @@ def load_docking_task_configuration(path: str | Path) -> DockingTaskConfiguratio
     specification_id = _text(data["specification_id"], "specification_id")
     if specification_id == "gymnasium-docking-v2":
         reward_fields.update(improvement_fields)
+    else:
+        # Later task files may use the improvement terms; version 1 files
+        # simply do not list them.
+        reward_fields.update(improvement_fields & set(reward))
     if "progress_tracking_scale" in reward:
         reward_fields.add("progress_tracking_scale")
+    optional_terms = {
+        "clearance": "reward_clearance",
+        "clearance_safe_distance": "clearance_safe_distance",
+        "articulation_soft": "reward_articulation_soft",
+        "wrong_direction": "reward_wrong_direction",
+        "speed_change": "reward_speed_change",
+        "lateral_error_saturation": "lateral_error_saturation",
+    }
+    reward_fields.update(set(optional_terms) & set(reward))
+    extras: dict[str, Any] = {
+        field_name: _number(reward[key], f"reward.{key}")
+        for key, field_name in optional_terms.items()
+        if key in reward
+    }
+    if "clearance_rays" in observation:
+        extras["clearance_rays"] = _integer(
+            observation["clearance_rays"], "observation.clearance_rays"
+        )
+    if "clearance_range" in observation:
+        extras["clearance_range"] = _number(
+            observation["clearance_range"], "observation.clearance_range"
+        )
+    if "stall_steps" in episode:
+        extras["stall_steps"] = _integer(episode["stall_steps"], "episode.stall_steps")
+    for key in ("lateral_scale", "distance_scale"):
+        if key in observation:
+            extras[f"observation_{key}"] = _number(
+                observation[key], f"observation.{key}"
+            )
     _exact_keys(reward, reward_fields, "reward")
     previews = _numbers(
         observation["preview_distances"], "observation.preview_distances"
@@ -1301,4 +1386,5 @@ def load_docking_task_configuration(path: str | Path) -> DockingTaskConfiguratio
         reward_out_of_bounds=_number(reward["out_of_bounds"], "reward.out_of_bounds"),
         source_path=resolved,
         source_fingerprint=_normalized_fingerprint(data),
+        **extras,
     )

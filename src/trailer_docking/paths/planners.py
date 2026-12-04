@@ -24,9 +24,18 @@ planner only has to be registered here.
     and fixed transition locations. They adapt their endpoints to the resolved
     start and goal but do not optimize online.
 
-No planner checks that an articulated vehicle can actually follow the route
-in reverse: all are geometric. A feasibility-checked planner
-(Reeds-Shepp, Hybrid A*) can be registered under a new name.
+``hybrid_astar``
+    The kinematic planner of :mod:`trailer_docking.paths.kinematic_planner`.
+    It searches over the tractor and trailer's own motion, keeps both complete
+    bodies clear of walls, obstacles, and the workspace boundary, limits
+    steering and articulation, and may use forward segments, which it marks
+    in :attr:`ReferencePath.directions`.  It needs the vehicle's limits and
+    the workspace, passed to :func:`plan_reference` as ``limits`` and
+    ``bounds``.  If it finds no route it falls back to ``astar``, whose route
+    has no directions; callers can tell the two apart by that.
+
+Every planner except ``hybrid_astar`` is geometric: it does not check that an
+articulated vehicle can follow the route in reverse.
 """
 
 from __future__ import annotations
@@ -35,7 +44,8 @@ import heapq
 from collections.abc import Callable, Sequence
 from math import ceil, copysign, cos, hypot, pi, sin
 
-from trailer_docking.core.geometry import DockGeometry, VehicleGeometry
+from trailer_docking.core.config import VehicleLimits
+from trailer_docking.core.geometry import Bounds1D, DockGeometry, VehicleGeometry
 from trailer_docking.core.obstacles import Obstacle
 from trailer_docking.core.state import Point2D, VehicleState
 from trailer_docking.paths.generators import (
@@ -44,6 +54,10 @@ from trailer_docking.paths.generators import (
     manual_reference,
     smooth_docking_reference,
     straight_reference,
+)
+from trailer_docking.paths.kinematic_planner import (
+    KinematicPlanningError,
+    cached_kinematic_route,
 )
 from trailer_docking.paths.reference import ReferencePath
 from trailer_docking.safety.collision import dock_wall_polygons
@@ -365,7 +379,39 @@ def curve_late_reference(
     return _smooth_reference(vehicle, dock, state, 0.50, 0.20)
 
 
+def hybrid_astar_reference(
+    vehicle: VehicleGeometry,
+    dock: DockGeometry,
+    state: VehicleState,
+    obstacles: Sequence[Obstacle] = (),
+    *,
+    limits: VehicleLimits | None = None,
+    bounds: tuple[Bounds1D, Bounds1D] | None = None,
+) -> ReferencePath:
+    """Feasible forward/reverse route; ``astar`` when none is found."""
+
+    try:
+        if limits is None:
+            return cached_kinematic_route(
+                vehicle, dock, state, obstacles, bounds=bounds
+            )
+        return cached_kinematic_route(
+            vehicle,
+            dock,
+            state,
+            obstacles,
+            bounds=bounds,
+            limits_steering=limits.steering_angle_abs_max,
+            limits_articulation=limits.articulation_soft_abs_max,
+        )
+    except KinematicPlanningError:
+        return astar_reference(vehicle, dock, state, obstacles)
+
+
+KINEMATIC_PLANNER = "hybrid_astar"
+
 PLANNERS: dict[str, Planner] = {
+    KINEMATIC_PLANNER: hybrid_astar_reference,
     "entry": entry_reference,
     "centerline": centerline_reference,
     "quarter_arc": quarter_arc_reference,
@@ -376,6 +422,7 @@ PLANNERS: dict[str, Planner] = {
     "curve_late": curve_late_reference,
 }
 PLANNER_LABELS: dict[str, str] = {
+    KINEMATIC_PLANNER: "kinematic search with forward and reverse driving",
     "entry": "straight in through an entry point",
     "centerline": "fixed dock centerline for tracking recovery",
     "quarter_arc": "quarter-circle approach with a straight final leg",
@@ -401,7 +448,18 @@ def plan_reference(
     dock: DockGeometry,
     state: VehicleState,
     obstacles: Sequence[Obstacle] = (),
+    *,
+    limits: VehicleLimits | None = None,
+    bounds: tuple[Bounds1D, Bounds1D] | None = None,
 ) -> ReferencePath:
-    """Plan with the registered planner called *name*."""
+    """Plan with the registered planner called *name*.
 
-    return PLANNERS[validate_planner(name)](vehicle, dock, state, tuple(obstacles))
+    *limits* and *bounds* (the workspace the vehicle must stay inside) are
+    used only by the kinematic planner; the geometric planners ignore them.
+    """
+
+    if validate_planner(name) == KINEMATIC_PLANNER:
+        return hybrid_astar_reference(
+            vehicle, dock, state, tuple(obstacles), limits=limits, bounds=bounds
+        )
+    return PLANNERS[name](vehicle, dock, state, tuple(obstacles))

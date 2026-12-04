@@ -102,6 +102,7 @@ class PolicyFormatError(ValueError):
 
 
 FIRST_LAYER = "mlp_extractor.policy_net.0.weight"
+ACTION_LAYER = "action_net.weight"
 
 
 def _policy_weights(content: bytes) -> dict[str, Any]:
@@ -146,11 +147,22 @@ def policy_observation_size(content: bytes) -> int:
     return int(_policy_weights(content)[FIRST_LAYER].shape[1])
 
 
+def policy_action_size(content: bytes) -> int:
+    """Return how many action values a saved policy produces."""
+
+    weights = _policy_weights(content)
+    if ACTION_LAYER not in weights:
+        raise PolicyFormatError(
+            "not a saved policy: the file does not hold the default PPO network"
+        )
+    return int(weights[ACTION_LAYER].shape[0])
+
+
 def policy_from_bytes(content: bytes) -> Policy:
     """Build a deterministic policy from the bytes of a PPO ``.zip``.
 
     The network is rebuilt as the default ``MlpPolicy`` this framework trains
-    (bounded observation of the size the weights imply, one bounded action)
+    (bounded observation and action of the sizes the weights imply)
     and the weights are loaded into it.  This avoids ``PPO.load``, which
     unpickles the archive's metadata and which some PyTorch releases cannot
     read from inside a zip (torch 2.15 with SB3 2.9).  A checkpoint trained
@@ -162,9 +174,10 @@ def policy_from_bytes(content: bytes) -> Policy:
 
     weights = _policy_weights(content)
     size = int(weights[FIRST_LAYER].shape[1])
+    actions = int(weights[ACTION_LAYER].shape[0]) if ACTION_LAYER in weights else 1
     model = ActorCriticPolicy(
         spaces.Box(-1.0, 1.0, (size,), dtype=np.float32),
-        spaces.Box(-1.0, 1.0, (1,), dtype=np.float32),
+        spaces.Box(-1.0, 1.0, (actions,), dtype=np.float32),
         lambda _: 0.0,
     )
     try:
@@ -177,7 +190,7 @@ def policy_from_bytes(content: bytes) -> Policy:
 
     def policy(observation: np.ndarray) -> np.ndarray:
         action, _ = model.predict(observation, deterministic=True)
-        return np.asarray(action, dtype=np.float32).reshape((1,))
+        return np.asarray(action, dtype=np.float32).reshape((actions,))
 
     return policy
 
@@ -238,19 +251,18 @@ def run_docking_test(
         on_frame=on_frame,
     )
     results: list[EpisodeResult] = []
+    action_size = int(np.prod(env.action_space.shape or (1,)))
     try:
         for index in range(episodes):
             if stopping():
                 break
-            resolved = (
-                None if resolved_episodes is None else resolved_episodes[index]
-            )
+            resolved = None if resolved_episodes is None else resolved_episodes[index]
             episode_seed = seed + index if resolved is None else resolved.seed
             options = None if resolved is None else {"resolved_episode": resolved}
             observation, info = env.reset(seed=episode_seed, options=options)
             controller: Controller
             if policy is not None:
-                controller = PPOController(policy)
+                controller = PPOController(policy, action_size=action_size)
             else:
                 assert controller_factory is not None
                 controller = controller_factory(env)
@@ -278,7 +290,9 @@ def run_docking_test(
                     step_index=env.task_env.episode_steps,
                 )
                 called = time.perf_counter()
-                action = validate_controller_action(controller.act(context))
+                action = validate_controller_action(
+                    controller.act(context), action_size
+                )
                 policy_seconds += time.perf_counter() - called
                 observation, reward, terminated, truncated, info = env.step(action)
                 total_reward += float(reward)

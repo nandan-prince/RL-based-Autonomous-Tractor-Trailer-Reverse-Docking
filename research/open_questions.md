@@ -100,3 +100,27 @@ success, distance traveled before termination, articulation, and the
 distribution of failure outcomes. Stable reversing and line tracking under
 small start perturbations remain separate milestones before tightening
 docking tolerances or restoring physical clearance constraints.
+
+## Q-010 — Maneuver variant: what the route planner leaves for the controller
+
+With a kinematically planned forward/reverse route (D-023) and speed authority
+(D-024), how much of obstacle avoidance and jackknife prevention is still
+decided by the controller's reward and observation? Compare reward variants
+with and without the clearance and soft-articulation terms on training and
+held-out obstacle layouts with matched seeds and budgets. Separately measure
+how often the planner falls back to the geometric route over the start
+distribution, since a fallback route carries no driving directions and is not
+verified drivable. NMPC support for directed routes and speed authority is
+needed before any PPO-versus-NMPC statement about this variant.
+
+## Q-011 — Seed sensitivity and layout generalization of the maneuver PPO
+
+Study 7 (`research/experiment_log.md`): with identical settings, two training
+seeds reach about 90 % success on training obstacle layouts and one reaches
+0 %. On held-out layouts the two successful policies drop to 72 % and 60 %,
+one of them mainly through collisions, while NMPC on the same episodes drops
+from 92 % to 66 % through stalls. Open: how many seeds fail at this budget;
+whether held-out failures come from unseen routes (planner outputs with
+different gear-change patterns) or from the range readings; and whether the
+PPO–NMPC ordering survives fresh evaluation seeds and more than 50 episodes.
+Candidate observation only; not checked against the literature.

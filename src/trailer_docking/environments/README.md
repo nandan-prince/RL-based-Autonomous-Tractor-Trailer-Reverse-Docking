@@ -75,6 +75,31 @@ every reward component, applied command, collision
 contacts, articulation state, trailer containment, docking errors, progress,
 success, and termination reason.
 
+### Maneuver variant
+
+`action_mode="maneuver"` is a separately named task variant, not the
+comparison contract. It has two normalized actions, steering rate and target
+speed (forward or reverse, scaled by the matching speed limit; the plant's
+acceleration limit still applies). Its observation appends the route's driving
+direction and the distance to the next gear change, then, when the task file
+sets `observation.clearance_rays`, two fans of ground-truth range readings
+(tractor first, then trailer). The length is
+`15 + 2 * previews + 2 + 2 * clearance_rays`. Optional reward terms
+`articulation_soft`, `clearance`, `wrong_direction`, and `speed_change` are
+active only when a task file gives them a positive weight. `reward.lateral_error_saturation` bounds the lateral penalty. Two optional
+observation keys, `observation.lateral_scale` and `observation.distance_scale`
+(metres that map to 1), replace the default normalization by bay width and
+route length, which on a 50-100 m yard route shrinks docking-size errors and
+the preview points to a few hundredths. `episode.stall_steps` ends an episode
+as a time limit (with `info["stalled"]`) after that many control steps
+without 0.05 m of new progress along the route. All default to off. `info` adds
+`route_direction`, `route_has_directions`, and `obstacle_clearance`. Obstacles
+can be replaced per episode with `reset(options={"obstacles": (...)})`.
+The `hybrid_astar` planner produces forward/reverse routes for this variant
+(see `research/decisions.md`, D-023 and D-024). On a maneuver scenario the LQR
+and NMPC factories return two-action controllers that follow the same route
+with the same vehicle constants (D-029).
+
 Episodes terminate on docking success, collision, jackknife, or leaving the
 workspace. Reaching the step limit is a Gymnasium truncation. Event logic is
 independent of reward. Settings are versioned in

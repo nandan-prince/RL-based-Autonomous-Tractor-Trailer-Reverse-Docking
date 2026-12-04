@@ -19,6 +19,38 @@ from the checkout. On macOS this application runs through ordinary Python;
 `mjpython` is needed for the native interactive MuJoCo viewer, not the UI's
 offscreen 3D panel.
 
+Pass `--theme dark` or `--theme light`, or use the header button, to switch
+the colour theme. The header also shows the loaded vehicle, planner, and
+obstacle count and has a toggle for drawing the planned route.
+
+## Presets, remembered settings, and obstacle layouts
+
+The **Preset** selector on the Train tab loads a saved training set-up: the
+whole scenario, the run settings including the **training seed**, the PPO
+settings, the reward fields, and the evaluation episode count and seed.
+**Save as…** writes the current form to `configs/training/presets/<name>.yaml`,
+so a preset can be committed and shared. A preset records inputs only.
+
+One preset ships with the repository: **Yard maneuver PPO (reward L)**. It
+loads the service-center yard maneuver scenario with reward variant L and
+fills in 2,000,000 timesteps, three independent runs from training seed 0, a
+1500-step episode limit, and the PPO settings of the run recorded as study 7
+in `research/experiment_log.md`. Choose it and press **Start training** to
+train from scratch. Two of the three recorded seeds learned to dock and one
+did not, so keep several runs.
+
+The window also remembers the form and scenario it was closed with (and the
+ones a training run was started with) in `~/.trailer_docking/last_session.yaml`
+and restores them at the next start. Passing `--scenario` opens that scenario
+instead. Set `TRAILER_DOCKING_STATE_DIR` to keep the file elsewhere.
+
+On the scenario tab, the **Layout** selector under the obstacle list applies
+one of the named layouts in `configs/obstacles/yard_layouts_v1.yaml` (ten for
+the full-size yard) and draws it. Each layout is tagged `train` or `heldout`
+according to its use in the maneuver reward study. Layouts are validated
+against the loaded scenario; one that overlaps a start pose or the dock target
+is refused with a message and nothing changes.
+
 ## Workflows
 
 Pass `--initial-policy PATH/policy_final.zip` when opening the app to

@@ -24,6 +24,19 @@ constants embedded in simulator or controller code.
   not replace the compact controller-comparison baseline. The full-size
   vehicle uses a 35-degree soft warning and 60-degree terminal jackknife limit;
   the compact baseline retains its 35/45-degree limits.
+- `environments/service_center_maneuver_{a,b,c,d}_v1.yaml` are reward variants
+  of the maneuver task (two actions, range readings, 1500-step limit) for the
+  full-size vehicle: A is the baseline tracking reward, B adds obstacle
+  clearance and soft-articulation penalties, C adds direction, speed-smoothness
+  and improvement terms to B, and D is B with weaker path-shaping and stronger
+  time and success terms. `scenarios/yard_maneuver_train_*_v1.yaml` hold six
+  training obstacle layouts and `scenarios/yard_maneuver_heldout_*_v1.yaml`
+  four different evaluation layouts. Variants E-H bound the lateral penalty
+  and rebalance progress, time and failure terms; I and J strengthen lateral
+  and heading shaping; K, L and M repeat E, I and I-plus-improvement-terms
+  with metric observation scales and a 150-step stall cut-off. They are
+  exploratory study inputs, not tuned or validated settings; observed
+  results are in `research/experiment_log.md`.
 - `controllers/baseline_controllers_v1.yaml` versions all implemented LQR and
   NMPC costs, horizons, tolerances, and iteration limits.
 - `experiments/compact_docking_suite_v1.yaml` owns disjoint training,

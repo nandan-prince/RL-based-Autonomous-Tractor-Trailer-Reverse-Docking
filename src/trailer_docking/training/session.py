@@ -219,9 +219,7 @@ class TrainingSession:
         self._spectator_frame: Any = None
         # The campaign this run belongs to, recorded in its manifest.
         self._campaign_id = campaign_id
-        self._initial_policy = (
-            None if initial_policy is None else Path(initial_policy)
-        )
+        self._initial_policy = None if initial_policy is None else Path(initial_policy)
         self._hyperparameters: dict[str, Any] | None = None
         self._lock = threading.Lock()
         self._stop_requested = threading.Event()

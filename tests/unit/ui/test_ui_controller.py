@@ -52,6 +52,7 @@ def test_saved_policy_discovery_is_newest_first(tmp_path: Path) -> None:
         ("run-a", "policy_10.zip"),
     ]
 
+
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
 

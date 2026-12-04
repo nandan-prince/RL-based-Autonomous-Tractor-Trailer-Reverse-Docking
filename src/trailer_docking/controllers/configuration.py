@@ -18,6 +18,17 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_CONTROLLER_CONFIG_PATH = Path(
     "configs/controllers/baseline_controllers_v1.yaml"
 )
+MANEUVER_CONTROLLER_CONFIG_PATH = Path(
+    "configs/controllers/maneuver_controllers_v1.yaml"
+)
+
+
+def default_controller_config_path(scenario: Any) -> Path:
+    """The versioned classical-controller settings for *scenario*'s task."""
+
+    if getattr(scenario, "action_mode", "fixed_reverse") == "maneuver":
+        return MANEUVER_CONTROLLER_CONFIG_PATH
+    return DEFAULT_CONTROLLER_CONFIG_PATH
 
 
 def _strict_dataclass(data: Any, kind: type[Any], name: str) -> Any:

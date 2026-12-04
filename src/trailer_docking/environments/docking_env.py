@@ -21,12 +21,13 @@ from trailer_docking.core.config import (
 )
 from trailer_docking.core.geometry import Bounds1D
 from trailer_docking.core.obstacles import Obstacle
-from trailer_docking.core.state import Pose2D, VehicleCommand, VehicleState
+from trailer_docking.core.state import Point2D, Pose2D, VehicleCommand, VehicleState
 from trailer_docking.environments.rendering import DockingRenderer
 from trailer_docking.environments.task import (
     TaskStatus,
     default_start_pose,
     evaluate_task,
+    route_options,
     workspace_bounds,
 )
 from trailer_docking.observations import FloatArray, ObservationBuilder
@@ -37,11 +38,14 @@ from trailer_docking.paths.planners import (
     validate_planner,
 )
 from trailer_docking.paths.tracking import TrackingState
+from trailer_docking.safety.clearance import RangeSensor, body_clearance
+from trailer_docking.safety.collision import dock_wall_polygons
 from trailer_docking.simulators.base import SimulatorBackend
 from trailer_docking.simulators.kinematic import KinematicSimulator
 
 ActionArray = NDArray[np.float32]
-ActionMode = Literal["fixed_reverse", "teleop"]
+ActionMode = Literal["fixed_reverse", "teleop", "maneuver"]
+ACTION_MODES: tuple[ActionMode, ...] = ("fixed_reverse", "teleop", "maneuver")
 Backend = Literal["2d", "3d"]
 BACKENDS: tuple[Backend, ...] = ("2d", "3d")
 
@@ -57,12 +61,39 @@ DEFAULT_TASK_PATH = (
 )
 
 
+TRACKING_WINDOW_FRACTION = 1.0
+"""On a route with direction changes the vehicle is looked for within this
+many trailer lengths of its previous position along the route."""
+CUSP_TOLERANCE = 0.5
+STALL_PROGRESS = 0.05
+"""Metres of new route progress that reset the stall counter."""
+"""A change of direction counts as reached once the vehicle's progress is
+within this many metres of it; the vehicle is then tracked on the next leg."""
+SPEED_DEADBAND = 0.02
+"""Speeds below this many metres per second count as standing still when the
+driving direction is compared with the route's."""
+
+
 class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
     """Low-speed reverse-docking task with auditable event and reward output.
 
     ``fixed_reverse`` is the research contract: one normalized steering-rate
     action and the configured fixed reverse speed. ``teleop`` adds normalized
     speed as a second action for manual debugging and demonstrations.
+
+    ``maneuver`` is a separately named task variant in which the controller
+    also chooses the speed, forward or reverse, as a second normalized action
+    scaled by the forward or reverse speed limit.  The plant still limits
+    acceleration, so the vehicle speeds up, slows down, and stops to change
+    direction as a real one does.  Its observation adds the driving direction
+    of the route at the vehicle and the distance to the next change of
+    direction.  It is not the fixed-speed interface of the primary
+    PPO-versus-NMPC comparison.
+
+    With ``clearance_rays`` set in the task settings the observation also
+    ends with that many range readings from the tractor and from the trailer
+    to the nearest wall or obstacle (see
+    :class:`trailer_docking.safety.clearance.RangeSensor`).
 
     ``backend`` selects the plant: ``"2d"`` is the canonical kinematic
     simulator and the research default; ``"3d"`` drives the generated MuJoCo
@@ -106,8 +137,10 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         scale_goal_by_workspace: bool = False,
     ) -> None:
         super().__init__()
-        if action_mode not in ("fixed_reverse", "teleop"):
-            raise ValueError("action_mode must be 'fixed_reverse' or 'teleop'")
+        if action_mode not in ACTION_MODES:
+            raise ValueError(
+                "action_mode must be 'fixed_reverse', 'teleop', or 'maneuver'"
+            )
         if backend not in BACKENDS:
             raise ValueError("backend must be '2d' or '3d'")
         if render_mode not in (None, *self.metadata["render_modes"]):
@@ -130,7 +163,12 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         self.action_space = spaces.Box(
             low=-1.0, high=1.0, shape=(action_size,), dtype=np.float32
         )
-        observation_size = 15 + 2 * len(self.settings.preview_distances)
+        observation_size = (
+            15
+            + 2 * len(self.settings.preview_distances)
+            + (2 if action_mode == "maneuver" else 0)
+            + 2 * self.settings.clearance_rays
+        )
         self.observation_space = spaces.Box(
             low=-1.0,
             high=1.0,
@@ -147,6 +185,13 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         self._previous_distance = 0.0
         self._previous_lateral_distance = 0.0
         self._previous_heading_distance = 0.0
+        self._previous_speed_command = 0.0
+        self._speed_command = 0.0
+        self._range_sensor: RangeSensor | None = None
+        self._ranges: tuple[float, ...] = ()
+        self._obstacle_polygons: tuple[tuple[Point2D, ...], ...] = ()
+        self._obstacle_clearance = float("inf")
+        self._progress_ceiling = float("inf")
         self._steps = 0
         self._episode_ended = False
         self._last_reward = 0.0
@@ -154,6 +199,19 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         self._renderer: DockingRenderer | None = None
         self._controller_label: str | None = None
         self.reset()
+
+    def _set_obstacles(self, obstacles: object) -> None:
+        """Replace the static obstacles for the episode about to start."""
+
+        boxes: tuple[Obstacle, ...] = tuple(cast(Any, obstacles))
+        if not all(isinstance(box, Obstacle) for box in boxes):
+            raise ValueError("options['obstacles'] must be Obstacle objects")
+        if boxes == self.obstacles:
+            return
+        self.obstacles = boxes
+        if self.backend == "3d":
+            # The MuJoCo scene contains the obstacles as bodies.
+            self.simulator = self._make_simulator()
 
     def _make_simulator(self) -> SimulatorBackend:
         if self.backend == "2d":
@@ -216,13 +274,72 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             self.dock.geometry,
             state,
             self.obstacles,
+            **route_options(
+                self.vehicle, self.dock.geometry, self.settings, state.tractor_pose
+            ),
         )
 
-    def _tracking(self, state: VehicleState) -> TrackingState:
-        docking = self.vehicle.trailer.rear_face(state.trailer_pose)
-        return tracking_state(
-            state, self.path, docking, self.settings.preview_distances
+    def _next_cusp(self) -> float:
+        """Arc length of the next change of direction ahead, or 0 if none."""
+
+        return max(
+            (
+                cusp
+                for cusp in self.path.cusp_progresses
+                if cusp < self._progress_ceiling
+            ),
+            default=0.0,
         )
+
+    def _tracking(
+        self, state: VehicleState, near_progress: float | None = None
+    ) -> TrackingState:
+        docking = self.vehicle.trailer.rear_face(state.trailer_pose)
+        if near_progress is None or not self.path.directions:
+            return tracking_state(
+                state, self.path, docking, self.settings.preview_distances
+            )
+        # A route with direction changes runs close to itself, so the vehicle
+        # is located near where it was, and only on the leg it is driving:
+        # between the cusp it last reached and the next one.  The legs on
+        # both sides of a cusp leave it side by side, so without these limits
+        # the projection can fall onto a neighbouring leg and the route's
+        # driving direction would flip back and forth.
+        window = TRACKING_WINDOW_FRACTION * self.vehicle.trailer.hitch_to_axle
+
+        def locate(near: float) -> TrackingState:
+            return tracking_state(
+                state,
+                self.path,
+                docking,
+                self.settings.preview_distances,
+                near_progress=near,
+                window=window,
+                max_progress=min(self._progress_ceiling, self.path.length),
+                min_progress=self._next_cusp(),
+            )
+
+        tracking = locate(near_progress)
+        # Reaching a change of direction commits the vehicle to the next leg.
+        next_cusp = self._next_cusp()
+        if next_cusp > 0.0 and tracking.progress <= next_cusp + CUSP_TOLERANCE:
+            self._progress_ceiling = next_cusp
+            tracking = locate(min(tracking.progress, next_cusp))
+        return tracking
+
+    def _sense(self, state: VehicleState) -> None:
+        """Update the range readings and the obstacle clearance."""
+
+        if self._range_sensor is not None:
+            self._ranges = self._range_sensor.read(state)
+        if self._obstacle_polygons and (
+            self.settings.reward_clearance > 0.0 or self._range_sensor is not None
+        ):
+            self._obstacle_clearance = body_clearance(
+                state, self.vehicle.geometry, self._obstacle_polygons
+            )
+        else:
+            self._obstacle_clearance = float("inf")
 
     def _observation(
         self, state: VehicleState, tracking: TrackingState, status: TaskStatus
@@ -234,6 +351,7 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             errors.longitudinal,
             errors.lateral,
             errors.trailer_yaw,
+            self._ranges,
         )
 
     def _info(self) -> dict[str, Any]:
@@ -257,6 +375,13 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             "docking_error_longitudinal": self.status.errors.longitudinal,
             "docking_error_lateral": self.status.errors.lateral,
             "docking_error_yaw": self.status.errors.trailer_yaw,
+            "route_direction": self.tracking.direction,
+            "route_has_directions": bool(self.path.directions),
+            "obstacle_clearance": (
+                None
+                if self._obstacle_clearance == float("inf")
+                else self._obstacle_clearance
+            ),
             "path_progress": self.tracking.progress,
             "distance_to_goal": self.tracking.distance_to_goal,
             "reference_path_length": self.path.length,
@@ -276,6 +401,8 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         super().reset(seed=seed)
         reset_options = options or {}
         pose, trailer_yaw, steering = self._start_from_options(reset_options)
+        if "obstacles" in reset_options:
+            self._set_obstacles(reset_options["obstacles"])
         state = self.simulator.reset(pose, trailer_yaw, steering_angle=steering)
         selected_path = reset_options.get("reference_path", self.reference_path)
         if selected_path is not None and not isinstance(selected_path, ReferencePath):
@@ -284,6 +411,23 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         self._x_bounds, self._y_bounds = workspace_bounds(
             pose, self.dock.geometry, self.settings, self.vehicle
         )
+        self._obstacle_polygons = tuple(
+            tuple(obstacle.polygon()) for obstacle in self.obstacles
+        )
+        self._range_sensor = (
+            RangeSensor(
+                self.vehicle.geometry,
+                (
+                    *dock_wall_polygons(self.dock.geometry).values(),
+                    *self._obstacle_polygons,
+                ),
+                rays_per_body=self.settings.clearance_rays,
+                max_range=self.settings.clearance_range,
+            )
+            if self.settings.clearance_rays > 0
+            else None
+        )
+        self._ranges = ()
         goal_position_scale = None
         if self._scale_goal_by_workspace:
             goal_position_scale = (
@@ -296,8 +440,20 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             self.path,
             self.settings.preview_distances,
             goal_position_scale=goal_position_scale,
+            route_features=self.action_mode == "maneuver",
+            range_names=()
+            if self._range_sensor is None
+            else self._range_sensor.names(),
+            range_scale=self.settings.clearance_range,
+            lateral_scale=self.settings.observation_lateral_scale,
+            distance_scale=self.settings.observation_distance_scale,
         )
-        self.tracking = self._tracking(state)
+        # The vehicle starts at the far end of its route.
+        self._progress_ceiling = float("inf")
+        self.tracking = self._tracking(state, self.path.length)
+        self._best_distance = self.tracking.distance_to_goal
+        self._stalled_steps = 0
+        self._sense(state)
         self.status = evaluate_task(
             state,
             self.vehicle,
@@ -312,6 +468,8 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             abs(self.tracking.lateral_error) / lateral_scale
         )
         self._previous_heading_distance = abs(self.tracking.trailer_heading_error)
+        self._previous_speed_command = 0.0
+        self._speed_command = 0.0
         self._steps = 0
         self._episode_ended = False
         self._last_reward = 0.0
@@ -329,6 +487,7 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             speed = self.vehicle.command.nominal_target_speed
         else:
             normalized_speed = float(action[1])
+            self._speed_command = normalized_speed
             speed_limit = (
                 self.vehicle.limits.forward_speed_max
                 if normalized_speed >= 0.0
@@ -359,11 +518,38 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             state.articulation_angle / self.vehicle.limits.articulation_hard_abs_max
         )
         steering_rate = state.steering_rate / self.vehicle.limits.steering_rate_abs_max
+        limits = self.vehicle.limits
+        # Beyond the soft articulation limit the penalty grows toward the
+        # jackknife threshold, so the gradient points away from it long
+        # before the terminal penalty applies.
+        soft_excess = max(
+            abs(state.articulation_angle) - limits.articulation_soft_abs_max, 0.0
+        ) / (limits.articulation_hard_abs_max - limits.articulation_soft_abs_max)
+        # A body closer to an obstacle than the safe distance is penalized
+        # in proportion to how far inside that distance it is.
+        intrusion = max(
+            1.0 - self._obstacle_clearance / self.settings.clearance_safe_distance,
+            0.0,
+        )
+        speed = state.longitudinal_speed
+        against_route = (
+            abs(speed) / max(limits.forward_speed_max, limits.reverse_speed_abs_max)
+            if abs(speed) > SPEED_DEADBAND and speed * self.tracking.direction < 0.0
+            else 0.0
+        )
+        speed_change = self._speed_command - self._previous_speed_command
+        lateral_penalized = self.tracking.lateral_error / lateral_scale
+        if self.settings.lateral_error_saturation > 0.0:
+            # A bounded penalty keeps a large excursion from outweighing
+            # every other term, which otherwise teaches standing still.
+            lateral_penalized = min(
+                abs(lateral_penalized), self.settings.lateral_error_saturation
+            )
+        self._previous_speed_command = self._speed_command
         terms = {
             "progress": progress_reward,
             "time": -self.settings.reward_time,
-            "lateral": -self.settings.reward_lateral_error
-            * (self.tracking.lateral_error / lateral_scale) ** 2,
+            "lateral": -self.settings.reward_lateral_error * lateral_penalized**2,
             "heading": -self.settings.reward_heading_error * heading**2,
             "lateral_improvement": self.settings.reward_lateral_improvement
             * lateral_change_multiplier
@@ -383,6 +569,22 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             if self.status.out_of_bounds
             else 0.0,
         }
+        # Optional terms appear only when their weight is set, so the reward
+        # breakdown of every existing task is unchanged.
+        optional = {
+            "articulation_soft": -self.settings.reward_articulation_soft
+            * soft_excess**2,
+            "clearance": -self.settings.reward_clearance * intrusion**2,
+            "wrong_direction": -self.settings.reward_wrong_direction * against_route,
+            "speed_change": -self.settings.reward_speed_change * speed_change**2,
+        }
+        weights = {
+            "articulation_soft": self.settings.reward_articulation_soft,
+            "clearance": self.settings.reward_clearance,
+            "wrong_direction": self.settings.reward_wrong_direction,
+            "speed_change": self.settings.reward_speed_change,
+        }
+        terms.update({name: optional[name] for name in optional if weights[name] > 0.0})
         self._reward_terms = terms
         return float(sum(terms.values()))
 
@@ -400,7 +602,8 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             )
         state = self.simulator.step(self._command(candidate))
         self._steps += 1
-        self.tracking = self._tracking(state)
+        self.tracking = self._tracking(state, self.tracking.progress)
+        self._sense(state)
         self.status = evaluate_task(
             state,
             self.vehicle,
@@ -417,12 +620,23 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         )
         self._previous_heading_distance = abs(self.tracking.trailer_heading_error)
         terminated = self.status.terminated
-        truncated = not terminated and self._steps >= self.settings.max_episode_steps
+        # A vehicle that stops making progress along its route cannot finish;
+        # ending the episode early keeps training samples on useful driving.
+        if self.tracking.distance_to_goal < self._best_distance - STALL_PROGRESS:
+            self._best_distance = self.tracking.distance_to_goal
+            self._stalled_steps = 0
+        else:
+            self._stalled_steps += 1
+        stalled = 0 < self.settings.stall_steps <= self._stalled_steps
+        truncated = not terminated and (
+            stalled or self._steps >= self.settings.max_episode_steps
+        )
         self._episode_ended = terminated or truncated
         observation = self._observation(state, self.tracking, self.status)
         info = self._info()
         if truncated:
             info["termination_reason"] = "time_limit"
+            info["stalled"] = stalled
         if self.render_mode == "human":
             self.render()
         return observation, reward, terminated, truncated, info

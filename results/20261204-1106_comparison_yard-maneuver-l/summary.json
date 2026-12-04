@@ -1,0 +1,1500 @@
+{
+ "episodes_per_split": 50,
+ "seeds": {
+  "train": 300000,
+  "heldout": 200000
+ },
+ "methods": {
+  "nmpc": {
+   "train": {
+    "episodes": 50,
+    "success_rate": 0.92,
+    "outcomes": {
+     "success": 46,
+     "time_limit": 4
+    },
+    "mean_max_articulation": 0.5099106064257196,
+    "mean_abs_lateral_success": 0.004273348203251605,
+    "mean_policy_ms": 40.75086084591759
+   },
+   "heldout": {
+    "episodes": 50,
+    "success_rate": 0.66,
+    "outcomes": {
+     "success": 33,
+     "time_limit": 17
+    },
+    "mean_max_articulation": 0.5093361943255839,
+    "mean_abs_lateral_success": 0.0008279164863440492,
+    "mean_policy_ms": 36.89002407215311
+   }
+  },
+  "lqr": {
+   "train": {
+    "episodes": 50,
+    "success_rate": 0.58,
+    "outcomes": {
+     "success": 29,
+     "jackknife": 20,
+     "time_limit": 1
+    },
+    "mean_max_articulation": 0.6949410697117862,
+    "mean_abs_lateral_success": 0.00021723326951003235,
+    "mean_policy_ms": 0.08174873871654174
+   },
+   "heldout": {
+    "episodes": 50,
+    "success_rate": 0.4,
+    "outcomes": {
+     "success": 20,
+     "jackknife": 23,
+     "time_limit": 5,
+     "collision": 2
+    },
+    "mean_max_articulation": 0.7582831483226528,
+    "mean_abs_lateral_success": 3.242796457582303e-05,
+    "mean_policy_ms": 0.08308762692912433
+   }
+  },
+  "yardman7-l-s0": {
+   "train": {
+    "episodes": 50,
+    "success_rate": 0.9,
+    "outcomes": {
+     "time_limit": 5,
+     "success": 45
+    },
+    "mean_max_articulation": 0.3154949361293634,
+    "mean_abs_lateral_success": 0.07634487884498073,
+    "mean_policy_ms": 0.3211967639524247
+   },
+   "heldout": {
+    "episodes": 50,
+    "success_rate": 0.72,
+    "outcomes": {
+     "success": 36,
+     "time_limit": 11,
+     "jackknife": 2,
+     "collision": 1
+    },
+    "mean_max_articulation": 0.3058912627809089,
+    "mean_abs_lateral_success": 0.0858321027127467,
+    "mean_policy_ms": 0.3056479986932208
+   }
+  },
+  "yardman7-l-s1": {
+   "train": {
+    "episodes": 50,
+    "success_rate": 0.92,
+    "outcomes": {
+     "success": 46,
+     "time_limit": 4
+    },
+    "mean_max_articulation": 0.3459937865326259,
+    "mean_abs_lateral_success": 0.06265430668336483,
+    "mean_policy_ms": 0.2930684358899682
+   },
+   "heldout": {
+    "episodes": 50,
+    "success_rate": 0.6,
+    "outcomes": {
+     "success": 30,
+     "collision": 10,
+     "time_limit": 9,
+     "jackknife": 1
+    },
+    "mean_max_articulation": 0.36132164478703793,
+    "mean_abs_lateral_success": 0.04090098072421302,
+    "mean_policy_ms": 0.3049345901790982
+   }
+  },
+  "yardman7-l-s2": {
+   "train": {
+    "episodes": 50,
+    "success_rate": 0.0,
+    "outcomes": {
+     "time_limit": 32,
+     "jackknife": 17,
+     "collision": 1
+    },
+    "mean_max_articulation": 0.5394894065967957,
+    "mean_abs_lateral_success": null,
+    "mean_policy_ms": 0.30742464006770354
+   },
+   "heldout": {
+    "episodes": 50,
+    "success_rate": 0.0,
+    "outcomes": {
+     "time_limit": 31,
+     "jackknife": 19
+    },
+    "mean_max_articulation": 0.512993582857864,
+    "mean_abs_lateral_success": null,
+    "mean_policy_ms": 0.28175553100988787
+   }
+  }
+ },
+ "learning_curves": {
+  "yardman7-l-s0": [
+   {
+    "timesteps": 50000,
+    "episodes": 80,
+    "success_rate": 0.0,
+    "mean_return": -288.96174078517794,
+    "outcomes": {
+     "time_limit": 36,
+     "jackknife": 42,
+     "collision": 2
+    }
+   },
+   {
+    "timesteps": 100000,
+    "episodes": 105,
+    "success_rate": 0.0,
+    "mean_return": -174.0249369032289,
+    "outcomes": {
+     "jackknife": 51,
+     "time_limit": 54
+    }
+   },
+   {
+    "timesteps": 150000,
+    "episodes": 149,
+    "success_rate": 0.0,
+    "mean_return": -155.89257920988956,
+    "outcomes": {
+     "jackknife": 88,
+     "time_limit": 58,
+     "collision": 3
+    }
+   },
+   {
+    "timesteps": 200000,
+    "episodes": 137,
+    "success_rate": 0.0,
+    "mean_return": -157.52101838493078,
+    "outcomes": {
+     "time_limit": 74,
+     "collision": 7,
+     "jackknife": 56
+    }
+   },
+   {
+    "timesteps": 250000,
+    "episodes": 144,
+    "success_rate": 0.0,
+    "mean_return": -93.01159326723804,
+    "outcomes": {
+     "jackknife": 38,
+     "time_limit": 99,
+     "collision": 7
+    }
+   },
+   {
+    "timesteps": 300000,
+    "episodes": 136,
+    "success_rate": 0.0,
+    "mean_return": -127.75980795319137,
+    "outcomes": {
+     "time_limit": 77,
+     "jackknife": 52,
+     "collision": 7
+    }
+   },
+   {
+    "timesteps": 350000,
+    "episodes": 89,
+    "success_rate": 0.0,
+    "mean_return": -162.81145533722375,
+    "outcomes": {
+     "jackknife": 25,
+     "time_limit": 53,
+     "collision": 11
+    }
+   },
+   {
+    "timesteps": 400000,
+    "episodes": 68,
+    "success_rate": 0.0,
+    "mean_return": -135.3754768628741,
+    "outcomes": {
+     "time_limit": 49,
+     "collision": 18,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 450000,
+    "episodes": 94,
+    "success_rate": 0.0,
+    "mean_return": -90.08036933427239,
+    "outcomes": {
+     "time_limit": 65,
+     "collision": 29
+    }
+   },
+   {
+    "timesteps": 500000,
+    "episodes": 86,
+    "success_rate": 0.10465116279069768,
+    "mean_return": -25.273338541317813,
+    "outcomes": {
+     "collision": 29,
+     "time_limit": 48,
+     "success": 9
+    }
+   },
+   {
+    "timesteps": 550000,
+    "episodes": 75,
+    "success_rate": 0.09333333333333334,
+    "mean_return": -13.690351042884965,
+    "outcomes": {
+     "collision": 41,
+     "time_limit": 27,
+     "success": 7
+    }
+   },
+   {
+    "timesteps": 600000,
+    "episodes": 89,
+    "success_rate": 0.25842696629213485,
+    "mean_return": 53.56521844442702,
+    "outcomes": {
+     "time_limit": 36,
+     "collision": 30,
+     "success": 23
+    }
+   },
+   {
+    "timesteps": 650000,
+    "episodes": 81,
+    "success_rate": 0.20987654320987653,
+    "mean_return": 38.935595384871974,
+    "outcomes": {
+     "collision": 52,
+     "time_limit": 9,
+     "success": 17,
+     "jackknife": 3
+    }
+   },
+   {
+    "timesteps": 700000,
+    "episodes": 93,
+    "success_rate": 0.16129032258064516,
+    "mean_return": 19.228451062429702,
+    "outcomes": {
+     "collision": 51,
+     "time_limit": 25,
+     "success": 15,
+     "jackknife": 2
+    }
+   },
+   {
+    "timesteps": 750000,
+    "episodes": 94,
+    "success_rate": 0.30851063829787234,
+    "mean_return": 68.21951195989084,
+    "outcomes": {
+     "collision": 46,
+     "success": 29,
+     "jackknife": 4,
+     "time_limit": 15
+    }
+   },
+   {
+    "timesteps": 800000,
+    "episodes": 98,
+    "success_rate": 0.30612244897959184,
+    "mean_return": 54.04716974099476,
+    "outcomes": {
+     "success": 30,
+     "time_limit": 26,
+     "collision": 37,
+     "jackknife": 5
+    }
+   },
+   {
+    "timesteps": 850000,
+    "episodes": 95,
+    "success_rate": 0.3263157894736842,
+    "mean_return": 72.09594577600944,
+    "outcomes": {
+     "collision": 45,
+     "jackknife": 3,
+     "time_limit": 16,
+     "success": 31
+    }
+   },
+   {
+    "timesteps": 900000,
+    "episodes": 94,
+    "success_rate": 0.3617021276595745,
+    "mean_return": 60.49688139230835,
+    "outcomes": {
+     "success": 34,
+     "collision": 39,
+     "time_limit": 7,
+     "jackknife": 14
+    }
+   },
+   {
+    "timesteps": 950000,
+    "episodes": 98,
+    "success_rate": 0.21428571428571427,
+    "mean_return": 49.06884688665468,
+    "outcomes": {
+     "collision": 51,
+     "success": 21,
+     "time_limit": 19,
+     "jackknife": 7
+    }
+   },
+   {
+    "timesteps": 1000000,
+    "episodes": 96,
+    "success_rate": 0.4583333333333333,
+    "mean_return": 98.10816238290836,
+    "outcomes": {
+     "collision": 36,
+     "success": 44,
+     "time_limit": 10,
+     "jackknife": 6
+    }
+   },
+   {
+    "timesteps": 1050000,
+    "episodes": 98,
+    "success_rate": 0.5306122448979592,
+    "mean_return": 98.23081672583847,
+    "outcomes": {
+     "jackknife": 10,
+     "success": 52,
+     "collision": 30,
+     "time_limit": 6
+    }
+   },
+   {
+    "timesteps": 1100000,
+    "episodes": 97,
+    "success_rate": 0.5463917525773195,
+    "mean_return": 113.63615573295259,
+    "outcomes": {
+     "success": 53,
+     "collision": 33,
+     "time_limit": 5,
+     "jackknife": 6
+    }
+   },
+   {
+    "timesteps": 1150000,
+    "episodes": 102,
+    "success_rate": 0.5392156862745098,
+    "mean_return": 119.28253337824212,
+    "outcomes": {
+     "collision": 28,
+     "jackknife": 11,
+     "success": 55,
+     "time_limit": 8
+    }
+   },
+   {
+    "timesteps": 1200000,
+    "episodes": 91,
+    "success_rate": 0.4945054945054945,
+    "mean_return": 115.19809119830776,
+    "outcomes": {
+     "collision": 34,
+     "success": 45,
+     "jackknife": 2,
+     "time_limit": 10
+    }
+   },
+   {
+    "timesteps": 1250000,
+    "episodes": 98,
+    "success_rate": 0.25510204081632654,
+    "mean_return": 52.71250900922254,
+    "outcomes": {
+     "success": 25,
+     "time_limit": 10,
+     "collision": 58,
+     "jackknife": 5
+    }
+   },
+   {
+    "timesteps": 1300000,
+    "episodes": 95,
+    "success_rate": 0.3368421052631579,
+    "mean_return": 63.738007873777235,
+    "outcomes": {
+     "collision": 38,
+     "time_limit": 23,
+     "jackknife": 2,
+     "success": 32
+    }
+   },
+   {
+    "timesteps": 1350000,
+    "episodes": 102,
+    "success_rate": 0.6078431372549019,
+    "mean_return": 131.46140124238335,
+    "outcomes": {
+     "success": 62,
+     "time_limit": 25,
+     "collision": 15
+    }
+   },
+   {
+    "timesteps": 1400000,
+    "episodes": 104,
+    "success_rate": 0.46153846153846156,
+    "mean_return": 115.2282088449943,
+    "outcomes": {
+     "success": 48,
+     "collision": 23,
+     "time_limit": 27,
+     "jackknife": 6
+    }
+   },
+   {
+    "timesteps": 1450000,
+    "episodes": 99,
+    "success_rate": 0.7777777777777778,
+    "mean_return": 207.99416442375653,
+    "outcomes": {
+     "success": 77,
+     "jackknife": 3,
+     "collision": 17,
+     "time_limit": 2
+    }
+   },
+   {
+    "timesteps": 1500000,
+    "episodes": 99,
+    "success_rate": 0.4444444444444444,
+    "mean_return": 123.8512737516217,
+    "outcomes": {
+     "collision": 37,
+     "jackknife": 6,
+     "success": 44,
+     "time_limit": 12
+    }
+   },
+   {
+    "timesteps": 1550000,
+    "episodes": 97,
+    "success_rate": 0.6185567010309279,
+    "mean_return": 169.34621560217747,
+    "outcomes": {
+     "collision": 22,
+     "success": 60,
+     "time_limit": 11,
+     "jackknife": 4
+    }
+   },
+   {
+    "timesteps": 1600000,
+    "episodes": 99,
+    "success_rate": 0.7878787878787878,
+    "mean_return": 174.28368167120854,
+    "outcomes": {
+     "success": 78,
+     "time_limit": 5,
+     "collision": 13,
+     "jackknife": 3
+    }
+   },
+   {
+    "timesteps": 1650000,
+    "episodes": 92,
+    "success_rate": 0.7282608695652174,
+    "mean_return": 170.39770750236653,
+    "outcomes": {
+     "collision": 16,
+     "success": 67,
+     "time_limit": 8,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1700000,
+    "episodes": 96,
+    "success_rate": 0.4583333333333333,
+    "mean_return": 100.2471345454615,
+    "outcomes": {
+     "collision": 39,
+     "success": 44,
+     "jackknife": 2,
+     "time_limit": 11
+    }
+   },
+   {
+    "timesteps": 1750000,
+    "episodes": 90,
+    "success_rate": 0.4222222222222222,
+    "mean_return": 94.31537026608554,
+    "outcomes": {
+     "collision": 40,
+     "success": 38,
+     "time_limit": 11,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1800000,
+    "episodes": 88,
+    "success_rate": 0.3068181818181818,
+    "mean_return": 72.92156134666135,
+    "outcomes": {
+     "time_limit": 7,
+     "collision": 54,
+     "success": 27
+    }
+   },
+   {
+    "timesteps": 1850000,
+    "episodes": 93,
+    "success_rate": 0.3870967741935484,
+    "mean_return": 129.40348246813681,
+    "outcomes": {
+     "collision": 50,
+     "success": 36,
+     "time_limit": 5,
+     "jackknife": 2
+    }
+   },
+   {
+    "timesteps": 1900000,
+    "episodes": 92,
+    "success_rate": 0.5978260869565217,
+    "mean_return": 166.71416128158336,
+    "outcomes": {
+     "collision": 23,
+     "success": 55,
+     "time_limit": 13,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1950000,
+    "episodes": 95,
+    "success_rate": 0.6947368421052632,
+    "mean_return": 204.3901428294758,
+    "outcomes": {
+     "collision": 21,
+     "success": 66,
+     "time_limit": 7,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 2000000,
+    "episodes": 95,
+    "success_rate": 0.5789473684210527,
+    "mean_return": 166.567999440497,
+    "outcomes": {
+     "collision": 25,
+     "success": 55,
+     "time_limit": 15
+    }
+   },
+   {
+    "timesteps": 2050000,
+    "episodes": 2,
+    "success_rate": 0.5,
+    "mean_return": 128.23733655712567,
+    "outcomes": {
+     "time_limit": 1,
+     "success": 1
+    }
+   }
+  ],
+  "yardman7-l-s1": [
+   {
+    "timesteps": 50000,
+    "episodes": 111,
+    "success_rate": 0.0,
+    "mean_return": -136.50107909622108,
+    "outcomes": {
+     "time_limit": 85,
+     "jackknife": 26
+    }
+   },
+   {
+    "timesteps": 100000,
+    "episodes": 102,
+    "success_rate": 0.0,
+    "mean_return": -195.61749143412848,
+    "outcomes": {
+     "time_limit": 37,
+     "jackknife": 65
+    }
+   },
+   {
+    "timesteps": 150000,
+    "episodes": 136,
+    "success_rate": 0.0,
+    "mean_return": -101.46834989082693,
+    "outcomes": {
+     "jackknife": 38,
+     "time_limit": 98
+    }
+   },
+   {
+    "timesteps": 200000,
+    "episodes": 126,
+    "success_rate": 0.0,
+    "mean_return": -80.46371859475697,
+    "outcomes": {
+     "time_limit": 119,
+     "jackknife": 7
+    }
+   },
+   {
+    "timesteps": 250000,
+    "episodes": 127,
+    "success_rate": 0.0,
+    "mean_return": -80.33144066300216,
+    "outcomes": {
+     "time_limit": 113,
+     "jackknife": 14
+    }
+   },
+   {
+    "timesteps": 300000,
+    "episodes": 125,
+    "success_rate": 0.0,
+    "mean_return": -69.25700167290478,
+    "outcomes": {
+     "time_limit": 123,
+     "jackknife": 2
+    }
+   },
+   {
+    "timesteps": 350000,
+    "episodes": 123,
+    "success_rate": 0.0,
+    "mean_return": -64.38084275320506,
+    "outcomes": {
+     "time_limit": 121,
+     "collision": 2
+    }
+   },
+   {
+    "timesteps": 400000,
+    "episodes": 132,
+    "success_rate": 0.0,
+    "mean_return": -68.2658248685353,
+    "outcomes": {
+     "time_limit": 125,
+     "jackknife": 4,
+     "collision": 3
+    }
+   },
+   {
+    "timesteps": 450000,
+    "episodes": 122,
+    "success_rate": 0.0,
+    "mean_return": -67.41170658672507,
+    "outcomes": {
+     "time_limit": 122
+    }
+   },
+   {
+    "timesteps": 500000,
+    "episodes": 108,
+    "success_rate": 0.0,
+    "mean_return": -51.55250952278032,
+    "outcomes": {
+     "time_limit": 106,
+     "jackknife": 1,
+     "collision": 1
+    }
+   },
+   {
+    "timesteps": 550000,
+    "episodes": 86,
+    "success_rate": 0.03488372093023256,
+    "mean_return": -78.97282054866713,
+    "outcomes": {
+     "time_limit": 73,
+     "collision": 9,
+     "success": 3,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 600000,
+    "episodes": 77,
+    "success_rate": 0.05194805194805195,
+    "mean_return": -26.35393851969544,
+    "outcomes": {
+     "time_limit": 36,
+     "collision": 34,
+     "jackknife": 3,
+     "success": 4
+    }
+   },
+   {
+    "timesteps": 650000,
+    "episodes": 78,
+    "success_rate": 0.2948717948717949,
+    "mean_return": 28.401686127649974,
+    "outcomes": {
+     "time_limit": 23,
+     "collision": 29,
+     "success": 23,
+     "jackknife": 3
+    }
+   },
+   {
+    "timesteps": 700000,
+    "episodes": 72,
+    "success_rate": 0.2916666666666667,
+    "mean_return": 57.24103057013276,
+    "outcomes": {
+     "collision": 26,
+     "success": 21,
+     "time_limit": 24,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 750000,
+    "episodes": 82,
+    "success_rate": 0.3780487804878049,
+    "mean_return": 93.24974725764727,
+    "outcomes": {
+     "time_limit": 15,
+     "success": 31,
+     "collision": 33,
+     "jackknife": 3
+    }
+   },
+   {
+    "timesteps": 800000,
+    "episodes": 86,
+    "success_rate": 0.5232558139534884,
+    "mean_return": 109.64689651800238,
+    "outcomes": {
+     "collision": 33,
+     "time_limit": 5,
+     "success": 45,
+     "jackknife": 3
+    }
+   },
+   {
+    "timesteps": 850000,
+    "episodes": 87,
+    "success_rate": 0.3793103448275862,
+    "mean_return": 83.07015642112133,
+    "outcomes": {
+     "collision": 50,
+     "success": 33,
+     "jackknife": 3,
+     "time_limit": 1
+    }
+   },
+   {
+    "timesteps": 900000,
+    "episodes": 84,
+    "success_rate": 0.36904761904761907,
+    "mean_return": 80.3752272057291,
+    "outcomes": {
+     "collision": 44,
+     "time_limit": 6,
+     "success": 31,
+     "jackknife": 3
+    }
+   },
+   {
+    "timesteps": 950000,
+    "episodes": 77,
+    "success_rate": 0.4935064935064935,
+    "mean_return": 123.23121530532123,
+    "outcomes": {
+     "success": 38,
+     "time_limit": 23,
+     "collision": 15,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1000000,
+    "episodes": 77,
+    "success_rate": 0.4155844155844156,
+    "mean_return": 123.48599269062838,
+    "outcomes": {
+     "jackknife": 2,
+     "success": 32,
+     "time_limit": 26,
+     "collision": 17
+    }
+   },
+   {
+    "timesteps": 1050000,
+    "episodes": 78,
+    "success_rate": 0.5256410256410257,
+    "mean_return": 163.65214595975823,
+    "outcomes": {
+     "success": 41,
+     "time_limit": 16,
+     "collision": 21
+    }
+   },
+   {
+    "timesteps": 1100000,
+    "episodes": 84,
+    "success_rate": 0.6547619047619048,
+    "mean_return": 178.10405631848135,
+    "outcomes": {
+     "collision": 21,
+     "success": 55,
+     "time_limit": 7,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1150000,
+    "episodes": 80,
+    "success_rate": 0.625,
+    "mean_return": 123.87451660220249,
+    "outcomes": {
+     "success": 50,
+     "collision": 22,
+     "time_limit": 7,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1200000,
+    "episodes": 94,
+    "success_rate": 0.5851063829787234,
+    "mean_return": 128.2439053140677,
+    "outcomes": {
+     "collision": 27,
+     "success": 55,
+     "jackknife": 6,
+     "time_limit": 6
+    }
+   },
+   {
+    "timesteps": 1250000,
+    "episodes": 93,
+    "success_rate": 0.8602150537634409,
+    "mean_return": 218.6606546889323,
+    "outcomes": {
+     "collision": 8,
+     "success": 80,
+     "time_limit": 5
+    }
+   },
+   {
+    "timesteps": 1300000,
+    "episodes": 93,
+    "success_rate": 0.7741935483870968,
+    "mean_return": 217.40174874513139,
+    "outcomes": {
+     "success": 72,
+     "collision": 19,
+     "time_limit": 1,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1350000,
+    "episodes": 97,
+    "success_rate": 0.6804123711340206,
+    "mean_return": 173.68895520996,
+    "outcomes": {
+     "success": 66,
+     "collision": 19,
+     "jackknife": 12
+    }
+   },
+   {
+    "timesteps": 1400000,
+    "episodes": 96,
+    "success_rate": 0.71875,
+    "mean_return": 185.4618983088126,
+    "outcomes": {
+     "success": 69,
+     "collision": 16,
+     "jackknife": 10,
+     "time_limit": 1
+    }
+   },
+   {
+    "timesteps": 1450000,
+    "episodes": 98,
+    "success_rate": 0.7346938775510204,
+    "mean_return": 187.78334307595517,
+    "outcomes": {
+     "success": 72,
+     "jackknife": 4,
+     "collision": 18,
+     "time_limit": 4
+    }
+   },
+   {
+    "timesteps": 1500000,
+    "episodes": 96,
+    "success_rate": 0.71875,
+    "mean_return": 187.83872721276066,
+    "outcomes": {
+     "success": 69,
+     "time_limit": 12,
+     "collision": 14,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1550000,
+    "episodes": 97,
+    "success_rate": 0.8041237113402062,
+    "mean_return": 226.43442095444897,
+    "outcomes": {
+     "success": 78,
+     "time_limit": 5,
+     "collision": 14
+    }
+   },
+   {
+    "timesteps": 1600000,
+    "episodes": 97,
+    "success_rate": 0.6185567010309279,
+    "mean_return": 147.4582284645803,
+    "outcomes": {
+     "success": 60,
+     "collision": 27,
+     "time_limit": 10
+    }
+   },
+   {
+    "timesteps": 1650000,
+    "episodes": 98,
+    "success_rate": 0.8367346938775511,
+    "mean_return": 228.85232465116118,
+    "outcomes": {
+     "success": 82,
+     "collision": 11,
+     "time_limit": 4,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1700000,
+    "episodes": 97,
+    "success_rate": 0.8247422680412371,
+    "mean_return": 222.64941145726837,
+    "outcomes": {
+     "success": 80,
+     "time_limit": 5,
+     "collision": 11,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1750000,
+    "episodes": 103,
+    "success_rate": 0.8543689320388349,
+    "mean_return": 228.84755794129015,
+    "outcomes": {
+     "success": 88,
+     "collision": 6,
+     "time_limit": 9
+    }
+   },
+   {
+    "timesteps": 1800000,
+    "episodes": 102,
+    "success_rate": 0.4117647058823529,
+    "mean_return": 123.97047936690247,
+    "outcomes": {
+     "success": 42,
+     "time_limit": 16,
+     "collision": 43,
+     "jackknife": 1
+    }
+   },
+   {
+    "timesteps": 1850000,
+    "episodes": 93,
+    "success_rate": 0.8064516129032258,
+    "mean_return": 213.4821538824301,
+    "outcomes": {
+     "collision": 11,
+     "success": 75,
+     "time_limit": 7
+    }
+   },
+   {
+    "timesteps": 1900000,
+    "episodes": 105,
+    "success_rate": 0.7904761904761904,
+    "mean_return": 205.6914899919477,
+    "outcomes": {
+     "success": 83,
+     "time_limit": 13,
+     "collision": 7,
+     "jackknife": 2
+    }
+   },
+   {
+    "timesteps": 1950000,
+    "episodes": 95,
+    "success_rate": 0.8105263157894737,
+    "mean_return": 213.49990994326467,
+    "outcomes": {
+     "success": 77,
+     "time_limit": 8,
+     "collision": 10
+    }
+   },
+   {
+    "timesteps": 2000000,
+    "episodes": 96,
+    "success_rate": 0.90625,
+    "mean_return": 242.19284462675128,
+    "outcomes": {
+     "success": 87,
+     "time_limit": 2,
+     "jackknife": 4,
+     "collision": 3
+    }
+   },
+   {
+    "timesteps": 2050000,
+    "episodes": 1,
+    "success_rate": 1.0,
+    "mean_return": 306.43360954662785,
+    "outcomes": {
+     "success": 1
+    }
+   }
+  ],
+  "yardman7-l-s2": [
+   {
+    "timesteps": 50000,
+    "episodes": 102,
+    "success_rate": 0.0,
+    "mean_return": -182.05357843497586,
+    "outcomes": {
+     "time_limit": 64,
+     "jackknife": 38
+    }
+   },
+   {
+    "timesteps": 100000,
+    "episodes": 138,
+    "success_rate": 0.0,
+    "mean_return": -125.68833701155665,
+    "outcomes": {
+     "time_limit": 80,
+     "jackknife": 53,
+     "collision": 5
+    }
+   },
+   {
+    "timesteps": 150000,
+    "episodes": 155,
+    "success_rate": 0.0,
+    "mean_return": -120.81052521689163,
+    "outcomes": {
+     "time_limit": 93,
+     "jackknife": 56,
+     "collision": 6
+    }
+   },
+   {
+    "timesteps": 200000,
+    "episodes": 152,
+    "success_rate": 0.0,
+    "mean_return": -93.69073400366712,
+    "outcomes": {
+     "jackknife": 65,
+     "time_limit": 83,
+     "collision": 4
+    }
+   },
+   {
+    "timesteps": 250000,
+    "episodes": 166,
+    "success_rate": 0.0,
+    "mean_return": -67.31014975112875,
+    "outcomes": {
+     "time_limit": 102,
+     "jackknife": 63,
+     "collision": 1
+    }
+   },
+   {
+    "timesteps": 300000,
+    "episodes": 175,
+    "success_rate": 0.0,
+    "mean_return": -68.03428905568195,
+    "outcomes": {
+     "time_limit": 106,
+     "jackknife": 68,
+     "collision": 1
+    }
+   },
+   {
+    "timesteps": 350000,
+    "episodes": 176,
+    "success_rate": 0.0,
+    "mean_return": -80.12546826525335,
+    "outcomes": {
+     "jackknife": 76,
+     "time_limit": 100
+    }
+   },
+   {
+    "timesteps": 400000,
+    "episodes": 165,
+    "success_rate": 0.0,
+    "mean_return": -56.82638575254068,
+    "outcomes": {
+     "time_limit": 108,
+     "jackknife": 57
+    }
+   },
+   {
+    "timesteps": 450000,
+    "episodes": 180,
+    "success_rate": 0.0,
+    "mean_return": -69.77120089154324,
+    "outcomes": {
+     "time_limit": 102,
+     "jackknife": 78
+    }
+   },
+   {
+    "timesteps": 500000,
+    "episodes": 190,
+    "success_rate": 0.0,
+    "mean_return": -55.83753660615783,
+    "outcomes": {
+     "time_limit": 110,
+     "jackknife": 80
+    }
+   },
+   {
+    "timesteps": 550000,
+    "episodes": 186,
+    "success_rate": 0.0,
+    "mean_return": -53.099428730746254,
+    "outcomes": {
+     "time_limit": 111,
+     "jackknife": 75
+    }
+   },
+   {
+    "timesteps": 600000,
+    "episodes": 155,
+    "success_rate": 0.0,
+    "mean_return": -63.257413888406084,
+    "outcomes": {
+     "time_limit": 100,
+     "jackknife": 55
+    }
+   },
+   {
+    "timesteps": 650000,
+    "episodes": 175,
+    "success_rate": 0.0,
+    "mean_return": -59.03539121972594,
+    "outcomes": {
+     "time_limit": 104,
+     "jackknife": 71
+    }
+   },
+   {
+    "timesteps": 700000,
+    "episodes": 184,
+    "success_rate": 0.0,
+    "mean_return": -73.67860433309822,
+    "outcomes": {
+     "jackknife": 88,
+     "time_limit": 96
+    }
+   },
+   {
+    "timesteps": 750000,
+    "episodes": 184,
+    "success_rate": 0.0,
+    "mean_return": -74.17013666468034,
+    "outcomes": {
+     "time_limit": 91,
+     "jackknife": 93
+    }
+   },
+   {
+    "timesteps": 800000,
+    "episodes": 182,
+    "success_rate": 0.0,
+    "mean_return": -66.16259343791897,
+    "outcomes": {
+     "time_limit": 101,
+     "jackknife": 81
+    }
+   },
+   {
+    "timesteps": 850000,
+    "episodes": 173,
+    "success_rate": 0.0,
+    "mean_return": -57.323167885875804,
+    "outcomes": {
+     "time_limit": 106,
+     "jackknife": 67
+    }
+   },
+   {
+    "timesteps": 900000,
+    "episodes": 172,
+    "success_rate": 0.0,
+    "mean_return": -54.2994881318381,
+    "outcomes": {
+     "time_limit": 110,
+     "jackknife": 61,
+     "collision": 1
+    }
+   },
+   {
+    "timesteps": 950000,
+    "episodes": 189,
+    "success_rate": 0.0,
+    "mean_return": -55.02518565377519,
+    "outcomes": {
+     "time_limit": 104,
+     "jackknife": 85
+    }
+   },
+   {
+    "timesteps": 1000000,
+    "episodes": 180,
+    "success_rate": 0.0,
+    "mean_return": -53.083476854891636,
+    "outcomes": {
+     "time_limit": 117,
+     "jackknife": 63
+    }
+   },
+   {
+    "timesteps": 1050000,
+    "episodes": 175,
+    "success_rate": 0.0,
+    "mean_return": -48.823871294358376,
+    "outcomes": {
+     "jackknife": 61,
+     "time_limit": 114
+    }
+   },
+   {
+    "timesteps": 1100000,
+    "episodes": 201,
+    "success_rate": 0.0,
+    "mean_return": -64.09240077131628,
+    "outcomes": {
+     "time_limit": 102,
+     "jackknife": 99
+    }
+   },
+   {
+    "timesteps": 1150000,
+    "episodes": 174,
+    "success_rate": 0.0,
+    "mean_return": -55.32078159455174,
+    "outcomes": {
+     "time_limit": 101,
+     "jackknife": 73
+    }
+   },
+   {
+    "timesteps": 1200000,
+    "episodes": 179,
+    "success_rate": 0.0,
+    "mean_return": -60.060188777481166,
+    "outcomes": {
+     "time_limit": 102,
+     "jackknife": 77
+    }
+   },
+   {
+    "timesteps": 1250000,
+    "episodes": 186,
+    "success_rate": 0.0,
+    "mean_return": -54.77965483022889,
+    "outcomes": {
+     "time_limit": 113,
+     "jackknife": 73
+    }
+   },
+   {
+    "timesteps": 1300000,
+    "episodes": 185,
+    "success_rate": 0.0,
+    "mean_return": -57.731446310004245,
+    "outcomes": {
+     "time_limit": 115,
+     "jackknife": 70
+    }
+   },
+   {
+    "timesteps": 1350000,
+    "episodes": 221,
+    "success_rate": 0.0,
+    "mean_return": -51.27766029120054,
+    "outcomes": {
+     "time_limit": 118,
+     "jackknife": 103
+    }
+   },
+   {
+    "timesteps": 1400000,
+    "episodes": 200,
+    "success_rate": 0.0,
+    "mean_return": -50.783257162556474,
+    "outcomes": {
+     "time_limit": 127,
+     "jackknife": 73
+    }
+   },
+   {
+    "timesteps": 1450000,
+    "episodes": 216,
+    "success_rate": 0.0,
+    "mean_return": -44.2600014598442,
+    "outcomes": {
+     "jackknife": 81,
+     "time_limit": 134,
+     "collision": 1
+    }
+   },
+   {
+    "timesteps": 1500000,
+    "episodes": 207,
+    "success_rate": 0.0,
+    "mean_return": -52.7179550609102,
+    "outcomes": {
+     "time_limit": 113,
+     "jackknife": 94
+    }
+   },
+   {
+    "timesteps": 1550000,
+    "episodes": 196,
+    "success_rate": 0.0,
+    "mean_return": -40.68149567741982,
+    "outcomes": {
+     "time_limit": 123,
+     "jackknife": 73
+    }
+   },
+   {
+    "timesteps": 1600000,
+    "episodes": 192,
+    "success_rate": 0.0,
+    "mean_return": -50.73255757381663,
+    "outcomes": {
+     "time_limit": 117,
+     "jackknife": 75
+    }
+   },
+   {
+    "timesteps": 1650000,
+    "episodes": 192,
+    "success_rate": 0.0,
+    "mean_return": -40.95294138291155,
+    "outcomes": {
+     "jackknife": 66,
+     "time_limit": 126
+    }
+   },
+   {
+    "timesteps": 1700000,
+    "episodes": 211,
+    "success_rate": 0.0,
+    "mean_return": -42.44945951492463,
+    "outcomes": {
+     "time_limit": 121,
+     "jackknife": 90
+    }
+   },
+   {
+    "timesteps": 1750000,
+    "episodes": 195,
+    "success_rate": 0.0,
+    "mean_return": -46.36780724880823,
+    "outcomes": {
+     "time_limit": 130,
+     "jackknife": 65
+    }
+   },
+   {
+    "timesteps": 1800000,
+    "episodes": 232,
+    "success_rate": 0.0,
+    "mean_return": -46.632487918371915,
+    "outcomes": {
+     "jackknife": 99,
+     "time_limit": 133
+    }
+   },
+   {
+    "timesteps": 1850000,
+    "episodes": 214,
+    "success_rate": 0.0,
+    "mean_return": -46.27468171022466,
+    "outcomes": {
+     "time_limit": 121,
+     "jackknife": 92,
+     "collision": 1
+    }
+   },
+   {
+    "timesteps": 1900000,
+    "episodes": 189,
+    "success_rate": 0.0,
+    "mean_return": -51.29619483998238,
+    "outcomes": {
+     "time_limit": 116,
+     "jackknife": 72,
+     "collision": 1
+    }
+   },
+   {
+    "timesteps": 1950000,
+    "episodes": 212,
+    "success_rate": 0.0,
+    "mean_return": -41.52977848715967,
+    "outcomes": {
+     "time_limit": 123,
+     "jackknife": 88,
+     "collision": 1
+    }
+   },
+   {
+    "timesteps": 2000000,
+    "episodes": 199,
+    "success_rate": 0.0,
+    "mean_return": -51.52373106847702,
+    "outcomes": {
+     "time_limit": 114,
+     "jackknife": 85
+    }
+   },
+   {
+    "timesteps": 2050000,
+    "episodes": 3,
+    "success_rate": 0.0,
+    "mean_return": -46.59789302634696,
+    "outcomes": {
+     "time_limit": 1,
+     "jackknife": 2
+    }
+   }
+  ]
+ }
+}

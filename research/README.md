@@ -6,6 +6,7 @@ Project-level research records:
 
 - [Engineering and research decisions](decisions.md)
 - [Open research questions](open_questions.md)
+- [Experiment log](experiment_log.md)
 
 ## Core papers
 
