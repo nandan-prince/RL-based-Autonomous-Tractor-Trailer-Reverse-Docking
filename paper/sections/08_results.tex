@@ -88,6 +88,13 @@ on the training curve. This provides local robustness evidence for one
 training seed. The held-out comparison and path-guidance ablation remain
 pending.
 
+The zero-shot transfer pilot
+\path{20261126-1942_comparison_gentle-curve-ppo-transfer-pilot} replayed
+that selected 2D-trained checkpoint on the same 20 nearby validation
+starts in both plants. The outcome matched for all 20 cases, with the
+same 15 docks and five workspace exits in 2D and MuJoCo. The pilot covers
+one checkpoint in the compact, low-speed open-bay scenario.
+
 Engineering validation covers the shared core and simulator plants. The
 recorded combined repository suite contains 454 passing tests
 and four platform-dependent skips, including the 2D kinematic and MuJoCo
