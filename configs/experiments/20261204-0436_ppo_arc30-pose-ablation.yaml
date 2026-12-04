@@ -1,0 +1,36 @@
+experiment_id: 20261204-0436_ppo_arc30-pose-ablation
+backend: 2d
+training_seed: 0
+requested_steps_per_arm: 60000
+max_episode_steps: 2000
+learning_rate: 0.0001
+warm_start: ../../artifacts/20261126-1316_ppo_ppo-ui-run-1-of-1/checkpoints/policy_120000.zip
+warm_start_mode: weights_only
+validation:
+  seed_range_inclusive:
+  - 100000
+  - 100019
+  matched_poses_and_paths: true
+  checkpoints:
+  - 20000
+  - 40000
+  - 60000
+  - final
+  initial_replay_arm: baseline
+arms:
+  baseline:
+    scenario: configs/scenarios/open_dock_arc_30_balanced_reward_v1.yaml
+    campaign_id: 20261204-0436_ppo_arc30-pose-ablation-baseline-campaign
+    run_id: 20261204-0436_ppo_arc30-pose-ablation-baseline-run-1-of-1
+  heading:
+    scenario: configs/scenarios/open_dock_arc_30_heading_v1.yaml
+    campaign_id: 20261204-0436_ppo_arc30-pose-ablation-heading-campaign
+    run_id: 20261204-0436_ppo_arc30-pose-ablation-heading-run-1-of-1
+  near-dock:
+    scenario: configs/scenarios/open_dock_arc_30_near_dock_v1.yaml
+    campaign_id: 20261204-0436_ppo_arc30-pose-ablation-near-dock-campaign
+    run_id: 20261204-0436_ppo_arc30-pose-ablation-near-dock-run-1-of-1
+  both:
+    scenario: configs/scenarios/open_dock_arc_30_heading_near_dock_v1.yaml
+    campaign_id: 20261204-0436_ppo_arc30-pose-ablation-both-campaign
+    run_id: 20261204-0436_ppo_arc30-pose-ablation-both-run-1-of-1

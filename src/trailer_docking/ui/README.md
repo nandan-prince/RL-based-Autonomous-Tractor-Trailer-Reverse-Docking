@@ -43,6 +43,68 @@ Periodic and final raw checkpoints are written under
 copies that bundle to a selected destination. Stop is graceful and may take
 until the current environment step returns.
 
+For a live Gymnasium run, select **2D** in **Train PPO → Run** and
+**Top-down** in the viewer. The training status panel scrolls to show the
+evaluation summary and complete checkpoint and bundle paths. Check the
+episode step limit against the chosen route before starting.
+
+The panel shows recent training return, recent training success, and episode
+counts. Per-episode training outcomes and returns are saved to the run's
+metrics CSV. Post-training evaluation CSVs are saved to the campaign's
+results directory. Use the evaluation episodes to judge docking performance
+on repeatable starts.
+
+Open **Training metrics** in the right-hand viewer to watch docking distance
+and lateral tracking error as episodes finish. The charts show the last 100
+training episodes. The summary uses the last 50 and includes outcomes,
+segment reach, recovery counts, and mean earned and lost reward per term.
+The evaluation summary reports final distance and aligned approaches on its
+own deterministic starts. New run and evaluation CSVs include the
+per-episode diagnostics and a JSON reward breakdown. Earlier CSVs retain
+their original columns.
+
+**Learning curves** plots trailing 50-episode means of training return,
+episode length, docking success, and tractor and trailer heading error.
+Switch between simulation steps and completed episodes. Lateral tracking
+error remains on **Episode history**. A campaign with evaluation enabled
+saves signed lateral and heading traces per control step under its
+artifacts directory and lists the paths in the campaign manifest.
+
+**Training metrics → Reward curves** shows the active scenario's per-step
+lateral and dock-position terms, including before training begins. Load
+the scenario before inspecting the curves. The 30° convex-drift preset
+is configs/scenarios/open_dock_arc_30_convex_drift_v1.yaml.
+
+For the paper-inspired Gaussian tracking condition, open
+configs/scenarios/open_dock_arc_30_paper_gaussian_v1.yaml. **Reward curves**
+shows how the Gaussian varies with lateral and heading error. The three
+weights are versioned in the task YAML. The **Rewards** panel allows editing
+signed progress and terminal coefficients for this preset.
+
+The 30-degree alignment-weighted progress condition uses
+configs/scenarios/open_dock_arc_30_alignment_progress_v1.yaml.
+The reward curves show the score used to scale positive progress.
+Episode diagnostics log the progress reward and misalignment cost separately.
+
+## Standalone metrics
+
+Run the training CLI with the flags below from the worktree root. Relative
+paths in the YAML are interpreted from this directory. Command-line options
+override the YAML, including an optional weights-only warm start.
+
+    python -m trailer_docking.training.cli train \
+      --config configs/training/ppo_alignment_progress_v1.yaml --metrics-window
+
+The training worker writes each completed episode to its metrics CSV as it
+runs. The metrics window reads that CSV in a separate process. Closing the
+window leaves training running. To reopen a finished run or attach to its
+metrics CSV while training, use:
+
+    python -m trailer_docking.ui.training_dashboard results/RUN_ID
+
+To follow a campaign's latest run, pass its results directory and
+the --campaign flag instead. The window has no simulator viewport.
+
 ### Models & Evaluate
 
 The model table scans `artifacts/*/checkpoints/*.zip`, including checkpoints

@@ -229,7 +229,10 @@ longitudinal extent covering the initial trailer rear point. This preserves
 the lateral start perturbation as a tracking error.
 
 \planned{} No hyperparameter, reward weight, curve distribution, or start range has been tuned;
-the source work does not report its PPO hyperparameters or preview spacing.
+the source paper does not specify a complete PPO configuration or preview
+spacing for reproducing its reported experiments. Its public example specifies
+a 1,000-step rollout and a 500,000-step training budget for a current-error
+policy \cite{yanTrajectoryCode}.
 The configured curriculum budgets and gates are therefore engineering starting
 values. Parallel environments, exact optimizer-state resume, curriculum
 visualization, and the observation ablations (global coordinates, removal of

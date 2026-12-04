@@ -6,6 +6,13 @@ trajectory errors, preview states, and PPO for reverse path following
 rear-axle-to-hitch offset, and hitch-to-trailer-axle distance. Their work
 motivates the implemented trajectory-relative observation in this project, but its
 software interface and several reproduction details are not adopted verbatim.
+Their paper describes model-predicted preview errors and Gaussian tracking
+reward. Their public PPO example instead uses four current path errors,
+direct steering-angle control, and a quadratic running cost
+\cite{yanTrajectoryCode}. Our PPO policy receives geometric preview points
+and learns steering-rate control from simulator rollouts. The public example
+provides a source for its default settings, while the exact configuration
+used for each published figure remains unspecified.
 
 Moradi and Mehrandezh formulate an NMPC local planner for forward and reverse
 tractor--trailer motion, including state and control constraints, articulation

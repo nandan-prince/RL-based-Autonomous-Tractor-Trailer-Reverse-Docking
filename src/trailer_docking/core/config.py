@@ -666,6 +666,33 @@ class DockConfiguration:
 
 
 @dataclass(frozen=True, slots=True)
+class FullRigFinishConfiguration:
+    """Graded alignment credit and terminal full-rig parking criteria."""
+
+    envelope_depth_m: float
+    tractor_heading_tolerance_deg: float
+    articulation_tolerance_deg: float
+    shaping_angle_scale_deg: float
+    shaping_reward: float
+    completion_bonus: float
+
+    def __post_init__(self) -> None:
+        for name in (
+            "envelope_depth_m",
+            "tractor_heading_tolerance_deg",
+            "articulation_tolerance_deg",
+            "shaping_angle_scale_deg",
+        ):
+            value = getattr(self, name)
+            if not isfinite(value) or value <= 0.0:
+                raise ConfigurationError(f"full_rig_finish.{name} must be positive")
+        for name in ("shaping_reward", "completion_bonus"):
+            value = getattr(self, name)
+            if not isfinite(value) or value < 0.0:
+                raise ConfigurationError(f"full_rig_finish.{name} must be nonnegative")
+
+
+@dataclass(frozen=True, slots=True)
 class DockingTaskConfiguration:
     """Versioned Gymnasium scenario, observation, episode, and reward settings."""
 
@@ -679,7 +706,17 @@ class DockingTaskConfiguration:
     max_episode_steps: int = 600
     preview_distances: tuple[float, ...] = (0.5, 1.0, 2.0)
     reward_progress: float = 10.0
+    gaussian_tracking_weights: tuple[float, ...] = ()
+    gaussian_alignment_penalty: float | None = None
     progress_tracking_scale: float | None = None
+    balanced_tracking: bool = False
+    progress_heading_gate_deg: tuple[float, ...] = ()
+    reward_near_dock: float = 0.0
+    reward_dock_proximity: float = 0.0
+    dock_proximity_radius_m: float = 2.0
+    full_rig_finish: FullRigFinishConfiguration | None = None
+    lateral_quadratic_until_m: float | None = None
+    reward_dock_position_error: float = 0.0
     reward_time: float = 0.01
     reward_lateral_error: float = 0.5
     reward_heading_error: float = 0.2
@@ -707,6 +744,9 @@ class DockingTaskConfiguration:
         )
         rewards = (
             "reward_progress",
+            "reward_near_dock",
+            "reward_dock_proximity",
+            "reward_dock_position_error",
             "reward_time",
             "reward_lateral_error",
             "reward_heading_error",
@@ -729,6 +769,29 @@ class DockingTaskConfiguration:
             raise ConfigurationError(
                 "reward_lateral_deviation_multiplier must be at least 1"
             )
+        if (
+            not isfinite(self.dock_proximity_radius_m)
+            or self.dock_proximity_radius_m <= 0.0
+        ):
+            raise ConfigurationError(
+                "dock_proximity_radius_m must be finite and positive"
+            )
+        weights = self.gaussian_tracking_weights
+        if weights and (
+            len(weights) != 3
+            or any(not isfinite(weight) or weight <= 0.0 for weight in weights)
+        ):
+            raise ConfigurationError(
+                "gaussian_tracking_weights requires three finite positive weights"
+            )
+        alignment_penalty = self.gaussian_alignment_penalty
+        if alignment_penalty is not None and (
+            not weights or not isfinite(alignment_penalty) or alignment_penalty < 0.0
+        ):
+            raise ConfigurationError(
+                "gaussian_alignment_penalty requires Gaussian weights and "
+                "a nonnegative finite coefficient"
+            )
         if self.progress_tracking_scale is not None and (
             not isfinite(self.progress_tracking_scale)
             or self.progress_tracking_scale <= 0.0
@@ -736,6 +799,27 @@ class DockingTaskConfiguration:
             raise ConfigurationError(
                 "progress_tracking_scale must be finite and positive"
             )
+        if not isinstance(self.balanced_tracking, bool):
+            raise ConfigurationError("balanced_tracking must be boolean")
+        if self.balanced_tracking and self.progress_tracking_scale is None:
+            raise ConfigurationError(
+                "balanced_tracking requires progress_tracking_scale"
+            )
+        if self.lateral_quadratic_until_m is not None and (
+            not isfinite(self.lateral_quadratic_until_m)
+            or self.lateral_quadratic_until_m <= 0.0
+            or self.progress_tracking_scale is None
+        ):
+            raise ConfigurationError(
+                "lateral_quadratic_until_m requires a positive distance "
+                "and progress_tracking_scale"
+            )
+        if self.progress_heading_gate_deg:
+            gate = self.progress_heading_gate_deg
+            if len(gate) != 2 or not 0.0 <= gate[0] < gate[1] <= 180.0:
+                raise ConfigurationError(
+                    "progress_heading_gate_deg requires ordered angles in [0, 180]"
+                )
         if not isfinite(self.workspace_rear_padding) or self.workspace_rear_padding < 0:
             raise ConfigurationError("workspace_rear_padding has an invalid value")
         if self.workspace_outward_limit is not None and (
@@ -1238,7 +1322,39 @@ def load_docking_task_configuration(path: str | Path) -> DockingTaskConfiguratio
         reward_fields.update(improvement_fields)
     if "progress_tracking_scale" in reward:
         reward_fields.add("progress_tracking_scale")
+    if "balanced_tracking" in reward:
+        reward_fields.add("balanced_tracking")
+    reward_fields.update(
+        reward.keys()
+        & {
+            "progress_heading_gate_deg",
+            "near_dock",
+            "lateral_quadratic_until_m",
+            "dock_position_error",
+            "gaussian_tracking_weights",
+            "gaussian_alignment_penalty",
+            "dock_proximity",
+            "dock_proximity_radius_m",
+            "full_rig_finish",
+        }
+    )
     _exact_keys(reward, reward_fields, "reward")
+    full_rig_finish = None
+    if "full_rig_finish" in reward:
+        location = "reward.full_rig_finish"
+        finish = _mapping(reward["full_rig_finish"], location)
+        keys = {
+            "envelope_depth_m",
+            "tractor_heading_tolerance_deg",
+            "articulation_tolerance_deg",
+            "shaping_angle_scale_deg",
+            "shaping_reward",
+            "completion_bonus",
+        }
+        _exact_keys(finish, keys, location)
+        full_rig_finish = FullRigFinishConfiguration(
+            **{key: _number(finish[key], f"{location}.{key}") for key in keys}
+        )
     previews = _numbers(
         observation["preview_distances"], "observation.preview_distances"
     )
@@ -1267,12 +1383,49 @@ def load_docking_task_configuration(path: str | Path) -> DockingTaskConfiguratio
         max_episode_steps=_integer(episode["max_steps"], "episode.max_steps"),
         preview_distances=previews,
         reward_progress=_number(reward["progress"], "reward.progress"),
+        gaussian_tracking_weights=_numbers(
+            reward.get("gaussian_tracking_weights", []),
+            "reward.gaussian_tracking_weights",
+        ),
+        gaussian_alignment_penalty=(
+            _number(
+                reward["gaussian_alignment_penalty"],
+                "reward.gaussian_alignment_penalty",
+            )
+            if "gaussian_alignment_penalty" in reward
+            else None
+        ),
         progress_tracking_scale=(
             _number(reward["progress_tracking_scale"], "reward.progress_tracking_scale")
             if "progress_tracking_scale" in reward
             else None
         ),
         reward_time=_number(reward["time"], "reward.time"),
+        balanced_tracking=_boolean(
+            reward.get("balanced_tracking", False), "reward.balanced_tracking"
+        ),
+        progress_heading_gate_deg=_numbers(
+            reward.get("progress_heading_gate_deg", []),
+            "reward.progress_heading_gate_deg",
+        ),
+        reward_near_dock=_number(reward.get("near_dock", 0.0), "reward.near_dock"),
+        reward_dock_proximity=_number(
+            reward.get("dock_proximity", 0.0), "reward.dock_proximity"
+        ),
+        dock_proximity_radius_m=_number(
+            reward.get("dock_proximity_radius_m", 2.0), "reward.dock_proximity_radius_m"
+        ),
+        full_rig_finish=full_rig_finish,
+        lateral_quadratic_until_m=(
+            _number(
+                reward["lateral_quadratic_until_m"], "reward.lateral_quadratic_until_m"
+            )
+            if "lateral_quadratic_until_m" in reward
+            else None
+        ),
+        reward_dock_position_error=_number(
+            reward.get("dock_position_error", 0.0), "reward.dock_position_error"
+        ),
         reward_lateral_error=_number(reward["lateral_error"], "reward.lateral_error"),
         reward_heading_error=_number(reward["heading_error"], "reward.heading_error"),
         reward_lateral_improvement=(

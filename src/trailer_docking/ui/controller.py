@@ -161,12 +161,8 @@ PARAMETERS: tuple[ParameterSpec, ...] = (
         "reward_steering_rate", "Steering-rate penalty", "Reward", "float", unit="-"
     ),
     ParameterSpec("reward_success", "Docking bonus", "Reward", "float", unit="-"),
-    ParameterSpec(
-        "reward_collision", "Collision penalty", "Reward", "float", unit="-"
-    ),
-    ParameterSpec(
-        "reward_jackknife", "Jackknife penalty", "Reward", "float", unit="-"
-    ),
+    ParameterSpec("reward_collision", "Collision penalty", "Reward", "float", unit="-"),
+    ParameterSpec("reward_jackknife", "Jackknife penalty", "Reward", "float", unit="-"),
     ParameterSpec(
         "reward_out_of_bounds", "Boundary penalty", "Reward", "float", unit="-"
     ),
@@ -272,8 +268,7 @@ PARAMETER_HELP: dict[str, str] = {
     "reward_heading_improvement": "Reward per reduction in absolute trailer"
     " heading error relative to the path. Blank = 1.0.",
     "reward_articulation": "Squared articulation penalty. Blank = 0.15.",
-    "reward_steering_rate": "Squared normalized steering-rate penalty."
-    " Blank = 0.02.",
+    "reward_steering_rate": "Squared normalized steering-rate penalty. Blank = 0.02.",
     "reward_success": "Terminal reward for successful docking. Blank = 100.",
     "reward_collision": "Terminal penalty magnitude for collision. Blank = 100.",
     "reward_jackknife": "Terminal penalty magnitude for jackknifing. Blank = 100.",
@@ -1362,6 +1357,16 @@ class AppController:
             lines.append(
                 f"Run {run['run']} (seed {run['seed']}): {tests or 'not tested'}"
             )
+            for result in run.get("evaluation", ()):
+                if "median_final_dock_distance_m" in result:
+                    distance = result["median_final_dock_distance_m"]
+                    aligned = result["aligned_within_1_m"]
+                    total = result["diagnostic_episodes"]
+                    lines.append(
+                        f"  {result['backend']} validation: "
+                        f"median final {distance:.2f} m,"
+                        f" aligned within 1 m {aligned}/{total}"
+                    )
         return lines
 
     def test_result_lines(self) -> tuple[str, ...]:

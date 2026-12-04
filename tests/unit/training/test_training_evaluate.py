@@ -41,10 +41,14 @@ def test_straight_reverse_policy_is_a_zero_action() -> None:
 
 def test_straight_reverse_docks_from_an_aligned_start(
     aligned_scenario: Scenario,
+    tmp_path,
 ) -> None:
     states: list[VehicleState] = []
     results = run_docking_test(
-        aligned_scenario, straight_reverse_policy, on_state=states.append
+        aligned_scenario,
+        straight_reverse_policy,
+        on_state=states.append,
+        tracking_csv=tmp_path / "tracking.csv",
     )
     assert len(results) == 1
     result = results[0]
@@ -64,6 +68,12 @@ def test_straight_reverse_docks_from_an_aligned_start(
     assert result.steering_rate_rms == pytest.approx(0.0, abs=1e-9)
     assert result.mean_policy_time_ms >= 0.0
     assert result.controller == "ppo-policy"
+    assert result.diagnostics is not None
+    tracking = (tmp_path / "tracking.csv").read_text().splitlines()
+    assert len(tracking) == result.steps + 1
+    assert tracking[0].endswith(
+        "lateral_error_m,tractor_heading_error_rad,trailer_heading_error_rad"
+    )
     assert summarize(results) == {
         "episodes": 1,
         "success_rate": 1.0,
@@ -80,6 +90,11 @@ def test_straight_reverse_docks_from_an_aligned_start(
         "mean_policy_time_ms": result.mean_policy_time_ms,
         "solve_failures": 0,
         "outcome_success": 1,
+        "diagnostic_episodes": 1,
+        "median_final_dock_distance_m": abs(result.final_longitudinal_error),
+        "aligned_within_1_m": 1,
+        "drifted_episodes": 0,
+        "recovered_episodes": 0,
     }
 
 
@@ -174,24 +189,25 @@ def test_cli_test_subcommand(aligned_scenario: Scenario, tmp_path, capsys) -> No
     assert "episode 0: success" in output
     assert "success_rate: 1.000" in output
     assert "outcome_success: 1" in output
-    assert cli.main(
-        ["test", "--scenario", str(path), "--lqr", "--episodes", "1"]
-    ) == 0
+    assert cli.main(["test", "--scenario", str(path), "--lqr", "--episodes", "1"]) == 0
     assert "episode 0: success" in capsys.readouterr().out
 
-    assert cli.main(
-        [
-            "compare",
-            "--scenario",
-            str(path),
-            "--controllers",
-            "lqr",
-            "--episodes",
-            "1",
-            "--seed",
-            "7",
-        ]
-    ) == 0
+    assert (
+        cli.main(
+            [
+                "compare",
+                "--scenario",
+                str(path),
+                "--controllers",
+                "lqr",
+                "--episodes",
+                "1",
+                "--seed",
+                "7",
+            ]
+        )
+        == 0
+    )
     comparison = capsys.readouterr().out
     assert "[lqr | 2d]" in comparison
     assert "episodes: " in comparison

@@ -60,6 +60,90 @@ final policy, versus $0.93$ and $5.78\,\mathrm{m}$ with the recovery
 term. Neither condition recovered into the specified lateral corridor
 on the straight leg at the checked checkpoints.
 
+The paired balanced-tracking pilot
+\path{20261204-0219_ppo_arc30-balanced-reward-campaign} and its
+gated-only control each completed 60,416 additional steps. Neither
+arm docked or recovered into the specified lateral band at the four
+checkpoints evaluated on 20 matched validation starts. The final
+balanced policy tracked the full arc within the $0.5\,\mathrm{m}$
+corridor on all starts, but mean straight-approach lateral error was
+$10.92\,\mathrm{m}$ versus $3.72\,\mathrm{m}$ for the control. The
+single-seed pilot did not demonstrate improved straight-approach recovery.
+
+In \path{20261204-0436_ppo_arc30-pose-ablation}, all four arms completed
+60,416 training steps. Across 20 matched validation starts, final mean
+arc coverage within the $0.5\,\mathrm{m}$ corridor was 100\% for the
+baseline, 37\% with heading gating alone, 100\% with near-dock shaping
+alone, and 39\% with both changes. No evaluated checkpoint docked or
+entered the $1\,\mathrm{m}$ scoring region while within the heading and
+articulation tolerances. This single-seed full-route result leaves the
+effect of near-dock shaping on the final maneuver unresolved.
+
+A longer combined-reward run
+\path{20261204-0446_ppo_arc30-heading-near-dock-live-run-1-of-1}
+reached 120,832 additional steps. Median terminal docking-point
+distance fell from $28.17\,\mathrm{m}$ at 60,000 steps to
+$2.26\,\mathrm{m}$ at the final checkpoint. Six of 20 final replays
+entered the scoring region while aligned, and all exited the
+workspace. A matched longer-budget control is needed to attribute
+the improvement to the reward changes.
+
+The Gaussian-reward pilot
+\path{20261204-1511_ppo_arc30-paper-gaussian-live-run-1-of-1}
+completed 120,832 environment steps and 124 training episodes from the same
+initial weights. Five exploratory training episodes passed within
+$1\,\mathrm{m}$ of the dock with the specified alignment. The last
+50 episodes all exited the workspace and none entered that region.
+On 20 matched deterministic starts, median terminal rear-point distance
+was $4.87\,\mathrm{m}$ at 60,000 steps and $15.99\,\mathrm{m}$ at the
+final checkpoint. Every checked replay exited the workspace. This
+single-seed result shows transient improvement followed by regression.
+
+The alignment-weighted progress run
+\path{20261204-1620_ppo_arc30-alignment-progress-run-1-of-1}
+reduced median terminal distance from $12.96\,\mathrm{m}$ in the first
+50 exploratory episodes to $3.04\,\mathrm{m}$ in the last 50. Its
+40,000-step checkpoint recovered after a straight-approach drift on
+all 20 matched validation starts and had $0.66\,\mathrm{m}$ mean
+straight-approach lateral error. The final checkpoint recovered on five
+starts and jackknifed on 15. None of the seven evaluated checkpoints
+docked. The intermediate checkpoint showed the smallest median final
+distance ($3.69\,\mathrm{m}$) on this validation set.
+
+For the distance-only dock-proximity condition
+\path{20261204-1636_ppo_arc30-alignment-proximity-run-1-of-1},
+the 120,000-step checkpoint had the smallest median terminal distance
+($2.19\,\mathrm{m}$) across the seven checkpoints on the same 20
+validation starts. The final checkpoint at 120,832 steps had
+a median terminal distance of $18.51\,\mathrm{m}$. All checked
+validation episodes ended in workspace exits. This checkpoint
+comparison measures approach behavior on one training seed.
+At the closest point in each replay, median tail distance and absolute dock
+heading error were $1.16\,\mathrm{m}$ and $1.23^\circ$ at 80,000 steps,
+and $0.44\,\mathrm{m}$ and $23.86^\circ$ at 120,000 steps. Three
+120,000-step replays entered the positional tolerance window, and none met
+the position and heading tolerances simultaneously.
+
+A longer proximity run
+\path{20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1}
+first docked during stochastic training at 943,000 environment steps.
+The trailing 50 training episodes contained 21 docks near 1.44 million
+steps and four near 1.51 million steps. In the interim deterministic
+evaluation, each of the 1.26, 1.44, and 1.50 million-step checkpoints
+reached within $1\,\mathrm{m}$ while aligned on all 20 matched starts,
+but all replays exited the workspace. At 1.26 million steps every
+replay reached the dock pose tolerance, while the full trailer
+footprint remained outside the required clearance at those poses.
+
+Subsequent checkpoint replays from the same ongoing run produced
+20 docks on the 20 validation starts at 1.56 million steps in both
+Gymnasium and MuJoCo, using identical weights without retraining.
+Median docking time was 79.0\,s in Gymnasium and 79.1\,s in MuJoCo.
+At 1.70 million steps the policy docked on none of the same Gymnasium
+starts, while the 1.94 million-step checkpoint docked on the same
+17 starts in both plants. The results describe checkpoint sensitivity
+and zero-shot transfer for one open-bay scenario and training seed.
+
 A weights-only warm start from the final aligned policy was trained on
 small lateral and heading offsets against a straight centerline in the
 same open bay. The validation result for

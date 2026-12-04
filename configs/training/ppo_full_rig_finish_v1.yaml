@@ -1,0 +1,12 @@
+scenario: configs/scenarios/open_dock_arc_30_full_rig_finish_v1.yaml
+initial_policy: artifacts/20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1/checkpoints/policy_5940000.zip
+training:
+  purpose: arc30-full-rig-finish
+  backend: 2d
+  seed: 0
+  total_timesteps: 250000
+  max_episode_steps: 50000
+  learning_rate: 0.00003
+  checkpoint_interval: 20000
+  evaluation_episodes: 20
+  evaluation_backends: [2d]

@@ -419,6 +419,12 @@ class TrainingCampaign:
             "evaluation_files": sorted(
                 path.name for path in self._results_dir.glob("evaluation_*.csv")
             ),
+            "evaluation_tracking_files": [
+                result["tracking_csv"]
+                for run in runs
+                for result in run.get("evaluation", ())
+                if "tracking_csv" in result
+            ],
             "versions": _package_versions(),
             "runtime": runtime_summary(),
             "git": _git_revision(),
@@ -529,6 +535,12 @@ class TrainingCampaign:
                     self._evaluation_frame = None
                 if self._live_3d and backend == "3d":
                     options["on_frame"] = self._on_evaluation_frame
+                assert self._artifacts_dir is not None
+                tracking_csv = (
+                    self._artifacts_dir / f"tracking_run{index}_{backend}.csv"
+                )
+                if self._test_runner is _default_test_runner:
+                    options["tracking_csv"] = tracking_csv
                 results = self._test_runner(
                     self.scenario,
                     policy,
@@ -547,6 +559,8 @@ class TrainingCampaign:
                 summary["backend"] = backend
                 summary["seed"] = config.evaluation_seed
                 summary["complete"] = summary["episodes"] == config.evaluation_episodes
+                if tracking_csv.is_file():
+                    summary["tracking_csv"] = self._relative(tracking_csv)
                 summaries.append(summary)
         finally:
             with self._lock:

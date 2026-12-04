@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from math import degrees, exp, hypot, radians
 from pathlib import Path
 from typing import Any, Literal, cast
 
@@ -21,8 +22,13 @@ from trailer_docking.core.config import (
 )
 from trailer_docking.core.geometry import Bounds1D
 from trailer_docking.core.obstacles import Obstacle
-from trailer_docking.core.state import Pose2D, VehicleCommand, VehicleState
+from trailer_docking.core.state import Pose2D, VehicleCommand, VehicleState, wrap_angle
 from trailer_docking.environments.rendering import DockingRenderer
+from trailer_docking.environments.rewards import (
+    dock_position_cost,
+    gaussian_tracking_reward,
+    lateral_deviation_cost,
+)
 from trailer_docking.environments.task import (
     TaskStatus,
     default_start_pose,
@@ -147,6 +153,9 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         self._previous_distance = 0.0
         self._previous_lateral_distance = 0.0
         self._previous_heading_distance = 0.0
+        self._previous_near_dock_score = 0.0
+        self._previous_dock_proximity = 0.0
+        self._previous_rig_alignment = 0.0
         self._steps = 0
         self._episode_ended = False
         self._last_reward = 0.0
@@ -257,7 +266,12 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             "docking_error_longitudinal": self.status.errors.longitudinal,
             "docking_error_lateral": self.status.errors.lateral,
             "docking_error_yaw": self.status.errors.trailer_yaw,
+            "tractor_dock_heading_error_rad": self._tractor_dock_heading(self.state),
+            "full_rig_success": self._full_rig_success(self.state),
             "path_progress": self.tracking.progress,
+            "path_lateral_error_m": self.tracking.lateral_error,
+            "path_tractor_heading_error_rad": self.tracking.tractor_heading_error,
+            "path_trailer_heading_error_rad": self.tracking.trailer_heading_error,
             "distance_to_goal": self.tracking.distance_to_goal,
             "reference_path_length": self.path.length,
             "reward_terms": dict(self._reward_terms),
@@ -312,6 +326,9 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             abs(self.tracking.lateral_error) / lateral_scale
         )
         self._previous_heading_distance = abs(self.tracking.trailer_heading_error)
+        self._previous_near_dock_score = self._near_dock_score(state)
+        self._previous_dock_proximity = self._dock_proximity()
+        self._previous_rig_alignment = self._rig_alignment_score(state)
         self._steps = 0
         self._episode_ended = False
         self._last_reward = 0.0
@@ -337,17 +354,152 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             speed = normalized_speed * speed_limit
         return VehicleCommand(rate, speed)
 
+    def _near_dock_score(self, state: VehicleState) -> float:
+        if not self.settings.reward_near_dock or self.status.terminated:
+            return 0.0
+        errors = self.status.errors
+        distance = hypot(errors.longitudinal, errors.lateral)
+        position_score = max(0.0, 1.0 - distance / 1.0)
+        heading_score = max(0.0, 1.0 - abs(errors.trailer_yaw) / radians(15.0))
+        articulation_score = max(
+            0.0, 1.0 - abs(state.articulation_angle) / radians(20.0)
+        )
+        return position_score * heading_score * articulation_score
+
+    def _terminal_rewards(self) -> dict[str, float]:
+        return {
+            "success": self.settings.reward_success if self.status.success else 0.0,
+            "collision": -self.settings.reward_collision
+            if self.status.collision.collided
+            else 0.0,
+            "jackknife": -self.settings.reward_jackknife
+            if self.status.articulation.jackknifed
+            else 0.0,
+            "out_of_bounds": -self.settings.reward_out_of_bounds
+            if self.status.out_of_bounds
+            else 0.0,
+        }
+
+    def _dock_proximity(self) -> float:
+        if not self.settings.reward_dock_proximity:
+            return 0.0
+        errors = self.status.errors
+        distance = hypot(errors.longitudinal, errors.lateral)
+        return self.settings.reward_dock_proximity * max(
+            0.0, 1.0 - distance / self.settings.dock_proximity_radius_m
+        )
+
+    def _tractor_dock_heading(self, state: VehicleState) -> float:
+        return wrap_angle(
+            state.tractor_pose.yaw - self.dock.geometry.target_trailer_yaw
+        )
+
+    def _rig_alignment_score(self, state: VehicleState) -> float:
+        finish = self.settings.full_rig_finish
+        if finish is None:
+            return 0.0
+        errors = self.status.errors
+        distance = hypot(errors.longitudinal, errors.lateral)
+        radius = self.settings.dock_proximity_radius_m
+        if distance >= radius:
+            return 0.0
+        scale = radians(finish.shaping_angle_scale_deg)
+        yaw = self._tractor_dock_heading(state)
+        alignment = exp(
+            -0.5 * ((yaw / scale) ** 2 + (state.articulation_angle / scale) ** 2)
+        )
+        return finish.shaping_reward * (1.0 - distance / radius) * alignment
+
+    def _full_rig_success(self, state: VehicleState) -> bool | None:
+        finish = self.settings.full_rig_finish
+        if finish is None:
+            return None
+        if (
+            not self.status.success
+            or abs(self._tractor_dock_heading(state))
+            > radians(finish.tractor_heading_tolerance_deg)
+            or abs(state.articulation_angle)
+            > radians(finish.articulation_tolerance_deg)
+        ):
+            return False
+        dock = self.dock.geometry
+        half_width = dock.interior_width / 2.0 - dock.collision_margin
+        footprint = self.vehicle.tractor.footprint(state.tractor_pose) + (
+            self.vehicle.trailer.footprint(state.trailer_pose)
+        )
+        return all(
+            dock.collision_margin <= point.x <= finish.envelope_depth_m
+            and abs(point.y) <= half_width
+            for point in footprint
+        )
+
+    def _finish_reward(self, terms: dict[str, float], state: VehicleState) -> float:
+        unsuccessful_end = not self.status.success and (
+            self.status.terminated or self._steps >= self.settings.max_episode_steps
+        )
+        if self.settings.reward_dock_proximity:
+            proximity = 0.0 if unsuccessful_end else self._dock_proximity()
+            terms["dock_proximity"] = proximity - self._previous_dock_proximity
+            self._previous_dock_proximity = proximity
+        finish = self.settings.full_rig_finish
+        if finish is not None:
+            alignment = 0.0 if unsuccessful_end else self._rig_alignment_score(state)
+            terms["rig_alignment"] = alignment - self._previous_rig_alignment
+            terms["full_rig_bonus"] = (
+                finish.completion_bonus if self._full_rig_success(state) else 0.0
+            )
+            self._previous_rig_alignment = alignment
+        self._reward_terms = terms
+        return float(sum(terms.values()))
+
     def _reward(self, state: VehicleState) -> float:
         progress = self._previous_distance - self.tracking.distance_to_goal
         progress_reward = self.settings.reward_progress * progress
+        weights = self.settings.gaussian_tracking_weights
+        if weights:
+            score = gaussian_tracking_reward(
+                weights,
+                self.tracking.tractor_heading_error,
+                self.tracking.trailer_heading_error,
+                self.tracking.lateral_error,
+            )
+            alignment_penalty = self.settings.gaussian_alignment_penalty
+            if alignment_penalty is None:
+                terms = {"tracking_gaussian": score, "progress": progress_reward}
+            else:
+                terms = {
+                    "progress": min(progress_reward, 0.0)
+                    + max(progress_reward, 0.0) * score,
+                    "misalignment": -alignment_penalty * (1.0 - score),
+                }
+            return self._finish_reward({**terms, **self._terminal_rewards()}, state)
         tracking_scale = self.settings.progress_tracking_scale
-        if progress_reward > 0.0 and tracking_scale is not None:
-            relative_error = self.tracking.lateral_error / tracking_scale
-            progress_reward /= 1.0 + relative_error**2
+        tracking_discount = (
+            1.0
+            if tracking_scale is None
+            else 1.0 + (self.tracking.lateral_error / tracking_scale) ** 2
+        )
         lateral_scale = max(self.dock.geometry.interior_width, 1.0)
         heading = self.tracking.trailer_heading_error
         lateral_distance = abs(self.tracking.lateral_error) / lateral_scale
         lateral_improvement = self._previous_lateral_distance - lateral_distance
+        if self.settings.balanced_tracking:
+            nominal_travel = (
+                abs(self.vehicle.command.nominal_target_speed)
+                * self.vehicle.timing.controller_period
+            )
+            progress_reward = min(
+                progress_reward, self.settings.reward_progress * nominal_travel
+            )
+            lateral_improvement = max(
+                -1.0, min(1.0, lateral_improvement * lateral_scale / nominal_travel)
+            )
+        if progress_reward > 0.0:
+            progress_reward /= tracking_discount
+            if self.settings.progress_heading_gate_deg:
+                full, zero = self.settings.progress_heading_gate_deg
+                angle = degrees(abs(heading))
+                progress_reward *= max(0.0, min(1.0, (zero - angle) / (zero - full)))
         lateral_change_multiplier = (
             1.0
             if lateral_improvement >= 0.0
@@ -362,8 +514,11 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         terms = {
             "progress": progress_reward,
             "time": -self.settings.reward_time,
-            "lateral": -self.settings.reward_lateral_error
-            * (self.tracking.lateral_error / lateral_scale) ** 2,
+            "lateral": -lateral_deviation_cost(
+                self.settings,
+                self.tracking.lateral_error,
+                self.dock.geometry.interior_width,
+            ),
             "heading": -self.settings.reward_heading_error * heading**2,
             "lateral_improvement": self.settings.reward_lateral_improvement
             * lateral_change_multiplier
@@ -372,19 +527,20 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             * heading_improvement,
             "articulation": -self.settings.reward_articulation * articulation**2,
             "steering_rate": -self.settings.reward_steering_rate * steering_rate**2,
-            "success": self.settings.reward_success if self.status.success else 0.0,
-            "collision": -self.settings.reward_collision
-            if self.status.collision.collided
-            else 0.0,
-            "jackknife": -self.settings.reward_jackknife
-            if self.status.articulation.jackknifed
-            else 0.0,
-            "out_of_bounds": -self.settings.reward_out_of_bounds
-            if self.status.out_of_bounds
-            else 0.0,
+            **self._terminal_rewards(),
         }
-        self._reward_terms = terms
-        return float(sum(terms.values()))
+        if self.settings.reward_dock_position_error:
+            errors = self.status.errors
+            terms["dock_position"] = -dock_position_cost(
+                self.settings, hypot(errors.longitudinal, errors.lateral)
+            )
+        if self.settings.reward_near_dock:
+            near_dock_score = self._near_dock_score(state)
+            terms["near_dock"] = self.settings.reward_near_dock * (
+                near_dock_score - self._previous_near_dock_score
+            )
+            self._previous_near_dock_score = near_dock_score
+        return self._finish_reward(terms, state)
 
     def step(
         self, action: ActionArray

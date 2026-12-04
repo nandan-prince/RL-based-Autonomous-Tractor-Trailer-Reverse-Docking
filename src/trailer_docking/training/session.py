@@ -36,6 +36,7 @@ import yaml
 from trailer_docking.core.state import Point2D, VehicleState
 from trailer_docking.evaluation.scenarios import Scenario
 from trailer_docking.training.config import TrainingConfig
+from trailer_docking.training.metrics import DIAGNOSTIC_COLUMNS, EpisodeDiagnostics
 
 if TYPE_CHECKING:
     from stable_baselines3.common.base_class import BaseAlgorithm
@@ -73,6 +74,12 @@ class EpisodeRecord:
     success: bool
     steps: int
     total_reward: float
+    diagnostics: EpisodeDiagnostics | None = None
+
+
+EPISODE_COLUMNS = tuple(
+    item.name for item in fields(EpisodeRecord) if item.name != "diagnostics"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -219,9 +226,7 @@ class TrainingSession:
         self._spectator_frame: Any = None
         # The campaign this run belongs to, recorded in its manifest.
         self._campaign_id = campaign_id
-        self._initial_policy = (
-            None if initial_policy is None else Path(initial_policy)
-        )
+        self._initial_policy = None if initial_policy is None else Path(initial_policy)
         self._hyperparameters: dict[str, Any] | None = None
         self._lock = threading.Lock()
         self._stop_requested = threading.Event()
@@ -356,7 +361,18 @@ class TrainingSession:
                 success=bool(info.get("is_success", False)),
                 steps=steps,
                 total_reward=total_reward,
+                diagnostics=info.get("episode_diagnostics"),
             )
+            assert self._results_dir is not None
+            row = {name: getattr(record, name) for name in EPISODE_COLUMNS}
+            if record.diagnostics is not None:
+                row.update(record.diagnostics.csv_row())
+            with (self._results_dir / "metrics.csv").open(
+                "a", encoding="utf-8", newline=""
+            ) as stream:
+                csv.DictWriter(
+                    stream, fieldnames=(*EPISODE_COLUMNS, *DIAGNOSTIC_COLUMNS)
+                ).writerow(row)
             self._history.append(record)
             self._recent.append(record)
 
@@ -479,23 +495,19 @@ class TrainingSession:
             "warm_start_resets_optimizer_and_schedules": (
                 self._initial_policy is not None
             ),
-            "metrics_path": "metrics.csv" if finished else None,
+            "metrics_path": "metrics.csv",
             "note": REWARD_NOTE,
         }
         (self._results_dir / "manifest.yaml").write_text(
             yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8"
         )
 
-    def _write_metrics(self) -> None:
+    def _initialize_metrics(self) -> None:
         assert self._results_dir is not None
-        names = [item.name for item in fields(EpisodeRecord)]
         with (self._results_dir / "metrics.csv").open(
-            "w", encoding="utf-8", newline=""
+            "x", encoding="utf-8", newline=""
         ) as stream:
-            writer = csv.writer(stream)
-            writer.writerow(names)
-            for record in self.episode_history:
-                writer.writerow([getattr(record, name) for name in names])
+            csv.writer(stream).writerow((*EPISODE_COLUMNS, *DIAGNOSTIC_COLUMNS))
 
     # ------------------------------------------------------- thread target
 
@@ -507,6 +519,7 @@ class TrainingSession:
         try:
             self._started_at = _timestamp()
             self._reserve_directories()
+            self._initialize_metrics()
             self._write_manifest(STATUS_RUNNING, None, finished=False)
 
             from stable_baselines3 import PPO
@@ -599,7 +612,6 @@ class TrainingSession:
             error = error or f"could not close the environment: {exc}"
         try:
             if self._results_dir is not None:
-                self._write_metrics()
                 self._write_manifest(status, error, finished=True)
         except Exception as exc:
             status = STATUS_FAILED
