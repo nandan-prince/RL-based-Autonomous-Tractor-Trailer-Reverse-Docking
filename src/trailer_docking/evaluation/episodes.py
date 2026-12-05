@@ -19,6 +19,7 @@ from typing import Any
 from trailer_docking.core.state import Point2D, Pose2D
 from trailer_docking.evaluation.scenarios import (
     Scenario,
+    sample_obstacle_layout,
     sample_reference_planner,
     sample_start,
 )
@@ -40,6 +41,8 @@ class ResolvedEpisode:
     reference_path: ReferencePath
     episode_fingerprint: str
     reference_planner: str = "explicit"
+    obstacle_layout: int | None = None
+    """Index of the scenario's obstacle layout this episode uses, if any."""
 
     def reset_options(self) -> dict[str, Any]:
         """Return exact options accepted by the underlying task environment."""
@@ -64,6 +67,16 @@ class ResolvedEpisode:
             "trailer_hitch_to_axle": self.trailer_hitch_to_axle,
             "reference_path": [point.to_dict() for point in self.reference_path.points],
             "reference_planner": self.reference_planner,
+            **(
+                {"reference_directions": list(self.reference_path.directions)}
+                if self.reference_path.directions
+                else {}
+            ),
+            **(
+                {"obstacle_layout": self.obstacle_layout}
+                if self.obstacle_layout is not None
+                else {}
+            ),
         }
 
     @classmethod
@@ -83,7 +96,7 @@ class ResolvedEpisode:
         }
         legacy = expected - {"reference_planner"}
         keys = set(data)
-        if keys not in (expected, legacy):
+        if keys - {"reference_directions", "obstacle_layout"} not in (expected, legacy):
             raise ValueError("resolved episode fields do not match the schema")
         try:
             fingerprint_fields = keys - {"episode_fingerprint"}
@@ -100,10 +113,16 @@ class ResolvedEpisode:
                 steering_angle=float(data["steering_angle"]),
                 trailer_hitch_to_axle=float(data["trailer_hitch_to_axle"]),
                 reference_path=ReferencePath(
-                    tuple(Point2D.from_dict(item) for item in data["reference_path"])
+                    tuple(Point2D.from_dict(item) for item in data["reference_path"]),
+                    tuple(int(value) for value in data.get("reference_directions", ())),
                 ),
                 episode_fingerprint=recorded,
                 reference_planner=str(data.get("reference_planner", "legacy-explicit")),
+                obstacle_layout=(
+                    None
+                    if data.get("obstacle_layout") is None
+                    else int(data["obstacle_layout"])
+                ),
             )
         except (KeyError, TypeError, ValueError) as error:
             if isinstance(error, ValueError) and str(error).startswith(
@@ -136,26 +155,29 @@ def resolve_episode(scenario: Scenario, seed: int) -> ResolvedEpisode:
         length = rng.uniform(*bounds)
         episode_scenario = replace(
             scenario,
-            overrides=replace(
-                scenario.overrides, trailer_hitch_to_axle=length
-            ),
-            randomization=replace(
-                scenario.randomization, trailer_hitch_to_axle=None
-            ),
+            overrides=replace(scenario.overrides, trailer_hitch_to_axle=length),
+            randomization=replace(scenario.randomization, trailer_hitch_to_axle=None),
         )
     built = episode_scenario.build()
+    obstacle_layout = sample_obstacle_layout(scenario, rng)
+    if obstacle_layout is not None:
+        built = replace(built, obstacles=scenario.obstacle_layouts[obstacle_layout])
     tractor_pose, trailer_yaw = sample_start(scenario, built, rng)
     steering_angle = 0.0
     state = KinematicSimulator(built.vehicle).reset(
         tractor_pose, trailer_yaw, steering_angle=steering_angle
     )
     reference_planner = sample_reference_planner(scenario, rng)
+    # Imported here: the task module pulls in the Gymnasium environment.
+    from trailer_docking.environments.task import route_options
+
     reference_path = plan_reference(
         reference_planner,
         built.vehicle.geometry,
         built.dock.geometry,
         state,
         built.obstacles,
+        **route_options(built.vehicle, built.dock.geometry, built.task, tractor_pose),
     )
     content: dict[str, Any] = {
         "seed": seed,
@@ -167,7 +189,14 @@ def resolve_episode(scenario: Scenario, seed: int) -> ResolvedEpisode:
         "reference_path": [point.to_dict() for point in reference_path.points],
         "reference_planner": reference_planner,
     }
+    if reference_path.directions:
+        # Present only for routes with forward segments, so every episode
+        # resolved before directions existed keeps its fingerprint.
+        content["reference_directions"] = list(reference_path.directions)
+    if obstacle_layout is not None:
+        content["obstacle_layout"] = obstacle_layout
     return ResolvedEpisode(
+        obstacle_layout=obstacle_layout,
         seed=seed,
         scenario_fingerprint=scenario.fingerprint,
         tractor_pose=tractor_pose,

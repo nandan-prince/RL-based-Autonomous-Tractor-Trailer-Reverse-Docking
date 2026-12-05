@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from math import radians
 from pathlib import Path
+from time import monotonic, sleep
 from types import SimpleNamespace
 from typing import Any
 
@@ -247,6 +248,111 @@ def test_model_browser_discovers_and_selects_previous_checkpoint(window: Any) ->
     assert window._evaluation_target.get() == "Saved PPO model"
 
 
+def test_2d_ppo_training_save_and_replay(
+    window: Any, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pytest.importorskip("stable_baselines3")
+    from tkinter import filedialog
+
+    def wait_while_busy() -> None:
+        deadline = monotonic() + 45.0
+        while window.controller.busy:
+            window.root.update()
+            assert monotonic() < deadline, window.controller.training_status_lines()
+            sleep(0.01)
+        window._refresh()
+
+    controller = window.controller
+    window._training_backend.set("2d")
+    window._timesteps.set("128")
+    window._max_episode_steps.set("40")
+    window._checkpoint_interval.set("64")
+    window._evaluation_episodes.set("1")
+    window._ppo_vars["n_steps"].set("64")
+    window._ppo_vars["batch_size"].set("32")
+    window._ppo_vars["n_epochs"].set("1")
+    window._train_button.invoke()
+    assert controller.training_active
+    wait_while_busy()
+
+    assert controller.training_progress.status == "finished"
+    assert window._shown_state.simulation_time > 0
+    checkpoint = controller.latest_checkpoint
+    assert checkpoint is not None and checkpoint.is_file()
+    assert controller.training_progress.episodes > 0
+    assert checkpoint.name in window._training_status.get("1.0", "end")
+    assert window._training_status.cget("state") == "disabled"
+    assert checkpoint in window._saved_policy_paths.values()
+    window._displays.select(window._metrics_frame)
+    window._refresh()
+    assert window._metrics_view._dock.lines
+    assert "Mean reward terms" in window._metrics_view._summary.get("1.0", "end")
+    assert "median final" in window._training_status.get("1.0", "end")
+    assert window._metrics_view._lateral_curve.lines
+    assert window._metrics_view._dock_curve.lines
+    metrics_view = window._metrics_view
+    metrics_view._pages.select(metrics_view._learning_page)
+    window._refresh()
+    rolling_success = metrics_view._learning_axes[1, 0].lines[0]
+    assert list(rolling_success.get_xdata()) == [
+        episode.timesteps for episode in controller.episode_history
+    ]
+    assert len(metrics_view._learning_axes[1, 1].lines) == 2
+    metrics_view._learning_x_axis.set("Training episodes")
+    window._refresh()
+    assert list(metrics_view._learning_axes[1, 0].lines[0].get_xdata()) == list(
+        range(1, len(controller.episode_history) + 1)
+    )
+    assert (
+        len(list(controller.output_root.glob("artifacts/*/tracking_run1_2d.csv"))) == 1
+    )
+
+    bundle_path = controller.output_root / "export.dockpolicy.zip"
+    monkeypatch.setattr(filedialog, "asksaveasfilename", lambda **_: str(bundle_path))
+    window._export_button.invoke()
+    assert bundle_path.is_file()
+    monkeypatch.setattr(filedialog, "askopenfilename", lambda **_: str(bundle_path))
+    window._on_load_result()
+    assert window._evaluation_target.get() == "Loaded portable model"
+    window._test_backend.set("2d")
+    window._episodes.set("1")
+    window._test_button.invoke()
+    wait_while_busy()
+    assert controller.test_status == "finished"
+    assert len(controller.test_results) == 1
+    assert controller.test_results[0].steps <= 40
+    assert controller.test_results[0].diagnostics is not None
+    assert not window.errors
+
+
+def test_reward_curves_use_the_loaded_scenario(window: Any) -> None:
+    window.controller.load_scenario(
+        "configs/scenarios/open_dock_arc_30_convex_drift_v1.yaml"
+    )
+    window._displays.select(window._metrics_frame)
+    window._refresh()
+    view = window._metrics_view
+    configured, previous = view._lateral_curve.lines
+    assert configured.get_ydata()[130] == pytest.approx(-0.80)
+    assert previous.get_ydata()[130] == pytest.approx(-0.16)
+    assert view._dock_curve.lines[0].get_ydata()[100] == pytest.approx(-0.02)
+
+
+def test_paper_preset_shows_gaussian_curves_and_active_reward_controls(
+    window: Any,
+) -> None:
+    window.controller.load_scenario(
+        "configs/scenarios/open_dock_arc_30_paper_gaussian_v1.yaml"
+    )
+    window._displays.select(window._metrics_frame)
+    window._refresh()
+    view = window._metrics_view
+    assert view._lateral_curve.lines[0].get_ydata()[100] == pytest.approx(1.0)
+    assert view._lateral_curve.lines[0].get_ydata()[130] == pytest.approx(0.697676326)
+    assert window._reward_entries["path_lateral_weight"].instate(["disabled"])
+    assert window._reward_entries["reward_progress"].instate(["!disabled"])
+
+
 def test_clicking_the_map_places_boxes_only_while_placing(window: Any) -> None:
     controller = window.controller
     _click(window, 10.0, 3.0)
@@ -326,3 +432,80 @@ def test_top_down_view_maps_clicks_back_to_the_dock_frame() -> None:
     shown = view._display_point(point)
     assert view.dock_point(shown.x, shown.y) == point
     plt.close(view.figure)
+
+
+def test_theme_switch_restyles_the_window_and_keeps_input(window: Any) -> None:
+    from trailer_docking.ui.theme import DARK, LIGHT
+
+    assert window._colors is LIGHT
+    window._timesteps.set("12345")
+    window.set_theme("dark")
+    assert window._colors is DARK
+    assert window._timesteps.get() == "12345"
+    assert str(window._results.cget("background")) == DARK.field
+    assert window._view.figure.get_facecolor()[:3] != (1.0, 1.0, 1.0)
+    assert "Light" in str(window._theme_button.cget("text"))
+    with pytest.raises(ValueError, match="theme must be"):
+        window.set_theme("sepia")
+
+
+def test_header_describes_the_loaded_scenario(window: Any) -> None:
+    assert "compact-semitrailer-v1" in window._subtitle.get()
+    assert window._activity.get() == "Idle"
+
+
+def test_presets_layouts_and_session_survive_closing(tmp_path: Path) -> None:
+    """A saved preset and the closed window's form come back in a new window."""
+
+    import tkinter as tk
+
+    from trailer_docking.evaluation.scenarios import Scenario
+    from trailer_docking.ui.app import DockingApp
+    from trailer_docking.ui.presets import load_preset
+
+    yard = Scenario.load(
+        Path(__file__).resolve().parents[3]
+        / "configs"
+        / "scenarios"
+        / "yard_maneuver_train_e_v1.yaml"
+    )
+
+    def open_window(scenario: Scenario, **options: object) -> DockingApp:
+        try:
+            root = tk.Tk()
+        except tk.TclError as error:
+            pytest.skip(f"no display available: {error}")
+        root.withdraw()
+        return DockingApp(
+            root,
+            AppController(scenario, output_root=tmp_path),
+            preset_directory=tmp_path / "presets",
+            session_file=tmp_path / "session.yaml",
+            **options,  # type: ignore[arg-type]
+        )
+
+    app = open_window(yard, restore_session=False)
+    assert len(app._layouts) == 10
+    for name, layout in app._layouts.items():
+        app._layout_choice.set(name)
+        app._on_layout_chosen()
+        assert tuple(app.controller.scenario.obstacles) == layout.obstacles
+    app._training_seed.set("7")
+    app._test_seed.set("4242")
+    app._ppo_vars["learning_rate"].set("0.0001")
+    path = app.save_preset("Check preset")
+    assert path is not None and load_preset(path).seed == "7"
+    closed_with = app.controller.scenario
+    app.close()
+
+    app = open_window(Scenario())
+    try:
+        assert app._training_seed.get() == "7" and app._test_seed.get() == "4242"
+        assert app._ppo_vars["learning_rate"].get() == "0.0001"
+        assert app.controller.scenario == closed_with
+        app._training_seed.set("1")
+        app._preset_choice.set("Check preset")
+        app._on_preset_chosen()
+        assert app._training_seed.get() == "7"
+    finally:
+        app.close()

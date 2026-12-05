@@ -57,9 +57,7 @@ def test_every_evaluation_method_executes_on_every_backend(
 
 
 @pytest.mark.parametrize("backend", ["2d", "3d"])
-def test_ppo_training_executes_on_every_backend(
-    backend: str, tmp_path: Path
-) -> None:
+def test_ppo_training_executes_on_every_backend(backend: str, tmp_path: Path) -> None:
     pytest.importorskip("stable_baselines3")
     scenario = Scenario(
         name=f"ppo-{backend}-capability",

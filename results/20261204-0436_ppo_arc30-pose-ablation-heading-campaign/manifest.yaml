@@ -1,0 +1,167 @@
+experiment_id: 20261204-0436_ppo_arc30-pose-ablation-heading-campaign
+kind: campaign
+purpose: arc30-pose-ablation-heading
+method: ppo
+status: finished
+error: null
+started: '2026-12-04T04:36:09-05:00'
+finished: '2026-12-04T04:36:55-05:00'
+scenario:
+  name: open-dock-arc-30-heading-v1
+  vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+  dock_path: configs/environments/open_dock_training_v1.yaml
+  task_path: configs/environments/gymnasium_open_arc_heading_v1.yaml
+  overrides:
+    trailer_variant: null
+    dock_interior_width: null
+    dock_interior_depth: null
+    tractor_wheelbase: null
+    tractor_body_width: null
+    trailer_hitch_to_axle: null
+    trailer_rear_overhang: null
+    trailer_body_width: null
+    steering_angle_max: null
+    steering_rate_max: null
+    reverse_speed: null
+    path_lateral_weight: null
+    path_heading_weight: null
+    reward_progress: null
+    reward_time: null
+    reward_lateral_improvement: 0.1
+    reward_lateral_deviation_multiplier: 1.0
+    reward_heading_improvement: null
+    reward_articulation: null
+    reward_steering_rate: null
+    reward_success: null
+    reward_collision: null
+    reward_jackknife: null
+    reward_out_of_bounds: null
+    tractor_chassis_mass: null
+    trailer_body_mass: null
+    ground_friction: null
+  start:
+    standoff:
+    - 9.0
+    - 10.0
+    lateral:
+    - 1.339745962
+    - 1.473720558
+    trailer_yaw:
+    - 0.506145483
+    - 0.541052068
+    articulation:
+    - 0.0
+    - 0.0
+  randomization:
+    trailer_hitch_to_axle: null
+    observation_noise_std: 0.0
+    reference_planners: null
+  planner: arc_30
+  obstacles: []
+  observation_mode: path_guided
+scenario_fingerprint: 9056aa4ebf790e2e8285fa1920fe524c892db03333bbc8704b4774665478686e
+config:
+  total_timesteps: 60000
+  seed: 0
+  learning_rate: 0.0001
+  n_steps: 1024
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: null
+  normalize_advantage: true
+  entropy_coefficient: 0.0
+  value_coefficient: 0.5
+  max_grad_norm: 0.5
+  target_kl: null
+  device: cpu
+  max_episode_steps: 2000
+  checkpoint_interval: 20000
+  purpose: arc30-pose-ablation-heading
+  runs: 1
+  backend: 2d
+  evaluation_episodes: 20
+  evaluation_backends:
+  - 2d
+  evaluation_seed: 100000
+  method: ppo
+controller_configurations:
+  specification_id: baseline-controllers-v1
+  schema_version: 1
+  lqr:
+    lateral_weight: 4.0
+    tractor_heading_weight: 0.8
+    trailer_heading_weight: 6.0
+    steering_angle_weight: 0.3
+    steering_rate_weight: 0.4
+    linearization_epsilon: 1.0e-05
+    riccati_tolerance: 1.0e-11
+    riccati_max_iterations: 10000
+  nmpc:
+    horizon_steps: 40
+    position_weight: 20.0
+    trailer_heading_weight: 15.0
+    tractor_heading_weight: 0.5
+    articulation_weight: 0.8
+    steering_angle_weight: 0.15
+    steering_rate_weight: 0.03
+    terminal_weight: 5.0
+    solver_tolerance: 1.0e-06
+    solver_max_iterations: 200
+controller_fingerprint: ec7b83b2964665aa43ecab50716879e771b9b1a503fad8b46eef41137bacd44b
+simulator_backend: 2d
+mujoco_tuning: null
+run_experiment_ids:
+- 20261204-0436_ppo_arc30-pose-ablation-heading-run-1-of-1
+best_run_experiment_id: 20261204-0436_ppo_arc30-pose-ablation-heading-run-1-of-1
+bundle_path: artifacts/20261204-0436_ppo_arc30-pose-ablation-heading-campaign/policy_bundle.dockpolicy.zip
+bundle_sha256: 290c19123af16da4c5e1434d730d8d52c5fbc787e4138efc54039e1f3e39e654
+initial_policy_path: ../../artifacts/20261126-1316_ppo_ppo-ui-run-1-of-1/checkpoints/policy_120000.zip
+initial_policy_sha256: 9cf7a3ef450cf32019e190aa879b3a1955639c2ede95bc40bc71394a3febad0d
+evaluation_files:
+- evaluation_run1_2d.csv
+versions:
+  stable_baselines3: 2.9.2
+  gymnasium: 1.4.0
+  torch: 2.15.0
+  numpy: 2.4.6
+  mujoco: 3.17.0
+runtime:
+  python: 3.11.0
+  platform: macOS-15.2-arm64-arm-64bit
+  machine: arm64
+  command:
+  - /Users/nandanprince/Desktop/Autonomous Trailer reverse docking/artifacts/controller-worktree/src/trailer_docking/training/cli.py
+  - train
+  - --scenario
+  - configs/scenarios/open_dock_arc_30_heading_v1.yaml
+  - --initial-policy
+  - ../../artifacts/20261126-1316_ppo_ppo-ui-run-1-of-1/checkpoints/policy_120000.zip
+  - --timesteps
+  - '60000'
+  - --learning-rate
+  - '0.0001'
+  - --max-episode-steps
+  - '2000'
+  - --seed
+  - '0'
+  - --backend
+  - 2d
+  - --method
+  - ppo
+  - --eval-episodes
+  - '20'
+  - --eval-backends
+  - 2d
+  - --purpose
+  - arc30-pose-ablation-heading
+git:
+  commit: 41aa9b65e77203542f9f7be0d2a90252aa479136
+  dirty: true
+  diff_sha256: 2b12b68d47e90905c1f115eb6bdc680cc71c3bd794727411807a315acd51bdd1
+note: Pipeline run on the Gymnasium docking task. The reward weights and start distribution
+  are untuned, config.max_episode_steps overrides the task step limit, and 3D episode
+  events are not validated against 2D. Do not interpret returns or success rates from
+  this run as research results unless it is registered as an experiment.

@@ -120,9 +120,7 @@ def test_reward_overrides_reject_negative_values() -> None:
         ScenarioOverrides(reward_progress=-0.1)
     with pytest.raises(ConfigurationError, match="at least 1"):
         Scenario(
-            overrides=ScenarioOverrides(
-                reward_lateral_deviation_multiplier=0.5
-            )
+            overrides=ScenarioOverrides(reward_lateral_deviation_multiplier=0.5)
         ).build()
 
 
@@ -146,9 +144,7 @@ def test_invalid_overrides_are_rejected(overrides: dict) -> None:
 def test_randomization_validation() -> None:
     assert DomainRandomization().trailer_hitch_to_axle is None
     assert DomainRandomization().observation_noise_std == 0.0
-    planners = DomainRandomization(
-        reference_planners=("curve_gentle", "curve_late")
-    )
+    planners = DomainRandomization(reference_planners=("curve_gentle", "curve_late"))
     assert planners.reference_planners == ("curve_gentle", "curve_late")
     chosen = DomainRandomization(trailer_hitch_to_axle=[3, 5])  # type: ignore[arg-type]
     assert chosen.trailer_hitch_to_axle == (3.0, 5.0)

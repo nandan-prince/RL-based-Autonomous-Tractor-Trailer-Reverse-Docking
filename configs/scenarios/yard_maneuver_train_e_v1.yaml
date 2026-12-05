@@ -1,0 +1,39 @@
+name: yard-maneuver-train-e-v1
+vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+dock_path: configs/environments/service_center_dock_v1.yaml
+task_path: configs/environments/service_center_maneuver_e_v1.yaml
+
+# Full-size tractor-semitrailer in the service-center yard, maneuver variant:
+# the controller chooses steering rate and forward/reverse speed and follows a
+# kinematically planned route that may pull forward before backing in.
+# Training obstacle layouts with reward variant E.
+overrides: {}
+
+start:
+  standoff: [12.0, 25.0]
+  lateral: [-6.0, 6.0]
+  trailer_yaw: [-0.3, 0.3]
+  articulation: [-0.05, 0.05]
+
+randomization:
+  trailer_hitch_to_axle: null
+  observation_noise_std: 0.0
+  reference_planners: null
+
+planner: hybrid_astar
+action_mode: maneuver
+obstacles: []
+obstacle_layouts:
+  - []
+  - - {x: 7.75, y: 10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+    - {x: 7.75, y: -10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+  - - {x: 7.75, y: 10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+    - {x: 24.0, y: -6.5, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}
+  - - {x: 7.75, y: -10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+    - {x: 26.0, y: 7.0, length: 2.4, width: 1.2, yaw: 0.4, height: 2.0}
+  - - {x: 22.0, y: 7.5, length: 6.0, width: 2.5, yaw: 0.0, height: 3.0}
+    - {x: 27.0, y: -8.0, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}
+  - - {x: 7.75, y: 10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+    - {x: 7.75, y: -10.0, length: 14.0, width: 2.6, yaw: 0.0, height: 4.0}
+    - {x: 25.0, y: 8.0, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}
+    - {x: 25.0, y: -8.0, length: 1.5, width: 1.5, yaw: 0.0, height: 2.0}

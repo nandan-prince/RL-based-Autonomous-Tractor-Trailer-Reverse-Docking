@@ -6,6 +6,13 @@ trajectory errors, preview states, and PPO for reverse path following
 rear-axle-to-hitch offset, and hitch-to-trailer-axle distance. Their work
 motivates the implemented trajectory-relative observation in this project, but its
 software interface and several reproduction details are not adopted verbatim.
+Their paper describes model-predicted preview errors and Gaussian tracking
+reward. Their public PPO example instead uses four current path errors,
+direct steering-angle control, and a quadratic running cost
+\cite{yanTrajectoryCode}. Our PPO policy receives geometric preview points
+and learns steering-rate control from simulator rollouts. The public example
+provides a source for its default settings, while the exact configuration
+used for each published figure remains unspecified.
 
 Moradi and Mehrandezh formulate an NMPC local planner for forward and reverse
 tractor--trailer motion, including state and control constraints, articulation
@@ -30,3 +37,28 @@ updates \cite{schulman2017ppo}. NMPC will be implemented using CasADi
 \cite{andersson2019casadi} and an interior-point nonlinear-programming solver.
 Stable-Baselines3 is the planned PPO implementation \cite{raffin2021sb3}, and
 MuJoCo is the implemented rigid-body physics backend \cite{todorov2012mujoco}.
+
+The following sources were checked at the level of their abstracts only.
+Direct comparisons of learned and model-predictive control on other systems
+report a common pattern: the model-based controller leads when its model is
+accurate, and the learned controller leads beyond some level of model error,
+on a cart-pendulum \cite{koryakovskiy2017benchmarking}, in car following
+\cite{lin2020comparison}, and in racing with tire-parameter mismatch
+\cite{ghignone2023tcdriver}; in drone racing a learned policy led because it
+optimized the task objective directly \cite{song2023reaching}. Our search
+found no such comparison for tractor--semitrailer reverse docking, which
+does not show that none exists. Full-scale reversing of articulated vehicles
+is reported behind state estimators
+\cite{ljungqvist2019framework,ljungqvist2020sensing}, and tube NMPC with
+moving-horizon estimation addresses model uncertainty on a tractor--trailer
+\cite{kayacan2015tube}, so a model-based controller fed raw measurements is
+not a representative baseline. Reported articulation-angle accuracy from
+multiple GNSS receivers on an articulated dump truck is about
+$0.1$--$0.7^\circ$ \cite{suzuki2021articulated}. Neural approximation of a
+truck--trailer NMPC targets its online cost \cite{park2024nmpcapprox}, and
+planner--learning hybrids are reported to help learned parking
+\cite{jiang2025hope}. Implementation choices and seed variance strongly
+affect PPO results
+\cite{engstrom2020implementation,andrychowicz2020what,henderson2018matters},
+and interval estimates over all seeds are recommended
+\cite{agarwal2021precipice}.

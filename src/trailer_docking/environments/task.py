@@ -5,10 +5,12 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from math import cos, sin
+from typing import TypedDict
 
 from trailer_docking.core.config import (
     DockingTaskConfiguration,
     VehicleConfiguration,
+    VehicleLimits,
 )
 from trailer_docking.core.geometry import Bounds1D, DockGeometry
 from trailer_docking.core.obstacles import Obstacle
@@ -133,6 +135,32 @@ def workspace_bounds(
             settings.workspace_lateral_half_width,
         ),
     )
+
+
+class RouteOptions(TypedDict):
+    """What a route planner may need to know about the task."""
+
+    limits: VehicleLimits
+    bounds: tuple[Bounds1D, Bounds1D]
+
+
+def route_options(
+    vehicle: VehicleConfiguration,
+    dock: DockGeometry,
+    settings: DockingTaskConfiguration,
+    start_pose: Pose2D,
+) -> RouteOptions:
+    """Keyword arguments that tell a route planner about this task.
+
+    The kinematic planner keeps the vehicle inside the workspace and inside
+    its steering and articulation limits; pass this to
+    :func:`trailer_docking.paths.planners.plan_reference`.
+    """
+
+    return {
+        "limits": vehicle.limits,
+        "bounds": workspace_bounds(start_pose, dock, settings, vehicle),
+    }
 
 
 def docking_errors(

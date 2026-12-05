@@ -1,0 +1,79 @@
+{
+  "experiment_id": "20261204-0941_ppo_yardman7-l-s0-campaign",
+  "status": "finished",
+  "runs_requested": 1,
+  "runs_recorded": 1,
+  "runs_finished": 1,
+  "best_run": {
+    "run": 1,
+    "seed": 0,
+    "experiment_id": "20261204-0941_ppo_yardman7-l-s0-run-1-of-1",
+    "status": "finished",
+    "error": null,
+    "timesteps": 2000896,
+    "episodes": 3925,
+    "checkpoint_path": "artifacts/20261204-0941_ppo_yardman7-l-s0-run-1-of-1/checkpoints/policy_final.zip",
+    "evaluation": [
+      {
+        "episodes": 50,
+        "success_rate": 0.78,
+        "collision_rate": 0.0,
+        "jackknife_rate": 0.02,
+        "mean_total_reward": 146.50726158134702,
+        "mean_abs_lateral_error": 0.862400165200333,
+        "mean_abs_longitudinal_error": 9.775758634677002,
+        "mean_abs_yaw_error": 0.05141089262773641,
+        "max_abs_articulation": 1.0544143881840546,
+        "mean_maneuver_time": 50.05600000000172,
+        "mean_path_length": 44.46670194539667,
+        "mean_steering_rate_rms": 0.052683966204803395,
+        "mean_policy_time_ms": 0.24429369290119302,
+        "solve_failures": 0,
+        "outcome_jackknife": 1,
+        "outcome_success": 39,
+        "outcome_time_limit": 10,
+        "backend": "2d",
+        "seed": 100000,
+        "complete": true
+      }
+    ],
+    "evaluation_error": null
+  },
+  "runs": [
+    {
+      "run": 1,
+      "seed": 0,
+      "experiment_id": "20261204-0941_ppo_yardman7-l-s0-run-1-of-1",
+      "status": "finished",
+      "error": null,
+      "timesteps": 2000896,
+      "episodes": 3925,
+      "checkpoint_path": "artifacts/20261204-0941_ppo_yardman7-l-s0-run-1-of-1/checkpoints/policy_final.zip",
+      "evaluation": [
+        {
+          "episodes": 50,
+          "success_rate": 0.78,
+          "collision_rate": 0.0,
+          "jackknife_rate": 0.02,
+          "mean_total_reward": 146.50726158134702,
+          "mean_abs_lateral_error": 0.862400165200333,
+          "mean_abs_longitudinal_error": 9.775758634677002,
+          "mean_abs_yaw_error": 0.05141089262773641,
+          "max_abs_articulation": 1.0544143881840546,
+          "mean_maneuver_time": 50.05600000000172,
+          "mean_path_length": 44.46670194539667,
+          "mean_steering_rate_rms": 0.052683966204803395,
+          "mean_policy_time_ms": 0.24429369290119302,
+          "solve_failures": 0,
+          "outcome_jackknife": 1,
+          "outcome_success": 39,
+          "outcome_time_limit": 10,
+          "backend": "2d",
+          "seed": 100000,
+          "complete": true
+        }
+      ],
+      "evaluation_error": null
+    }
+  ]
+}

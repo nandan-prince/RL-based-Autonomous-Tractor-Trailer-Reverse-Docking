@@ -1,0 +1,429 @@
+experiment_id: 20261204-1235_ppo_yardman8-q-s1-campaign
+kind: campaign
+purpose: yardman8-q-s1
+method: ppo
+status: finished
+error: null
+started: '2026-12-04T12:35:38-05:00'
+finished: '2026-12-04T13:49:16-05:00'
+scenario:
+  name: yard-maneuver-train-q-v1
+  vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+  dock_path: configs/environments/service_center_dock_v1.yaml
+  task_path: configs/environments/service_center_maneuver_p_v1.yaml
+  overrides:
+    trailer_variant: null
+    dock_interior_width: null
+    dock_interior_depth: null
+    tractor_wheelbase: null
+    tractor_body_width: null
+    trailer_hitch_to_axle: null
+    trailer_rear_overhang: null
+    trailer_body_width: null
+    steering_angle_max: null
+    steering_rate_max: null
+    reverse_speed: null
+    path_lateral_weight: null
+    path_heading_weight: null
+    reward_progress: null
+    reward_time: null
+    reward_lateral_improvement: null
+    reward_lateral_deviation_multiplier: null
+    reward_heading_improvement: null
+    reward_articulation: null
+    reward_steering_rate: null
+    reward_success: null
+    reward_collision: null
+    reward_jackknife: null
+    reward_out_of_bounds: null
+    tractor_chassis_mass: null
+    trailer_body_mass: null
+    ground_friction: null
+  start:
+    standoff:
+    - 12.0
+    - 25.0
+    lateral:
+    - -6.0
+    - 6.0
+    trailer_yaw:
+    - -0.3
+    - 0.3
+    articulation:
+    - -0.05
+    - 0.05
+  randomization:
+    trailer_hitch_to_axle: null
+    observation_noise_std: 0.0
+    reference_planners: null
+  planner: hybrid_astar
+  obstacles: []
+  action_mode: maneuver
+  obstacle_layouts:
+  - []
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 24.0
+      y: -6.5
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+  - - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 26.0
+      y: 7.0
+      length: 2.4
+      width: 1.2
+      yaw: 0.4
+      height: 2.0
+  - - x: 22.0
+      y: 7.5
+      length: 6.0
+      width: 2.5
+      yaw: 0.0
+      height: 3.0
+    - x: 27.0
+      y: -8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 25.0
+      y: 8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+    - x: 25.0
+      y: -8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+  - - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 20.1
+      y: 7.8
+      length: 2.4
+      width: 1.2
+      yaw: 0.05
+      height: 2.0
+  - - x: 7.75
+      y: 13.5
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 19.4
+      y: 7.8
+      length: 1.5
+      width: 1.5
+      yaw: 0.17
+      height: 2.0
+  - - x: 24.2
+      y: 6.6
+      length: 1.5
+      width: 1.5
+      yaw: 0.32
+      height: 2.0
+  - - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 21.7
+      y: 6.7
+      length: 6.0
+      width: 2.5
+      yaw: -0.39
+      height: 3.0
+    - x: 22.8
+      y: -8.1
+      length: 3.0
+      width: 2.0
+      yaw: 0.44
+      height: 2.5
+  - - x: 27.9
+      y: 8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.22
+      height: 2.0
+  - - x: 22.7
+      y: 7.9
+      length: 1.5
+      width: 1.5
+      yaw: 0.35
+      height: 2.0
+    - x: 25.3
+      y: -8.9
+      length: 6.0
+      width: 2.5
+      yaw: 0.03
+      height: 3.0
+  - - x: 21.2
+      y: 9.2
+      length: 1.5
+      width: 1.5
+      yaw: 0.11
+      height: 2.0
+    - x: 27.9
+      y: 9.5
+      length: 2.4
+      width: 1.2
+      yaw: -0.37
+      height: 2.0
+  - - x: 7.75
+      y: -13.5
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 23.0
+      y: 8.1
+      length: 6.0
+      width: 2.5
+      yaw: -0.12
+      height: 3.0
+  - - x: 26.4
+      y: -7.3
+      length: 6.0
+      width: 2.5
+      yaw: -0.05
+      height: 3.0
+  - - x: 7.75
+      y: 13.5
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 23.3
+      y: 8.5
+      length: 6.0
+      width: 2.5
+      yaw: -0.19
+      height: 3.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 22.1
+      y: -6.8
+      length: 3.0
+      width: 2.0
+      yaw: 0.46
+      height: 2.5
+    - x: 22.6
+      y: 9.5
+      length: 2.4
+      width: 1.2
+      yaw: -0.16
+      height: 2.0
+  - - x: 28.7
+      y: -9.2
+      length: 3.0
+      width: 2.0
+      yaw: 0.12
+      height: 2.5
+    - x: 23.8
+      y: 6.9
+      length: 6.0
+      width: 2.5
+      yaw: -0.34
+      height: 3.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -13.5
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 24.6
+      y: 7.8
+      length: 3.0
+      width: 2.0
+      yaw: -0.4
+      height: 2.5
+    - x: 19.4
+      y: 9.3
+      length: 1.5
+      width: 1.5
+      yaw: -0.2
+      height: 2.0
+    - x: 28.6
+      y: 8.8
+      length: 2.4
+      width: 1.2
+      yaw: -0.01
+      height: 2.0
+  - - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 28.4
+      y: -8.4
+      length: 2.4
+      width: 1.2
+      yaw: -0.32
+      height: 2.0
+scenario_fingerprint: 338339eb36788610efdbfcd1010702adeb70a09e996ec253f2f85697e231d34f
+config:
+  total_timesteps: 2000000
+  seed: 1
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.995
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: null
+  normalize_advantage: true
+  entropy_coefficient: 0.0
+  value_coefficient: 0.5
+  max_grad_norm: 0.5
+  target_kl: null
+  device: cpu
+  max_episode_steps: 1500
+  checkpoint_interval: 20000
+  purpose: yardman8-q-s1
+  runs: 1
+  backend: 2d
+  evaluation_episodes: 50
+  evaluation_backends:
+  - 2d
+  evaluation_seed: 100000
+  method: ppo
+controller_configurations:
+  specification_id: maneuver-controllers-v1
+  schema_version: 1
+  lqr:
+    lateral_weight: 4.0
+    tractor_heading_weight: 0.8
+    trailer_heading_weight: 6.0
+    steering_angle_weight: 0.3
+    steering_rate_weight: 0.4
+    linearization_epsilon: 1.0e-05
+    riccati_tolerance: 1.0e-11
+    riccati_max_iterations: 10000
+  nmpc:
+    horizon_steps: 80
+    position_weight: 20.0
+    trailer_heading_weight: 15.0
+    tractor_heading_weight: 0.5
+    articulation_weight: 0.8
+    steering_angle_weight: 0.15
+    steering_rate_weight: 0.03
+    terminal_weight: 5.0
+    solver_tolerance: 1.0e-06
+    solver_max_iterations: 200
+controller_fingerprint: e6ab194b42b444c9352896bbebd764ef3d33df1f5059c9aec6f3fa2cc355332c
+simulator_backend: 2d
+mujoco_tuning: null
+run_experiment_ids:
+- 20261204-1235_ppo_yardman8-q-s1-run-1-of-1
+best_run_experiment_id: 20261204-1235_ppo_yardman8-q-s1-run-1-of-1
+bundle_path: artifacts/20261204-1235_ppo_yardman8-q-s1-campaign/policy_bundle.dockpolicy.zip
+bundle_sha256: bf00aa4211da3e7dee4d67de9d59206540b24770664a8ade17d862ee350f1d37
+initial_policy_path: null
+initial_policy_sha256: null
+evaluation_files:
+- evaluation_run1_2d.csv
+versions:
+  stable_baselines3: 2.9.2
+  gymnasium: 1.4.0
+  torch: 2.15.0
+  numpy: 2.5.4
+  mujoco: 3.17.0
+runtime:
+  python: 3.12.0
+  platform: Windows-11-10.0.26300-SP0
+  machine: AMD64
+  command:
+  - <repo>/src/trailer_docking/training/cli.py
+  - train
+  - --scenario
+  - configs/scenarios/yard_maneuver_train_q_v1.yaml
+  - --timesteps
+  - '2000000'
+  - --max-episode-steps
+  - '1500'
+  - --purpose
+  - yardman8-q-s1
+  - --seed
+  - '1'
+  - --eval-episodes
+  - '50'
+  - --output-root
+  - <repo>/runs/improve1/layouts-q
+  - --n-steps
+  - '2048'
+  - --batch-size
+  - '256'
+  - --gamma
+  - '0.995'
+  - --entropy-coefficient
+  - '0.0'
+  - --learning-rate
+  - 3e-4
+git:
+  commit: 5e1b17005c25dab6d1fc0bc2798f352bb2a4e371
+  dirty: true
+  diff_sha256: eaf78304ea41d39ffb456558373e3d6e0b57db0c0c262817272cc62246ed40c7
+note: Pipeline run on the Gymnasium docking task. The reward weights and start distribution
+  are untuned, config.max_episode_steps overrides the task step limit, and 3D episode
+  events are not validated against 2D. Do not interpret returns or success rates from
+  this run as research results unless it is registered as an experiment.

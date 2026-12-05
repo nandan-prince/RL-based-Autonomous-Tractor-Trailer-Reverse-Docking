@@ -7,14 +7,16 @@ wrapper are all tested through the same function.
 
 from __future__ import annotations
 
+import csv
 import io
 import time
 import zipfile
 from collections import Counter
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field, fields
 from math import hypot, sqrt
 from pathlib import Path
+from statistics import median
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -30,6 +32,7 @@ from trailer_docking.evaluation.episodes import ResolvedEpisode
 from trailer_docking.evaluation.scenarios import Scenario
 from trailer_docking.training.config import validate_backend
 from trailer_docking.training.methods import ControllerFactory
+from trailer_docking.training.metrics import DIAGNOSTIC_COLUMNS, EpisodeDiagnostics
 
 if TYPE_CHECKING:
     from trailer_docking.training.environment import EnvironmentFactory
@@ -63,13 +66,26 @@ class EpisodeResult:
     solve_failures: int = 0
     episode_seed: int | None = None
     episode_fingerprint: str = ""
+    stalled: bool = False
+    """The episode was cut off for making no progress along its route."""
+    planner_fallback: bool = False
+    """The kinematic planner found no route; a geometric line was used."""
     # Wall-clock time differs between identical rollouts.
     mean_policy_time_ms: float = field(default=0.0, compare=False)
+    diagnostics: EpisodeDiagnostics | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON/YAML-compatible representation."""
 
-        return asdict(self)
+        row = {
+            item.name: getattr(self, item.name)
+            for item in fields(self)
+            if item.name != "diagnostics"
+        }
+        row.update(dict.fromkeys(DIAGNOSTIC_COLUMNS))
+        if self.diagnostics is not None:
+            row.update(self.diagnostics.csv_row())
+        return row
 
 
 def straight_reverse_policy(observation: np.ndarray) -> np.ndarray:
@@ -102,6 +118,7 @@ class PolicyFormatError(ValueError):
 
 
 FIRST_LAYER = "mlp_extractor.policy_net.0.weight"
+ACTION_LAYER = "action_net.weight"
 
 
 def _policy_weights(content: bytes) -> dict[str, Any]:
@@ -146,11 +163,22 @@ def policy_observation_size(content: bytes) -> int:
     return int(_policy_weights(content)[FIRST_LAYER].shape[1])
 
 
+def policy_action_size(content: bytes) -> int:
+    """Return how many action values a saved policy produces."""
+
+    weights = _policy_weights(content)
+    if ACTION_LAYER not in weights:
+        raise PolicyFormatError(
+            "not a saved policy: the file does not hold the default PPO network"
+        )
+    return int(weights[ACTION_LAYER].shape[0])
+
+
 def policy_from_bytes(content: bytes) -> Policy:
     """Build a deterministic policy from the bytes of a PPO ``.zip``.
 
     The network is rebuilt as the default ``MlpPolicy`` this framework trains
-    (bounded observation of the size the weights imply, one bounded action)
+    (bounded observation and action of the sizes the weights imply)
     and the weights are loaded into it.  This avoids ``PPO.load``, which
     unpickles the archive's metadata and which some PyTorch releases cannot
     read from inside a zip (torch 2.15 with SB3 2.9).  A checkpoint trained
@@ -162,9 +190,10 @@ def policy_from_bytes(content: bytes) -> Policy:
 
     weights = _policy_weights(content)
     size = int(weights[FIRST_LAYER].shape[1])
+    actions = int(weights[ACTION_LAYER].shape[0]) if ACTION_LAYER in weights else 1
     model = ActorCriticPolicy(
         spaces.Box(-1.0, 1.0, (size,), dtype=np.float32),
-        spaces.Box(-1.0, 1.0, (1,), dtype=np.float32),
+        spaces.Box(-1.0, 1.0, (actions,), dtype=np.float32),
         lambda _: 0.0,
     )
     try:
@@ -177,7 +206,7 @@ def policy_from_bytes(content: bytes) -> Policy:
 
     def policy(observation: np.ndarray) -> np.ndarray:
         action, _ = model.predict(observation, deterministic=True)
-        return np.asarray(action, dtype=np.float32).reshape((1,))
+        return np.asarray(action, dtype=np.float32).reshape((actions,))
 
     return policy
 
@@ -196,6 +225,7 @@ def run_docking_test(
     should_stop: Callable[[], bool] | None = None,
     controller_factory: ControllerFactory | None = None,
     resolved_episodes: Sequence[ResolvedEpisode] | None = None,
+    tracking_csv: Path | None = None,
 ) -> list[EpisodeResult]:
     """Run ``episodes`` episodes of ``policy`` and return their results.
 
@@ -238,19 +268,36 @@ def run_docking_test(
         on_frame=on_frame,
     )
     results: list[EpisodeResult] = []
+    action_size = int(np.prod(env.action_space.shape or (1,)))
+    tracking_stream = None
     try:
+        tracking_writer = None
+        if tracking_csv is not None:
+            tracking_stream = tracking_csv.open("x", encoding="utf-8", newline="")
+            tracking_writer = csv.writer(tracking_stream)
+            tracking_writer.writerow(
+                (
+                    "episode",
+                    "seed",
+                    "episode_fingerprint",
+                    "step",
+                    "time_s",
+                    "path_progress_m",
+                    "lateral_error_m",
+                    "tractor_heading_error_rad",
+                    "trailer_heading_error_rad",
+                )
+            )
         for index in range(episodes):
             if stopping():
                 break
-            resolved = (
-                None if resolved_episodes is None else resolved_episodes[index]
-            )
+            resolved = None if resolved_episodes is None else resolved_episodes[index]
             episode_seed = seed + index if resolved is None else resolved.seed
             options = None if resolved is None else {"resolved_episode": resolved}
             observation, info = env.reset(seed=episode_seed, options=options)
             controller: Controller
             if policy is not None:
-                controller = PPOController(policy)
+                controller = PPOController(policy, action_size=action_size)
             else:
                 assert controller_factory is not None
                 controller = controller_factory(env)
@@ -271,19 +318,37 @@ def run_docking_test(
                     return results
                 context = ControllerContext(
                     observation=np.asarray(observation, dtype=np.float32),
-                    state=env.state,
+                    # What the controller is shown; it differs from the
+                    # true state only under measurement noise.
+                    state=env.task_env.measured_state,
                     path=env.reference_path,
-                    tracking=env.task_env.tracking,
+                    tracking=env.task_env.measured_tracking,
                     vehicle=env.built.vehicle,
                     step_index=env.task_env.episode_steps,
                 )
                 called = time.perf_counter()
-                action = validate_controller_action(controller.act(context))
+                action = validate_controller_action(
+                    controller.act(context), action_size
+                )
                 policy_seconds += time.perf_counter() - called
                 observation, reward, terminated, truncated, info = env.step(action)
                 total_reward += float(reward)
                 steps += 1
                 state = env.state
+                if tracking_writer is not None:
+                    tracking_writer.writerow(
+                        (
+                            index,
+                            episode_seed,
+                            info.get("episode_fingerprint", ""),
+                            steps,
+                            state.simulation_time,
+                            info["path_progress"],
+                            env.task_env.tracking.lateral_error,
+                            env.task_env.tracking.tractor_heading_error,
+                            env.task_env.tracking.trailer_heading_error,
+                        )
+                    )
                 point = env.built.vehicle.trailer.rear_face(state.trailer_pose)
                 path_length += hypot(point.x - previous.x, point.y - previous.y)
                 previous = point
@@ -309,10 +374,15 @@ def run_docking_test(
                     solve_failures=int(getattr(controller, "solve_failures", 0)),
                     episode_seed=info.get("episode_seed", episode_seed),
                     episode_fingerprint=str(info.get("episode_fingerprint", "")),
+                    stalled=bool(info.get("stalled", False)),
+                    planner_fallback=bool(info.get("planner_fallback", False)),
                     mean_policy_time_ms=1000.0 * policy_seconds / steps,
+                    diagnostics=info.get("episode_diagnostics"),
                 )
             )
     finally:
+        if tracking_stream is not None:
+            tracking_stream.close()
         env.close()
     return results
 
@@ -346,6 +416,8 @@ def summarize(results: Sequence[EpisodeResult]) -> dict[str, float | int]:
         "mean_steering_rate_rms": 0.0,
         "mean_policy_time_ms": 0.0,
         "solve_failures": 0,
+        "stalled_episodes": 0,
+        "planner_fallbacks": 0,
     }
     if count == 0:
         return summary
@@ -370,7 +442,30 @@ def summarize(results: Sequence[EpisodeResult]) -> dict[str, float | int]:
     summary["mean_steering_rate_rms"] = mean(r.steering_rate_rms for r in results)
     summary["mean_policy_time_ms"] = mean(r.mean_policy_time_ms for r in results)
     summary["solve_failures"] = sum(r.solve_failures for r in results)
+    summary["stalled_episodes"] = sum(1 for r in results if r.stalled)
+    summary["planner_fallbacks"] = sum(1 for r in results if r.planner_fallback)
     outcomes = Counter(r.outcome for r in results)
     for name in sorted(outcomes):
         summary[f"outcome_{name}"] = outcomes[name]
+    diagnostics = [
+        result.diagnostics for result in results if result.diagnostics is not None
+    ]
+    if diagnostics:
+        aligned = [
+            item.closest_aligned_dock_distance_m
+            for item in diagnostics
+            if item.closest_aligned_dock_distance_m is not None
+        ]
+        summary["diagnostic_episodes"] = len(diagnostics)
+        summary["median_final_dock_distance_m"] = median(
+            item.final_dock_distance_m for item in diagnostics
+        )
+        summary["aligned_within_1_m"] = sum(distance <= 1.0 for distance in aligned)
+        summary["drifted_episodes"] = sum(item.drifted for item in diagnostics)
+        summary["recovered_episodes"] = sum(item.recovered for item in diagnostics)
+        graded = [item for item in diagnostics if item.full_rig_success is not None]
+        if graded:
+            full_rig_successes = sum(item.full_rig_success is True for item in graded)
+            summary["full_rig_successes"] = full_rig_successes
+            summary["full_rig_success_rate"] = full_rig_successes / len(graded)
     return summary

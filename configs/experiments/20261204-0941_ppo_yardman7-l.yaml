@@ -1,0 +1,36 @@
+# Study 7: PPO from scratch on the maneuver task, reward variant L.
+# Record of a completed exploratory run; see research/experiment_log.md.
+experiment_ids:
+  - 20261204-0941_ppo_yardman7-l-s0-run-1-of-1
+  - 20261204-0941_ppo_yardman7-l-s1-run-1-of-1
+  - 20261204-0941_ppo_yardman7-l-s2-run-1-of-1
+purpose: >
+  Does reward variant L, with metric observation scales, the stall cut-off and
+  the leg-limited route projection, train a docking policy from scratch?
+source_revision: 1e1b8e970ce697b64748cbbd0847e7bee80170f1  # dirty; changes committed afterwards on chris/maneuver-obstacle-reward
+scenario: configs/scenarios/yard_maneuver_train_l_v1.yaml
+heldout_scenario: configs/scenarios/yard_maneuver_heldout_l_v1.yaml
+backend: 2d
+command: >
+  python -m trailer_docking.training.cli train --scenario <scenario>
+  --timesteps 2000000 --max-episode-steps 1500 --seed <seed>
+  --eval-episodes 50 --n-steps 2048 --batch-size 256 --gamma 0.995
+  --entropy-coefficient 0.0 --learning-rate 3e-4
+training:
+  seeds: [0, 1, 2]
+  timesteps: 2000000
+  max_episode_steps: 1500
+ppo:
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.995
+  gae_lambda: 0.95
+  clip_range: 0.2
+  entropy_coefficient: 0.0
+validation:
+  episodes: 50
+  seed: 100000
+paired_evaluation: 20261204-1106_comparison_yard-maneuver-l
+artifacts: local scratch storage only (checkpoints and bundles not tracked)

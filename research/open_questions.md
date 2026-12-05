@@ -100,3 +100,149 @@ success, distance traveled before termination, articulation, and the
 distribution of failure outcomes. Stable reversing and line tracking under
 small start perturbations remain separate milestones before tightening
 docking tolerances or restoring physical clearance constraints.
+
+## Q-010 — Maneuver variant: what the route planner leaves for the controller
+
+With a kinematically planned forward/reverse route (D-023) and speed authority
+(D-024), how much of obstacle avoidance and jackknife prevention is still
+decided by the controller's reward and observation? Compare reward variants
+with and without the clearance and soft-articulation terms on training and
+held-out obstacle layouts with matched seeds and budgets. Separately measure
+how often the planner falls back to the geometric route over the start
+distribution, since a fallback route carries no driving directions and is not
+verified drivable. NMPC support for directed routes and speed authority is
+needed before any PPO-versus-NMPC statement about this variant. Update 2026-12-04: D-029 added that support; the fallback rate is still unmeasured.
+
+## Q-011 — Seed sensitivity and layout generalization of the maneuver PPO
+
+Study 7 (`research/experiment_log.md`): with identical settings, two training
+seeds reach about 90 % success on training obstacle layouts and one reaches
+0 %. On held-out layouts the two successful policies drop to 72 % and 60 %,
+one of them through collisions and time limits in about equal numbers, while NMPC on the same episodes drops
+from 92 % to 66 % through stalls. Open: how many seeds fail at this budget;
+whether held-out failures come from unseen routes (planner outputs with
+different gear-change patterns) or from the range readings; and whether the
+PPO–NMPC ordering survives fresh evaluation seeds and more than 50 episodes.
+Candidate observation only; not checked against the literature.
+
+
+Update 2026-12-04: over 19 from-scratch seeds on four task variants, 6 ended
+at 0-1 % success, and neither a stall penalty, an entropy bonus, nor a gated
+curriculum removed the problem (`research/experiment_log.md`). Non-learning
+seeds resemble learning ones for the first 250k steps and then never reach
+the dock. Untested: several parallel environments, a larger initial action
+spread, and restarting runs that show no success by a fixed step count.
+Removing the range readings did not reduce generalization (the best
+zero-shot policy has none), which suggests the readings are not what the
+successful policies rely on; this has not been isolated on matched seeds.
+
+## Q-012 — Start-join tolerance of the kinematic planner
+
+The planner accepts a route whose end differs from the start pose by up to
+0.2 rad of trailer yaw. For the full-size trailer this moves the docking
+point by up to about 2.6 m, and when the route begins with a forward link
+the error appears as a heading kink at the first gear change. The maneuver
+NMPC stalled there until its speed weight was raised; PPO policies learned
+to absorb it. Tightening the tolerance would change every route and
+invalidate trained policies, so it was not changed. Open: how planner
+success rate and search time respond to a tighter tolerance, and whether
+tracking results improve for all methods.
+
+Update 2026-12-04 (audit): the dead seeds share a signature in the six
+logged training runs: no success in the first 400,000 steps for any seed,
+learners break out between 400,000 and 600,000, and dead seeds stay near
+40 % jackknife and 60 % stall cut-off. Training uses one environment, no
+observation or reward normalization and a 64x64 network. Hypotheses, none
+tested: too few decorrelated episodes per update with a single environment;
+standing still being a local optimum because a stall cut-off costs less than
+a jackknife and is bootstrapped through as a truncation; value targets of
+order 100 without normalization. The entropy bonus was observed to leave the
+action standard deviation above 1 in six of seven checkpoints read.
+
+## Q-013 — No untouched test set, and best-seed PPO against a single NMPC
+
+The comparison packages of 2026-12-04 are development evidence. Their
+evaluation seeds also chose the training variant, the shipped preset and the
+NMPC speed weight, and "PPO level with NMPC" compares the best PPO seed with
+one NMPC: over the 19 from-scratch seeds, mean held-out success is about
+49 % against 97.5 % for NMPC. On held-out episodes drawn with the same seeds, the best PPO
+policy and NMPC differ on 5 against 3 held-out episodes, which does not
+separate them. Maneuver time is confounded: NMPC and LQR follow a hand-set
+cruise of 0.6 of the speed limit while PPO may use all of it. The campaign
+runner also picks its best run by success on training layouts. Open: a
+frozen protocol with validation layouts for selection, a test set run once
+(D-030 provides the layout split), every seed reported with intervals, time
+compared at a matched cruise speed, and selection moved to validation
+layouts.
+
+Update 2026-12-05: the variant-S study (`20261204-1905_comparison_yard-maneuver-hard-layouts`) supplies a validation/test
+split, a test set run once, all seeds and Wilson intervals, and the
+robustness package supplies time at a matched cruise speed. Still open:
+selection inside the campaign runner, more than three seeds per arm, and a
+fresh test split now that this one is spent.
+
+## Q-014 — PPO fails at the final alignment, and success does not require stopping
+
+Three times on 2026-12-04/05 a working PPO policy was destroyed by further
+training (warm starts on variant S with either set of training settings, and
+continued training on variant U). In most failed checkpoints the vehicle
+still drives the route and then hits the rear wall about 0.6 m past the
+docking point (97.5 % of collisions in the collapsed variant-S checkpoints;
+one variant-U seed instead stopped reaching the dock). At contact about two
+thirds are outside the lateral or heading tolerance. Two properties of the
+task could make this a cliff: success is credited on entering the tolerance box at
+any speed, and the one policy traced (30 episodes) crosses it at the 1 m/s limit with
+6 cm mean lateral error against a 20 cm tolerance; and a miss by a few
+centimetres turns the success reward of +150 into a collision 0.6 s later.
+
+Open: (a) a success condition that requires near-zero speed, as a separately
+named task variant, re-running all three methods, since NMPC and LQR are
+also credited while moving at about 0.5 m/s; (b) reward terms or a braking
+zone that make the last metres smooth in the return rather than a cliff;
+(c) whether final-checkpoint reliability, not best-checkpoint success, then
+improves. Hypothesis only; not tested.
+
+## Q-015 — Under which conditions does the PPO policy overtake NMPC?
+
+Candidate contribution, not yet a finding. The robustness package
+(`20261205-0026_comparison_maneuver-robustness`) shows the best PPO policy ahead of this NMPC under large sensor
+noise and under a wrong trailer length, level with it at nominal conditions
+and under moderate noise behind an observer, and level in time once cruise
+speeds match. The literature read at abstract level (Koryakovskiy et al.
+2017; Lin et al. 2020; Ghignone et al. 2023) reports the same shape on other
+systems: model-based control ahead with an accurate model, learned control
+ahead past some level of model error. No published head-to-head for
+tractor-semitrailer reverse docking was found in that search, which is not
+proof that none exists.
+
+Before this can be claimed:
+
+- Give NMPC the measured trailer rear position, or an online estimate of the
+  trailer length, and repeat the mismatch sweep. As run, the PPO observation
+  carries the true geometry and NMPC's does not.
+- Replace the fixed-gain observer by a tuned EKF or moving-horizon estimator
+  and retune NMPC weights under noise on separate episodes.
+- Add bias and latency; source the position and heading noise magnitudes.
+- Use several PPO seeds selected on validation, not the best seed of a
+  campaign, and a fresh episode set that chose nothing.
+- Repeat in MuJoCo.
+- Robust PPO training (variant U) must work first, or the PPO side of the
+  comparison is a single lucky policy; see Q-014.
+
+## Q-016 — What in staged training helped, and independence of seeds with several copies
+
+Staged training on variant T gave two good final policies of three while
+direct training with the same settings gave none of three, yet the first
+stage ended without a single training success. Candidates: the optimizer,
+schedule and normalization restart at each stage; the longer total budget;
+exposure to narrow headings. A control that restarts those without changing
+the start distribution would separate them. Separately, seeds 0, 1, 2 with
+eight copies seeded `seed + i` share most first-episode starts; later studies
+should space seeds by the number of copies.
+
+## Q-017 — Maneuver NMPC speed in MuJoCo
+
+The maneuver NMPC plans from its own commanded speed and never re-anchors it
+to the measured speed (D-029 addendum 2). In 2D the two agree. In MuJoCo,
+where the drive does not follow the command exactly, the planned speed could
+run ahead of the real one. Plausible from the code; not observed, not tested.

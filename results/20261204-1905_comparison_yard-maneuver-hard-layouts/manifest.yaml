@@ -1,0 +1,35 @@
+experiment_id: 20261204-1905_comparison_yard-maneuver-hard-layouts
+kind: validation-selected-comparison-with-one-time-test
+status: complete
+date: '2026-12-04 to 2026-12-05'
+configuration_path: configs/experiments/20261204-1905_comparison_yard-maneuver-hard-layouts.yaml
+backends: [2d]
+episodes_per_case: 100
+validation_episode_seed: 810000
+test_episode_seed: 850000
+test_runs: 1
+scenarios:
+  training: [yard_maneuver_train_s_v1, yard_maneuver_train_t1_v1, yard_maneuver_train_t2_v1, yard_maneuver_train_t_v1]
+  validation: yard_maneuver_val_s_v1
+  test: yard_maneuver_test_s_v1
+controller_configuration: configs/controllers/maneuver_controllers_v1.yaml
+nmpc_speed_weight: 600
+git:
+  commit: 21651b2f6c3cc2ba090d699815c380af9a59e3fa
+  branch: chris/maneuver-obstacle-reward
+  dirty: true
+  note: >-
+    Run on an uncommitted working tree that changed during the study (the
+    training options of D-031 were added between the old-settings and
+    new-settings arms). training_runs.csv carries a diff checksum per training
+    run, but it appears to be taken when the run finishes, so it does not
+    identify the code a run started on.
+metrics_path: metrics.csv
+metrics_sha256: 0b3da3ae7a8fce12241ec1d4eb8928762ffe77ecc1e1bf30b1b5fb2e077b2a77
+per_episode_files: [episodes_validation_baselines.csv, episodes_test.csv]
+training_runs_path: training_runs.csv
+summary_path: summary.json
+notes_path: notes.md
+checkpoints: artifacts/20261204-1905_comparison_yard-maneuver-hard-layouts/checkpoints (ignored; checksums in summary.json)
+raw_data: runs/improve1/hard and runs/improve1/hard2 (ignored; checksums in summary.json)
+packaging_script: runs/improve1/scripts/package2.py (ignored)

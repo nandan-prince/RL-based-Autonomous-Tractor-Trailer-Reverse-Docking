@@ -17,11 +17,13 @@ seconds, and exits with status 0; it exists for automated verification.
 from __future__ import annotations
 
 import argparse
+import contextlib
 import tkinter as tk
 from collections.abc import Callable, Sequence
 from math import degrees, isfinite, radians
 from pathlib import Path
 from tkinter import filedialog, messagebox, ttk
+from tkinter.scrolledtext import ScrolledText
 from typing import Any
 
 from trailer_docking.core.config import ConfigurationError
@@ -41,6 +43,30 @@ from trailer_docking.ui.controller import (
     ParameterSpec,
     format_obstacles,
     parse_obstacles,
+)
+from trailer_docking.ui.presets import (
+    PRESET_DIRECTORY,
+    ObstacleLayout,
+    Preset,
+    PresetError,
+    last_session_path,
+    list_presets,
+    load_last_session,
+    load_obstacle_layouts,
+    load_preset,
+    save_last_session,
+    save_preset,
+)
+from trailer_docking.ui.theme import (
+    DEFAULT_MODE,
+    LIGHT,
+    MODES,
+    Palette,
+    apply_theme,
+    other_mode,
+    style_canvas,
+    style_figure,
+    style_listbox,
 )
 
 REFRESH_MILLISECONDS = 66  # about 15 Hz
@@ -78,6 +104,13 @@ TRAINING_REWARD_KEYS = (
     "reward_heading_improvement",
     "reward_articulation",
     "reward_steering_rate",
+    "reward_success",
+    "reward_collision",
+    "reward_jackknife",
+    "reward_out_of_bounds",
+)
+GAUSSIAN_REWARD_KEYS = (
+    "reward_progress",
     "reward_success",
     "reward_collision",
     "reward_jackknife",
@@ -159,6 +192,9 @@ CAPTION_HELP = {
 class Tooltip:
     """A small help window shown while the pointer rests on a widget."""
 
+    colors: Palette = LIGHT
+    """Palette of the window; the application sets it when the theme changes."""
+
     def __init__(self, widget: tk.Misc, text: str) -> None:
         self.widget = widget
         self.text = text
@@ -192,11 +228,12 @@ class Tooltip:
             text=self.text,
             justify=tk.LEFT,
             wraplength=320,
-            background="#ffffe0",
-            relief=tk.SOLID,
-            borderwidth=1,
-            padx=6,
-            pady=4,
+            background=Tooltip.colors.tooltip,
+            foreground=Tooltip.colors.tooltip_text,
+            relief=tk.FLAT,
+            borderwidth=0,
+            padx=10,
+            pady=6,
         ).pack()
         self._window = window
 
@@ -283,9 +320,21 @@ class DockingApp:
         timesteps: int = 200_000,
         learning_rate: float | None = None,
         purpose: str = "ppo-ui",
+        theme: str = DEFAULT_MODE,
+        preset_directory: Path = PRESET_DIRECTORY,
+        session_file: Path | None = None,
+        restore_session: bool = True,
     ) -> None:
         self.root = root
         self.controller = controller
+        # Where named presets are kept, and the file the form is written to on
+        # close and restored from at start (None: no automatic persistence).
+        self._preset_directory = Path(preset_directory)
+        self._session_file = session_file
+        self._preset_paths: dict[str, Path] = {}
+        self._layouts: dict[str, ObstacleLayout] = {}
+        self._colors = apply_theme(root, theme)
+        Tooltip.colors = self._colors
         self._closed = False
         self._after_id: str | None = None
         self._view: Any = None
@@ -299,6 +348,7 @@ class DockingApp:
         self._rendered_3d_size: tuple[int, int] | None = None
         self._resize_3d_after_id: str | None = None
         self._shown_results: tuple[str, ...] = ()
+        self._shown_training_status = ""
         self._parameter_vars: dict[str, tk.StringVar] = {}
         self._saved_policy_paths: dict[str, Path] = {}
         self._last_model_refresh_checkpoint: str | None = None
@@ -310,12 +360,14 @@ class DockingApp:
         root.minsize(min(1100, window_width), min(620, window_height))
         root.protocol("WM_DELETE_WINDOW", self.close)
 
-        panes = ttk.Frame(root, padding=6)
+        self._build_header(root)
+        ttk.Separator(root, orient=tk.HORIZONTAL).pack(fill=tk.X)
+        panes = ttk.Frame(root, padding=(12, 10, 12, 0))
         panes.pack(fill=tk.BOTH, expand=True)
         notebook = ttk.Notebook(panes)
         notebook.pack(side=tk.LEFT, fill=tk.Y)
         right = ttk.Frame(panes)
-        right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(6, 0))
+        right.pack(side=tk.LEFT, fill=tk.BOTH, expand=True, padx=(12, 0))
 
         self._build_scenario_tab(notebook)
         self._build_training_tab(
@@ -329,25 +381,24 @@ class DockingApp:
         notebook.insert(1, self._test_tab)
         notebook.select(self._training_tab)
 
-        toolbar = ttk.Frame(right)
-        toolbar.pack(side=tk.TOP, fill=tk.X)
-        self._show_route = tk.BooleanVar(value=True)
-        ttk.Checkbutton(
-            toolbar,
-            text="Show planned route",
-            variable=self._show_route,
-            command=self._on_route_toggled,
-        ).pack(side=tk.LEFT)
         self._status_bar = tk.StringVar(value="Ready")
         ttk.Label(
-            right, textvariable=self._status_bar, relief=tk.SUNKEN, anchor=tk.W
-        ).pack(side=tk.BOTTOM, fill=tk.X)
+            root, textvariable=self._status_bar, style="Status.TLabel", anchor=tk.W
+        ).pack(side=tk.BOTTOM, fill=tk.X, before=panes)
+        ttk.Separator(root, orient=tk.HORIZONTAL).pack(
+            side=tk.BOTTOM, fill=tk.X, before=panes
+        )
         self._displays = ttk.Notebook(right)
-        self._displays.pack(side=tk.TOP, fill=tk.BOTH, expand=True)
+        self._displays.pack(side=tk.TOP, fill=tk.BOTH, expand=True, pady=(0, 10))
         self._view_frame = ttk.Frame(self._displays)
         self._displays.add(self._view_frame, text="Top-down (2D and 3D runs)")
         self._frame_3d = ttk.Frame(self._displays)
         self._displays.add(self._frame_3d, text="3D view (MuJoCo)")
+        from trailer_docking.ui.metrics_view import TrainingMetricsView
+
+        self._metrics_frame = ttk.Frame(self._displays)
+        self._displays.add(self._metrics_frame, text="Training metrics")
+        self._metrics_view = TrainingMetricsView(self._metrics_frame)
         self._image_3d = ttk.Label(
             self._frame_3d,
             anchor=tk.CENTER,
@@ -359,8 +410,85 @@ class DockingApp:
         self._displays.bind("<<NotebookTabChanged>>", self._on_display_changed)
 
         self._rebuild_view()
+        self._refresh_presets()
+        if restore_session:
+            self._restore_session()
         self.tooltips = attach_tooltips(root)
         self._tick()
+
+    # -------------------------------------------------------------- header
+
+    def _build_header(self, root: tk.Tk) -> None:
+        """Title, what is loaded, what the application is doing, and display
+        switches that apply to the whole window."""
+
+        header = ttk.Frame(root, style="Header.TFrame", padding=(16, 10))
+        header.pack(side=tk.TOP, fill=tk.X)
+        titles = ttk.Frame(header, style="Header.TFrame")
+        titles.pack(side=tk.LEFT)
+        ttk.Label(titles, text="Tractor-trailer docking", style="Title.TLabel").pack(
+            anchor=tk.W
+        )
+        self._subtitle = tk.StringVar()
+        ttk.Label(titles, textvariable=self._subtitle, style="Subtitle.TLabel").pack(
+            anchor=tk.W
+        )
+        self._theme_button = ttk.Button(
+            header, style="Ghost.TButton", command=self._on_toggle_theme
+        )
+        self._theme_button.pack(side=tk.RIGHT)
+        self._show_route = tk.BooleanVar(value=True)
+        ttk.Checkbutton(
+            header,
+            text="Show planned route",
+            style="Card.TCheckbutton",
+            variable=self._show_route,
+            command=self._on_route_toggled,
+        ).pack(side=tk.RIGHT, padx=(0, 12))
+        self._activity = tk.StringVar(value="Idle")
+        self._activity_pill = ttk.Label(
+            header, textvariable=self._activity, style="Idle.Pill.TLabel"
+        )
+        self._activity_pill.pack(side=tk.RIGHT, padx=(0, 16))
+        self._refresh_header()
+
+    def _refresh_header(self) -> None:
+        built = self.controller.built
+        boxes = len(built.obstacles)
+        self._subtitle.set(
+            f"{built.vehicle.specification_id} \N{MIDDLE DOT} "
+            f"{built.vehicle.trailer.variant} trailer \N{MIDDLE DOT} "
+            f"{self.controller.scenario.planner} planner \N{MIDDLE DOT} "
+            f"{boxes} obstacle{'' if boxes == 1 else 's'}"
+        )
+        self._theme_button.configure(
+            text=f"{other_mode(self._colors.mode).capitalize()} theme"
+        )
+
+    def _set_activity(self, text: str, kind: str) -> None:
+        """Show what the application is doing in the header pill."""
+
+        if self._activity.get() != text:
+            self._activity.set(text)
+        style = f"{kind}.Pill.TLabel"
+        if str(self._activity_pill.cget("style")) != style:
+            self._activity_pill.configure(style=style)
+
+    def _on_toggle_theme(self) -> None:
+        self.set_theme(other_mode(self._colors.mode))
+
+    def set_theme(self, mode: str) -> None:
+        """Switch between the light and dark look without losing any input."""
+
+        self._colors = apply_theme(self.root, mode)
+        Tooltip.colors = self._colors
+        style_canvas(self._scenario_canvas, self._colors)
+        for listbox in (self._obstacle_list, self._results):
+            style_listbox(listbox, self._colors)
+        if self._view is not None:
+            style_figure(self._view, self._colors)
+            self._canvas.draw_idle()
+        self._refresh_header()
 
     # ---------------------------------------------------------------- tabs
 
@@ -396,7 +524,9 @@ class DockingApp:
         self._scenario_tab = outer
         notebook.add(outer, text="3  Advanced scenario")
         # The parameter groups are taller than the window, so they scroll.
-        canvas = tk.Canvas(outer, highlightthickness=0, width=350)
+        canvas = tk.Canvas(outer, highlightthickness=0, width=380)
+        style_canvas(canvas, self._colors)
+        self._scenario_canvas = canvas
         scrollbar = ttk.Scrollbar(outer, orient=tk.VERTICAL, command=canvas.yview)
         canvas.configure(yscrollcommand=scrollbar.set)
         scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
@@ -417,7 +547,7 @@ class DockingApp:
             frame.columnconfigure(1, weight=1)
             row = 0
             if group == PHYSICS_GROUP:
-                ttk.Label(frame, text=PHYSICS_GROUP_NOTE, foreground="#a04000").grid(
+                ttk.Label(frame, text=PHYSICS_GROUP_NOTE, style="Warning.TLabel").grid(
                     row=row, column=0, columnspan=3, sticky=tk.W, pady=(0, 4)
                 )
                 row += 1
@@ -446,11 +576,13 @@ class DockingApp:
             text="Blank = value from the base specification\n"
             "(blank randomization = off).\n"
             "Ranges are 'minimum, maximum'.",
-            foreground="#555555",
+            style="Muted.TLabel",
         ).pack(anchor=tk.W, pady=(0, 6))
         buttons = ttk.Frame(tab)
         buttons.pack(fill=tk.X)
-        self._apply_button = ttk.Button(buttons, text="Apply", command=self._on_apply)
+        self._apply_button = ttk.Button(
+            buttons, text="Apply", style="Accent.TButton", command=self._on_apply
+        )
         self._apply_button.pack(side=tk.LEFT)
         ttk.Button(
             buttons, text="Save scenario\N{HORIZONTAL ELLIPSIS}", command=self._on_save
@@ -469,7 +601,7 @@ class DockingApp:
         ttk.Label(
             frame,
             text="Tick the box below, then click the top-down view.",
-            foreground="#555555",
+            style="Muted.TLabel",
         ).grid(row=0, column=0, columnspan=4, sticky=tk.W)
         self._placing = tk.BooleanVar(value=False)
         ttk.Checkbutton(
@@ -500,6 +632,7 @@ class DockingApp:
             side=tk.LEFT
         )
         self._obstacle_list = tk.Listbox(frame, height=4, exportselection=False)
+        style_listbox(self._obstacle_list, self._colors)
         self._obstacle_list.grid(row=5, column=0, columnspan=4, sticky=tk.EW, pady=4)
         buttons = ttk.Frame(frame)
         buttons.grid(row=6, column=0, columnspan=4, sticky=tk.W)
@@ -509,8 +642,35 @@ class DockingApp:
         ttk.Button(buttons, text="Clear all", command=self._on_clear_obstacles).pack(
             side=tk.LEFT, padx=4
         )
+        chooser = ttk.Frame(frame)
+        chooser.grid(row=7, column=0, columnspan=4, sticky=tk.EW, pady=(6, 0))
+        ttk.Label(chooser, text="Layout").pack(side=tk.LEFT)
+        try:
+            self._layouts = {item.name: item for item in load_obstacle_layouts()}
+        except PresetError:
+            self._layouts = {}
+        self._layout_choice = tk.StringVar()
+        self._layout_selector = ttk.Combobox(
+            chooser,
+            textvariable=self._layout_choice,
+            values=tuple(self._layouts),
+            state="readonly",
+            width=30,
+        )
+        self._layout_selector.pack(side=tk.LEFT, padx=4, fill=tk.X, expand=True)
+        self._layout_selector.bind("<<ComboboxSelected>>", self._on_layout_chosen)
         variable.trace_add("write", lambda *_: self._refresh_obstacle_list())
         self._refresh_obstacle_list()
+
+    def _on_layout_chosen(self, _event: object = None) -> None:
+        """Replace the obstacles with the chosen named layout and show it."""
+
+        layout = self._layouts.get(self._layout_choice.get())
+        if layout is None:
+            return
+        self._set_obstacles(layout.obstacles)
+        if tuple(self.controller.scenario.obstacles) == layout.obstacles:
+            self._status_bar.set(f"Showing obstacle layout: {layout.name}")
 
     def _refresh_obstacle_list(self) -> None:
         """Show one readable line per box in the obstacle text."""
@@ -640,7 +800,7 @@ class DockingApp:
         ttk.Label(
             tab,
             text="Configure one reproducible PPO run. Models are saved automatically.",
-            foreground="#444444",
+            style="Muted.TLabel",
             wraplength=330,
         ).pack(anchor=tk.W, pady=(0, 6))
 
@@ -650,6 +810,23 @@ class DockingApp:
                 text=f"Warm start: {self.controller.initial_policy.name}",
                 wraplength=330,
             ).pack(anchor=tk.W, pady=(0, 6))
+
+        presets = ttk.Frame(tab)
+        presets.pack(fill=tk.X, pady=(0, 6))
+        ttk.Label(presets, text="Preset").pack(side=tk.LEFT)
+        self._preset_choice = tk.StringVar()
+        self._preset_selector = ttk.Combobox(
+            presets, textvariable=self._preset_choice, state="readonly", width=22
+        )
+        self._preset_selector.pack(side=tk.LEFT, padx=4, fill=tk.X, expand=True)
+        self._preset_selector.bind("<<ComboboxSelected>>", self._on_preset_chosen)
+        self._save_preset_button = ttk.Button(
+            presets,
+            text="Save as\N{HORIZONTAL ELLIPSIS}",
+            style="Ghost.TButton",
+            command=self._on_save_preset,
+        )
+        self._save_preset_button.pack(side=tk.LEFT)
 
         settings = ttk.Notebook(tab)
         settings.pack(fill=tk.X)
@@ -774,7 +951,7 @@ class DockingApp:
         self._training_entries.append(normalize)
 
         rewards.columnconfigure(1, weight=1)
-        self._reward_entries: list[ttk.Entry] = []
+        self._reward_entries: dict[str, ttk.Entry] = {}
         specs = {spec.key: spec for spec in PARAMETERS}
         for row, key in enumerate(TRAINING_REWARD_KEYS):
             spec = specs[key]
@@ -783,21 +960,30 @@ class DockingApp:
             )
             entry = ttk.Entry(rewards, textvariable=self._parameter_vars[key], width=14)
             entry.grid(row=row, column=1, sticky=tk.EW, pady=1)
-            self._reward_entries.append(entry)
-        ttk.Label(
+            self._reward_entries[key] = entry
+        self._reward_mode = ttk.Label(
             rewards,
-            text="These are the effective coefficients saved with the run.",
-            foreground="#555555",
-        ).grid(row=len(TRAINING_REWARD_KEYS), column=0, columnspan=2, sticky=tk.W)
+            style="Muted.TLabel",
+            wraplength=300,
+        )
+        self._reward_mode.grid(
+            row=len(TRAINING_REWARD_KEYS), column=0, columnspan=2, sticky=tk.W
+        )
 
         buttons = ttk.Frame(tab)
-        buttons.pack(fill=tk.X, pady=6)
+        buttons.pack(fill=tk.X, pady=(10, 8))
         self._train_button = ttk.Button(
-            buttons, text="Start training", command=self._on_start_training
+            buttons,
+            text="Start training",
+            style="Accent.TButton",
+            command=self._on_start_training,
         )
         self._train_button.pack(side=tk.LEFT)
         self._train_stop_button = ttk.Button(
-            buttons, text="Stop", command=self._guard(self.controller.stop_training)
+            buttons,
+            text="Stop",
+            style="Danger.TButton",
+            command=self._guard(self.controller.stop_training),
         )
         self._train_stop_button.pack(side=tk.LEFT, padx=4)
         self._export_button = ttk.Button(
@@ -808,14 +994,15 @@ class DockingApp:
         self._export_button.pack(side=tk.LEFT)
         self._progress = ttk.Progressbar(tab, mode="determinate", maximum=1.0)
         self._progress.pack(fill=tk.X)
-        self._training_text = tk.StringVar()
-        ttk.Label(
+        self._training_status = ScrolledText(
             tab,
-            textvariable=self._training_text,
-            justify=tk.LEFT,
-            anchor=tk.NW,
-            wraplength=320,
-        ).pack(fill=tk.BOTH, expand=True, pady=(6, 0))
+            width=37,
+            height=5,
+            wrap=tk.WORD,
+            font="TkDefaultFont",
+            state=tk.DISABLED,
+        )
+        self._training_status.pack(fill=tk.BOTH, expand=True, pady=(6, 0))
 
     def _build_test_tab(self, notebook: ttk.Notebook) -> None:
         tab = ttk.Frame(notebook, padding=8)
@@ -865,7 +1052,7 @@ class DockingApp:
         ttk.Label(
             models,
             textvariable=self._bundle_text,
-            foreground="#555555",
+            style="Muted.TLabel",
             wraplength=330,
         ).pack(anchor=tk.W, pady=(4, 0))
 
@@ -933,13 +1120,19 @@ class DockingApp:
         self._policy_file_entry = ttk.Entry(form, textvariable=self._policy_file)
 
         buttons = ttk.Frame(tab)
-        buttons.pack(fill=tk.X)
+        buttons.pack(fill=tk.X, pady=(8, 0))
         self._test_button = ttk.Button(
-            buttons, text="Run test", command=self._on_start_test
+            buttons,
+            text="Run test",
+            style="Accent.TButton",
+            command=self._on_start_test,
         )
         self._test_button.pack(side=tk.LEFT)
         self._test_stop_button = ttk.Button(
-            buttons, text="Stop", command=self._guard(self.controller.stop_test)
+            buttons,
+            text="Stop",
+            style="Danger.TButton",
+            command=self._guard(self.controller.stop_test),
         )
         self._test_stop_button.pack(side=tk.LEFT, padx=4)
         self._test_text = tk.StringVar()
@@ -957,6 +1150,7 @@ class DockingApp:
         self._results = tk.Listbox(
             results, height=8, width=44, xscrollcommand=scrollbar.set
         )
+        style_listbox(self._results, self._colors)
         scrollbar.configure(command=self._results.xview)
         scrollbar.pack(side=tk.BOTTOM, fill=tk.X)
         self._results.pack(fill=tk.BOTH, expand=True)
@@ -986,6 +1180,8 @@ class DockingApp:
         self._view = TopDownView(built.vehicle, built.dock)
         self._view.set_obstacles(built.obstacles)
         self._view.figure.set_layout_engine("tight")
+        style_figure(self._view, self._colors)
+        self._refresh_header()
         self._canvas = FigureCanvasTkAgg(self._view.figure, master=self._view_frame)
         self._canvas.get_tk_widget().pack(fill=tk.BOTH, expand=True)
         self._canvas.mpl_connect("button_press_event", self._on_view_click)
@@ -1219,13 +1415,182 @@ class DockingApp:
         self._evaluation_target.set("Saved PPO model")
         self._bundle_text.set(f"Selected checkpoint: {path}")
 
+    # ------------------------------------------------------------ presets
+    def _run_variables(self) -> dict[str, tk.StringVar]:
+        return {
+            "purpose": self._purpose,
+            "timesteps": self._timesteps,
+            "seed": self._training_seed,
+            "runs": self._runs,
+            "max_episode_steps": self._max_episode_steps,
+            "checkpoint_interval": self._checkpoint_interval,
+            "device": self._device,
+            "backend": self._training_backend,
+            "evaluation_episodes": self._evaluation_episodes,
+        }
+
+    def _evaluation_variables(self) -> dict[str, tk.StringVar]:
+        return {
+            "episodes": self._episodes,
+            "seed": self._test_seed,
+            "backend": self._test_backend,
+        }
+
+    def form_preset(self, name: str, note: str = "") -> Preset:
+        """Everything the training and evaluation forms hold, as a preset."""
+
+        flags = {
+            "evaluate_2d": self._evaluate_2d,
+            "evaluate_3d": self._evaluate_3d,
+            "normalize_advantage": self._normalize_advantage,
+        }
+        run = {key: variable.get() for key, variable in self._run_variables().items()}
+        run.update(
+            {key: "true" if flag.get() else "false" for key, flag in flags.items()}
+        )
+        return Preset(
+            name=name,
+            note=note,
+            scenario=self.controller.scenario.to_dict(),
+            run=run,
+            ppo={key: variable.get() for key, variable in self._ppo_vars.items()},
+            rewards={
+                key: self._parameter_vars[key].get() for key in TRAINING_REWARD_KEYS
+            },
+            evaluation={
+                key: variable.get()
+                for key, variable in self._evaluation_variables().items()
+            },
+        )
+
+    def apply_preset(self, preset: Preset) -> None:
+        """Load *preset* into the scenario and every form field it names.
+
+        The scenario is validated first; if it is refused nothing changes.
+        Fields a preset does not mention keep their current value.
+        """
+
+        if preset.scenario is not None:
+            try:
+                scenario = Scenario.from_dict(dict(preset.scenario))
+            except ValueError as error:
+                raise ControllerError(
+                    f"preset {preset.name!r} has an invalid scenario: {error}"
+                ) from error
+            self.controller.replace_scenario(scenario)
+            self._sync_parameter_fields()
+            self._rebuild_view()
+        flags = {
+            "evaluate_2d": self._evaluate_2d,
+            "evaluate_3d": self._evaluate_3d,
+            "normalize_advantage": self._normalize_advantage,
+        }
+        for key, value in preset.run.items():
+            if key in flags:
+                flags[key].set(value == "true")
+            elif key in self._run_variables():
+                self._run_variables()[key].set(value)
+        for key, value in preset.ppo.items():
+            if key in self._ppo_vars:
+                self._ppo_vars[key].set(value)
+        for key, value in preset.rewards.items():
+            if key in TRAINING_REWARD_KEYS and key in self._parameter_vars:
+                self._parameter_vars[key].set(value)
+        for key, value in preset.evaluation.items():
+            if key in self._evaluation_variables():
+                self._evaluation_variables()[key].set(value)
+
+    def _refresh_presets(self, select: str = "") -> None:
+        self._preset_paths = list_presets(self._preset_directory)
+        self._preset_selector.configure(values=tuple(self._preset_paths))
+        if select in self._preset_paths:
+            self._preset_choice.set(select)
+
+    def _on_preset_chosen(self, _event: object = None) -> None:
+        path = self._preset_paths.get(self._preset_choice.get())
+        if path is None:
+            return
+
+        def load() -> None:
+            try:
+                preset = load_preset(path)
+            except PresetError as error:
+                raise ControllerError(str(error)) from error
+            self.apply_preset(preset)
+            seed = f", training seed {preset.seed}" if preset.seed else ""
+            self._status_bar.set(f"Loaded preset {preset.name}{seed}")
+
+        self._guard(load)()
+
+    def _on_save_preset(self) -> None:
+        from tkinter import simpledialog
+
+        name = simpledialog.askstring(
+            "Save preset",
+            "Name for these training settings (scenario, rewards, PPO, seeds):",
+            initialvalue=self._preset_choice.get() or self._purpose.get(),
+            parent=self.root,
+        )
+        if not name or not name.strip():
+            return
+        self._guard(lambda: self.save_preset(name.strip(), confirm=True))()
+
+    def save_preset(self, name: str, *, confirm: bool = False) -> Path | None:
+        """Write the current form as the named preset; returns its file."""
+
+        preset = self.form_preset(name)
+        try:
+            try:
+                path = save_preset(preset, self._preset_directory)
+            except PresetError:
+                existing = name in list_presets(self._preset_directory)
+                if not existing:
+                    raise
+                if confirm and not messagebox.askyesno(
+                    "Save preset", f"Replace the preset {name!r}?", parent=self.root
+                ):
+                    return None
+                path = save_preset(preset, self._preset_directory, overwrite=True)
+        except PresetError as error:
+            raise ControllerError(str(error)) from error
+        self._refresh_presets(select=preset.name)
+        self._status_bar.set(f"Saved preset to {path}")
+        return path
+
+    def _remember_session(self) -> None:
+        """Write the form to the session file so a restart restores it."""
+
+        if self._session_file is None:
+            return
+        with contextlib.suppress(PresetError, tk.TclError):
+            save_last_session(self.form_preset("last session"), self._session_file)
+
+    def _restore_session(self) -> None:
+        if self._session_file is None:
+            return
+        preset = load_last_session(self._session_file)
+        if preset is None:
+            return
+        try:
+            self.apply_preset(preset)
+        except (ControllerError, ValueError):
+            return
+        self._status_bar.set("Restored the settings of the previous session")
+
     def _on_start_training(self) -> None:
+        self._remember_session()
+
         def start() -> None:
             # Reward fields are part of the scenario contract consumed by the
             # environment. Apply exactly the fields shown on the training tab
             # before creating the immutable training configuration.
+            reward_keys = (
+                GAUSSIAN_REWARD_KEYS
+                if self.controller.built.task.gaussian_tracking_weights
+                else TRAINING_REWARD_KEYS
+            )
             self.controller.apply_parameters(
-                {key: self._parameter_vars[key].get() for key in TRAINING_REWARD_KEYS}
+                {key: self._parameter_vars[key].get() for key in reward_keys}
             )
             backends = tuple(
                 name
@@ -1398,9 +1763,22 @@ class DockingApp:
     def _refresh(self) -> None:
         controller = self.controller
         self._refresh_view()
+        if self._displays.select() == str(self._metrics_frame):
+            built = controller.built
+            self._metrics_view.show_reward_configuration(
+                built.task, built.dock.geometry.interior_width
+            )
+            self._metrics_view.refresh(controller.episode_history)
 
-        training = controller.training_status_lines()
-        self._training_text.set("\n".join(training))
+        training = "\n".join(controller.training_status_lines())
+        if training != self._shown_training_status:
+            scroll_top = self._training_status.yview()[0]
+            self._training_status.configure(state=tk.NORMAL)
+            self._training_status.delete("1.0", tk.END)
+            self._training_status.insert("1.0", training)
+            self._training_status.configure(state=tk.DISABLED)
+            self._training_status.yview_moveto(scroll_top)
+            self._shown_training_status = training
         progress = controller.training_progress
         fraction = 0.0
         if progress is not None and progress.total_timesteps > 0:
@@ -1444,7 +1822,6 @@ class DockingApp:
             *self._test_backend_buttons.values(),
             *self._policy_buttons.values(),
             *self._training_entries,
-            *self._reward_entries,
             *self._test_entries,
             self._policy_file_entry,
             self._browse_button,
@@ -1455,6 +1832,18 @@ class DockingApp:
         )
         for controlled_widget in controlled_widgets:
             controlled_widget.configure(state=idle_state)
+        weights = controller.built.task.gaussian_tracking_weights
+        for key, entry in self._reward_entries.items():
+            entry.configure(
+                state=tk.DISABLED
+                if weights and key not in GAUSSIAN_REWARD_KEYS
+                else idle_state
+            )
+        self._reward_mode.configure(
+            text=f"Gaussian tracking weights from the scenario YAML {weights}"
+            if weights
+            else ""
+        )
         evaluations_enabled = False
         try:
             evaluations_enabled = int(self._evaluation_episodes.get()) > 0
@@ -1476,6 +1865,14 @@ class DockingApp:
         self._test_stop_button.configure(
             state=tk.NORMAL if test_active else tk.DISABLED
         )
+        if training_active:
+            self._set_activity("Training", "Busy")
+        elif test_active:
+            self._set_activity("Evaluating", "Busy")
+        elif busy:
+            self._set_activity("Working", "Busy")
+        else:
+            self._set_activity("Idle", "Idle")
         if busy:
             self._status_bar.set(f"{training[0]}  |  {testing[0]}")
         elif self._status_bar.get().startswith(("Training:", "Test:")):
@@ -1486,6 +1883,7 @@ class DockingApp:
 
         if self._closed:
             return
+        self._remember_session()
         self._closed = True
         if self._after_id is not None:
             self.root.after_cancel(self._after_id)
@@ -1520,6 +1918,9 @@ def _arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     )
     parser.add_argument(
         "--purpose", default="ppo-ui", help="prefill the experiment name"
+    )
+    parser.add_argument(
+        "--theme", choices=MODES, default=DEFAULT_MODE, help="window colours"
     )
     parser.add_argument(
         "--output-root",
@@ -1573,6 +1974,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         timesteps=arguments.timesteps,
         learning_rate=arguments.learning_rate,
         purpose=arguments.purpose,
+        theme=arguments.theme,
+        session_file=last_session_path(),
+        # An explicitly requested scenario wins over the remembered one.
+        restore_session=arguments.scenario is None and arguments.smoke_test is None,
     )
     if arguments.smoke_test is not None:
         root.after(int(max(arguments.smoke_test, 0.0) * 1000), app.close)

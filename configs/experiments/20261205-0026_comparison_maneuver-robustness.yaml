@@ -1,0 +1,37 @@
+# Record of a completed study; see research/experiment_log.md and D-032, D-033.
+experiment_id: 20261205-0026_comparison_maneuver-robustness
+kind: robustness-sweeps
+backend: 2d
+deterministic: true
+episodes_per_case: 100
+episode_seed: 820000
+scenario: configs/scenarios/yard_maneuver_heldout_p_v1.yaml
+methods:
+  nmpc: maneuver NMPC, speed weight 600
+  lqr: maneuver LQR
+  ppo: artifacts/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/checkpoints/policy_final.zip
+conditions:
+  measurement_noise:   # [position m, heading deg, articulation deg]
+    L1: [0.02, 0.1, 0.1]
+    L2: [0.05, 0.25, 0.25]
+    L3: [0.10, 0.5, 0.5]
+    L4: [0.20, 1.0, 1.0]
+    L5: [0.40, 2.0, 2.0]
+  measurement_filter_gain: {raw: 0.0, filtered: 0.1}
+  filter_pilot: {level: L3, gains: [0.1, 0.2, 0.4], episodes: 30, episode_seed: 830000, method: nmpc}
+  plant_trailer_hitch_to_axle_m: [7.0, 8.0, 10.0, 11.0]   # controllers keep 9.0
+  nmpc_lqr_cruise_fraction: [0.8, 1.0]                    # shipped value 0.6
+robust_training:
+  scenario: configs/scenarios/yard_maneuver_train_u_v1.yaml
+  seeds: [0, 1, 2]
+  timesteps: 1500000
+  initial_policy: artifacts/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/checkpoints/policy_final.zip
+  scored_checkpoints: [100000, final]
+  scored_conditions: [nominal, noise L4 raw, plant trailer 7.0 m]
+planner_free_training:
+  scenario: configs/scenarios/yard_maneuver_train_v_v1.yaml
+  seeds: [0, 1, 2]
+  timesteps: 3000000
+  evaluation_scenario: configs/scenarios/yard_maneuver_heldout_v_v1.yaml
+exact_per_run_settings: results/20261205-0026_comparison_maneuver-robustness/training_runs.csv
+status: complete; development evidence

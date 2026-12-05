@@ -29,6 +29,9 @@ def test_defaults_match_the_contract() -> None:
         "value_coefficient": 0.5,
         "max_grad_norm": 0.5,
         "target_kl": None,
+        "learning_rate_final_fraction": 1.0,
+        "n_envs": 1,
+        "normalize_reward": False,
         "device": "cpu",
         "max_episode_steps": 900,
         "checkpoint_interval": 20_000,
@@ -135,3 +138,27 @@ def test_idle_session_needs_no_training_libraries(tmp_path) -> None:
     assert session.spectator_state is None
     assert session.episode_history == ()
     assert list(tmp_path.iterdir()) == []
+
+
+@pytest.mark.parametrize("fraction", [0.0, -0.5, 1.5, float("nan")])
+def test_learning_rate_final_fraction_is_a_positive_fraction(fraction: float) -> None:
+    with pytest.raises(ValueError, match="learning_rate_final_fraction"):
+        TrainingConfig(learning_rate_final_fraction=fraction)
+
+
+def test_parallel_environment_settings_are_validated() -> None:
+    with pytest.raises(ValueError, match="n_envs"):
+        TrainingConfig(n_envs=0)
+    with pytest.raises(ValueError, match="normalize_reward"):
+        TrainingConfig(normalize_reward=1)  # type: ignore[arg-type]
+    # A rollout holds n_steps samples from each environment.
+    assert TrainingConfig(n_steps=64, n_envs=4, batch_size=256).batch_size == 256
+    with pytest.raises(ValueError, match="batch_size"):
+        TrainingConfig(n_steps=64, n_envs=4, batch_size=257)
+
+
+def test_evaluation_seeds_are_kept_clear_of_every_environment_copy() -> None:
+    # Copy i of a run is seeded seed + i.
+    TrainingConfig(seed=99_998, n_envs=2, n_steps=256)
+    with pytest.raises(ValueError, match="overlap"):
+        TrainingConfig(seed=99_999, n_envs=2, n_steps=256)

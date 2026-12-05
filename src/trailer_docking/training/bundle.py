@@ -36,6 +36,7 @@ from trailer_docking.training.evaluate import (
     EpisodeResult,
     Policy,
     PolicyFormatError,
+    policy_action_size,
     policy_from_bytes,
     policy_observation_size,
     run_docking_test,
@@ -106,7 +107,17 @@ class PolicyBundle:
 
 
 def _observation_size(scenario: Scenario) -> int:
-    return 15 + 2 * len(scenario.build().task.preview_distances)
+    """Observation length of the scenario's task (see ``TrailerDockingEnv``)."""
+
+    task = scenario.build().task
+    route_features = 2 if scenario.action_mode == "maneuver" else 0
+    return (
+        15 + 2 * len(task.preview_distances) + route_features + 2 * task.clearance_rays
+    )
+
+
+def _action_size(scenario: Scenario) -> int:
+    return 2 if scenario.action_mode == "maneuver" else 1
 
 
 def export_bundle(
@@ -148,6 +159,12 @@ def export_bundle(
             f"the policy expects {observation_size} observation values but the"
             f" scenario's task provides {_observation_size(scenario)}"
         )
+    action_size = policy_action_size(content)
+    if action_size != _action_size(scenario):
+        raise BundleError(
+            f"the policy produces {action_size} action values but the"
+            f" scenario's task takes {_action_size(scenario)}"
+        )
     metadata = {
         "format": BUNDLE_FORMAT,
         "format_version": BUNDLE_VERSION,
@@ -157,7 +174,7 @@ def export_bundle(
         "scenario_fingerprint": scenario.fingerprint,
         "training": None if training is None else training.to_dict(),
         "observation_size": observation_size,
-        "action_size": 1,
+        "action_size": action_size,
         "evaluation": [dict(item) for item in evaluation],
         "provenance": dict(provenance or {}),
         "note": BUNDLE_NOTE,
@@ -237,6 +254,11 @@ def run_bundle(
             "the scenario's observation has"
             f" {_observation_size(chosen)} values but the policy expects"
             f" {loaded.observation_size}"
+        )
+    if _action_size(chosen) != int(loaded.metadata.get("action_size", 1)):
+        raise BundleError(
+            f"the scenario's task takes {_action_size(chosen)} action values but"
+            f" the policy produces {loaded.metadata.get('action_size', 1)}"
         )
     return run_docking_test(
         chosen,

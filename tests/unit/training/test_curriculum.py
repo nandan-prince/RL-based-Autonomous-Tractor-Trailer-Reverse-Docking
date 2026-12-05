@@ -151,15 +151,18 @@ def test_curriculum_cli_runs_a_tiny_real_stage(tmp_path, capsys) -> None:
         (replace(base.stages[0], timesteps=64, minimum_validation_success=0.0),),
     )
     path = tiny.save(tmp_path / "tiny-curriculum.yaml")
-    assert cli.main(
-        [
-            "curriculum",
-            "--config",
-            str(path),
-            "--output-root",
-            str(tmp_path),
-        ]
-    ) == 0
+    assert (
+        cli.main(
+            [
+                "curriculum",
+                "--config",
+                str(path),
+                "--output-root",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
     output = capsys.readouterr().out
     assert "status: complete" in output
     assert "completed stages: 1" in output

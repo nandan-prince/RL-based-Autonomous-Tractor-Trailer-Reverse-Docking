@@ -33,7 +33,10 @@ from typing import Any
 
 import yaml
 
-from trailer_docking.controllers.configuration import ControllerConfigurations
+from trailer_docking.controllers.configuration import (
+    ControllerConfigurations,
+    default_controller_config_path,
+)
 from trailer_docking.core.state import Point2D, VehicleState
 from trailer_docking.evaluation.episodes import resolve_episodes
 from trailer_docking.evaluation.scenarios import Scenario
@@ -158,12 +161,16 @@ class TrainingCampaign:
         self._session_factory = session_factory or _default_session_factory
         self._test_runner = test_runner or _default_test_runner
         self._policy_loader = policy_loader or _default_policy_loader
+        if controller_configurations is None and controller_loader is None:
+            # The versioned settings for this scenario's task, so the record
+            # names what the controller actually ran with.
+            controller_configurations = ControllerConfigurations.load(
+                default_controller_config_path(scenario)
+            )
+            settings = controller_configurations.nmpc
+            controller_loader = lambda: nmpc_controller_factory(settings)  # noqa: E731
         self._controller_loader = controller_loader or nmpc_controller_factory
-        self._controller_configurations = (
-            ControllerConfigurations()
-            if controller_configurations is None and controller_loader is None
-            else controller_configurations
-        )
+        self._controller_configurations = controller_configurations
         self._lock = threading.Lock()
         self._stop_requested = threading.Event()
         self._thread: threading.Thread | None = None
@@ -419,6 +426,12 @@ class TrainingCampaign:
             "evaluation_files": sorted(
                 path.name for path in self._results_dir.glob("evaluation_*.csv")
             ),
+            "evaluation_tracking_files": [
+                result["tracking_csv"]
+                for run in runs
+                for result in run.get("evaluation", ())
+                if "tracking_csv" in result
+            ],
             "versions": _package_versions(),
             "runtime": runtime_summary(),
             "git": _git_revision(),
@@ -529,6 +542,12 @@ class TrainingCampaign:
                     self._evaluation_frame = None
                 if self._live_3d and backend == "3d":
                     options["on_frame"] = self._on_evaluation_frame
+                assert self._artifacts_dir is not None
+                tracking_csv = (
+                    self._artifacts_dir / f"tracking_run{index}_{backend}.csv"
+                )
+                if self._test_runner is _default_test_runner:
+                    options["tracking_csv"] = tracking_csv
                 results = self._test_runner(
                     self.scenario,
                     policy,
@@ -547,6 +566,8 @@ class TrainingCampaign:
                 summary["backend"] = backend
                 summary["seed"] = config.evaluation_seed
                 summary["complete"] = summary["episodes"] == config.evaluation_episodes
+                if tracking_csv.is_file():
+                    summary["tracking_csv"] = self._relative(tracking_csv)
                 summaries.append(summary)
         finally:
             with self._lock:

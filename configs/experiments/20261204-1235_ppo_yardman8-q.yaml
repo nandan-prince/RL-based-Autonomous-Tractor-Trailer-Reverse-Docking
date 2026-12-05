@@ -1,0 +1,30 @@
+# PPO from scratch on maneuver variant Q (twenty layouts, no range readings).
+# Record of a completed exploratory run; see research/experiment_log.md.
+experiment_ids:
+  - 20261204-1235_ppo_yardman8-q-s0-run-1-of-1
+  - 20261204-1235_ppo_yardman8-q-s1-run-1-of-1
+  - 20261204-1235_ppo_yardman8-q-s2-run-1-of-1
+purpose: >
+  Does training on twenty obstacle layouts without range readings give a
+  policy that holds up on held-out layouts and shifted geometry?
+scenario: configs/scenarios/yard_maneuver_train_q_v1.yaml
+heldout_scenario: configs/scenarios/yard_maneuver_heldout_p_v1.yaml
+backend: 2d
+training:
+  seeds: [0, 1, 2]
+  timesteps: 2000000
+  max_episode_steps: 1500
+ppo:
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.995
+  gae_lambda: 0.95
+  clip_range: 0.2
+  entropy_coefficient: 0.0
+paired_evaluation:
+  - 20261204-1117_comparison_yard-maneuver-baseline200
+  - 20261204-1451_comparison_yard-maneuver-generalization
+preset: configs/training/presets/yard_maneuver_ppo_generalizing.yaml
+artifacts: local storage only (seed 0 bundle under the ignored artifacts/; not tracked)
