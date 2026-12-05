@@ -11,6 +11,10 @@ gates below:
 
 - `builder.py` generates the vehicle and dock MJCF directly from the two YAML
   specifications, for every trailer variant, so no dimension is hand-copied.
+- The tractor cab, tapered hood, coupling deck, and wheel arches use
+  massless, non-contact geometry, as do the visible axles, hubs, and
+  trailer suspension mounts. The hidden chassis box defines tractor mass
+  and collision.
 - `models/compact_semitrailer_v1.xml` and `scenes/nominal_dock_v1.xml` are the
   committed generator output; a test and a CI step fail if they drift.
 - `adapter.py` provides `MujocoSimulator`, which accepts `VehicleCommand` at
@@ -368,3 +372,19 @@ The model-level MuJoCo handoff is complete: another contributor can install the
 extra, load the named scene, run the tests, reproduce the neutral pose, and
 trace model values to versioned sources. The research handoff is not complete
 until 2D event parity and controller transfer are evaluated.
+
+## Interactive PPO replay
+
+On macOS, run the native viewer from the checkout root:
+
+```bash
+PYTHONPATH=src .venv/bin/python .venv/bin/mjpython \
+  -m trailer_docking.visualization.policy_viewer \
+  --bundle PATH/policy.dockpolicy.zip --seed 200002 --speed 3
+```
+
+Use the Python and `mjpython` from the checkout's environment. On Linux or
+Windows, invoke the module with the environment's Python directly. The
+viewer starts paused. Press Enter to play or pause and R to reset the same
+episode. The mouse controls the native camera. The window remains open at
+episode termination for inspection.

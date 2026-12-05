@@ -11,6 +11,7 @@ from trailer_docking.evaluation.episodes import (
     ResolvedEpisode,
     resolve_episode,
     resolve_episodes,
+    resolve_tracking_pair,
 )
 from trailer_docking.evaluation.scenarios import DomainRandomization, Scenario
 from trailer_docking.training.environment import ScenarioDockingEnv
@@ -71,6 +72,43 @@ def test_resolution_freezes_a_sampled_predefined_curve() -> None:
             assert info["planner"] == episode.reference_planner
     finally:
         env.close()
+
+
+@pytest.mark.parametrize("offset", [0.35, -0.35])
+def test_tracking_pair_offsets_the_rig_on_the_same_curve(offset: float) -> None:
+    scenario = Scenario.load(
+        "configs/scenarios/open_dock_arc_90_full_rig_mirrored_v1.yaml"
+    )
+    nominal, perturbed = resolve_tracking_pair(scenario, 310000, offset)
+    assert nominal.reference_path is perturbed.reference_path
+    assert nominal.episode_fingerprint != perturbed.episode_fingerprint
+    assert nominal.tractor_pose.yaw == perturbed.tractor_pose.yaw
+    assert nominal.trailer_yaw == perturbed.trailer_yaw
+    assert ResolvedEpisode.from_dict(perturbed.to_dict()) == perturbed
+    env = ScenarioDockingEnv(scenario)
+    try:
+        for episode, expected in ((nominal, 0.0), (perturbed, offset)):
+            env.reset(options={"resolved_episode": episode})
+            assert env.task_env.tracking.lateral_error == pytest.approx(expected)
+    finally:
+        env.close()
+
+
+def test_tracking_pair_can_reflect_the_same_sampled_start_and_path() -> None:
+    scenario = Scenario.load(
+        "configs/scenarios/open_dock_arc_30_full_rig_mirrored_v1.yaml"
+    )
+    original = resolve_tracking_pair(scenario, 310000, 0.35)
+    mirrored = resolve_tracking_pair(scenario, 310000, -0.35, mirror_start=True)
+    for a, b in zip(original, mirrored, strict=True):
+        assert a.tractor_pose.x == pytest.approx(b.tractor_pose.x)
+        assert a.tractor_pose.y == pytest.approx(-b.tractor_pose.y)
+        assert a.tractor_pose.yaw == pytest.approx(-b.tractor_pose.yaw)
+        for left, right in zip(
+            a.reference_path.points, b.reference_path.points, strict=True
+        ):
+            assert left.x == pytest.approx(right.x)
+            assert left.y == pytest.approx(-right.y)
 
 
 def test_open_arc_ablation_changes_only_path_observation() -> None:

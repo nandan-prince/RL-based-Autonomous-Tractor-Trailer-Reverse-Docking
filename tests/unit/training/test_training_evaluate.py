@@ -1,3 +1,5 @@
+import csv
+
 import numpy as np
 import pytest
 
@@ -71,9 +73,12 @@ def test_straight_reverse_docks_from_an_aligned_start(
     assert result.diagnostics is not None
     tracking = (tmp_path / "tracking.csv").read_text().splitlines()
     assert len(tracking) == result.steps + 1
-    assert tracking[0].endswith(
-        "lateral_error_m,tractor_heading_error_rad,trailer_heading_error_rad"
-    )
+    frame = next(csv.DictReader(tracking))
+    assert "trailer_heading_error_rad" in frame
+    assert frame["path_segment"] == "straight"
+    assert float(frame["controller_time_ms"]) >= 0.0
+    assert float(frame["controller_period_ms"]) == 100.0
+    assert frame["nmpc_solve_succeeded"] == ""
     assert summarize(results) == {
         "episodes": 1,
         "success_rate": 1.0,

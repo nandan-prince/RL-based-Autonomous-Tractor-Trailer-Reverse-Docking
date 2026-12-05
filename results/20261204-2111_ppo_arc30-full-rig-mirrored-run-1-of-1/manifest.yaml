@@ -1,0 +1,141 @@
+experiment_id: 20261204-2111_ppo_arc30-full-rig-mirrored-run-1-of-1
+campaign_id: 20261204-2111_ppo_arc30-full-rig-mirrored-campaign
+purpose: arc30-full-rig-mirrored run 1 of 1
+method: ppo
+status: finished
+error: null
+started: '2026-12-04T21:11:00-05:00'
+finished: '2026-12-04T21:18:52-05:00'
+scenario:
+  name: open-dock-arc-30-full-rig-mirrored-v1
+  vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+  dock_path: configs/environments/open_dock_training_v1.yaml
+  task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+  overrides:
+    trailer_variant: null
+    dock_interior_width: null
+    dock_interior_depth: null
+    tractor_wheelbase: null
+    tractor_body_width: null
+    trailer_hitch_to_axle: null
+    trailer_rear_overhang: null
+    trailer_body_width: null
+    steering_angle_max: null
+    steering_rate_max: null
+    reverse_speed: null
+    path_lateral_weight: null
+    path_heading_weight: null
+    reward_progress: null
+    reward_time: null
+    reward_lateral_improvement: null
+    reward_lateral_deviation_multiplier: null
+    reward_heading_improvement: null
+    reward_articulation: null
+    reward_steering_rate: null
+    reward_success: null
+    reward_collision: null
+    reward_jackknife: null
+    reward_out_of_bounds: null
+    tractor_chassis_mass: null
+    trailer_body_mass: null
+    ground_friction: null
+  start:
+    standoff:
+    - 9.0
+    - 10.0
+    lateral:
+    - 1.339745962
+    - 1.473720558
+    trailer_yaw:
+    - 0.506145483
+    - 0.541052068
+    articulation:
+    - 0.0
+    - 0.0
+  randomization:
+    trailer_hitch_to_axle: null
+    observation_noise_std: 0.0
+    reference_planners: null
+    mirror_starts: true
+  planner: arc_30
+  obstacles: []
+  observation_mode: path_guided
+scenario_fingerprint: 08975382ca22baedbb042742395ffb214f85e75f40091650ac83f63e37d62822
+simulator_backend: 2d
+mujoco_tuning: null
+config:
+  total_timesteps: 1000000
+  seed: 0
+  learning_rate: 3.0e-05
+  n_steps: 1024
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: null
+  normalize_advantage: true
+  entropy_coefficient: 0.0
+  value_coefficient: 0.5
+  max_grad_norm: 0.5
+  target_kl: null
+  device: cpu
+  max_episode_steps: 50000
+  checkpoint_interval: 20000
+  purpose: arc30-full-rig-mirrored run 1 of 1
+  runs: 1
+  backend: 2d
+  evaluation_episodes: 40
+  evaluation_backends:
+  - 2d
+  evaluation_seed: 200001
+  method: ppo
+timesteps: 1000448
+episodes: 1154
+ppo_hyperparameters:
+  policy: MlpPolicy
+  learning_rate: 3.0e-05
+  n_steps: 1024
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  clip_range_vf: null
+  normalize_advantage: true
+  target_kl: null
+  device: cpu
+versions:
+  stable_baselines3: 2.9.2
+  gymnasium: 1.4.0
+  torch: 2.15.0
+  numpy: 2.4.6
+  mujoco: 3.17.0
+runtime:
+  python: 3.11.0
+  platform: macOS-15.2-arm64-arm-64bit
+  machine: arm64
+  command:
+  - /Users/nandanprince/Desktop/Autonomous Trailer reverse docking/artifacts/controller-worktree/src/trailer_docking/training/cli.py
+  - train
+  - --config
+  - configs/training/ppo_full_rig_mirrored_v1.yaml
+  - --metrics-window
+git:
+  commit: 272b4230faf4026c56d651c15653c501dc52812d
+  dirty: true
+  diff_sha256: 6775f6ea9caab6847de3e4f73c02b62c358948885d32a5227cdae5cde48e5f5d
+checkpoint_path: artifacts/20261204-2111_ppo_arc30-full-rig-mirrored-run-1-of-1/checkpoints/policy_final.zip
+checkpoint_sha256: 09f8b083d0c7dfc434fa806b73e57951816fac0b4550dd8f3714deddc1c0b936
+checkpoint_dir: artifacts/20261204-2111_ppo_arc30-full-rig-mirrored-run-1-of-1/checkpoints
+initial_policy_path: artifacts/20261204-2101_ppo_arc30-full-rig-mirrored-run-1-of-1/checkpoints/policy_final.zip
+initial_policy_sha256: 8e07e5a7746a89e7a1fa62f409d4fa4d42bc752b0f5780033956f319ca800541
+warm_start_resets_optimizer_and_schedules: true
+metrics_path: metrics.csv
+note: Pipeline run on the Gymnasium docking task. The reward weights and start distribution
+  are untuned, config.max_episode_steps overrides the task step limit, and 3D episode
+  events are not validated against 2D. Do not interpret returns or success rates from
+  this run as research results unless it is registered as an experiment.

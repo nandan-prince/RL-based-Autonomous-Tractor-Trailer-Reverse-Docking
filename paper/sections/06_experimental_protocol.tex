@@ -8,11 +8,11 @@ MuJoCo runs will additionally store the complete resolved tuning values because
 those values are not part of the version-1 vehicle fingerprint.
 Large checkpoints and trajectories will remain outside the tracked manuscript,
 while compact metrics, summaries, and reproducible figures will be retained.
-The version-1 suite assigns training seeds 0--2, validation episodes beginning
-at seed 100000, and a disjoint 100-episode final test range beginning at seed
-200000. These are split definitions, not completed experiments. Validation may
-guide tuning; the held-out range must remain untouched until the condition is
-frozen.
+The version-1 suite assigns training seeds 0--2 and a validation range
+beginning at 100000. The originally designated test range beginning at
+200000 overlaps with starts used for checkpoint selection in later PPO
+pilots. The final comparison therefore requires a fresh held-out range
+after the controller configurations and checkpoints are frozen.
 
 \implemented{} Reward tuning can be executed as a controlled study rather than
 as unrelated training commands. Conditions are constructed from one base
@@ -33,6 +33,21 @@ Methodological asymmetries will be stated explicitly: NMPC receives an explicit
 prediction model, while PPO receives training experience and a selected
 observation representation. Offline training/tuning cost will be separated
 from online control computation.
+
+The docking baseline matrix specifies straight, $30^\circ$ and $90^\circ$
+references, with both directions for the curved approaches. Each nominal
+start is aligned to the starting path tangent. The paired displaced start
+translates the rig by $0.35\,\mathrm{m}$ along the local normal after the
+reference is frozen. Offset signs alternate within each multi-trial
+condition. Both plants use the open-bay task and a 2,000-step limit.
+Following the reverse-path evaluations in
+\cite{moradi2022nmpc,yan2024trajectory}, the benchmark records
+cross-track RMSE and maximum error for the arc and straight final leg,
+alongside the tractor and trailer heading histories. Offset recovery
+requires continuous occupancy within $0.10\,\mathrm{m}$ of the line
+for one second. Timing is measured around the controller call, with
+rendering disabled, and includes the median, 95th percentile,
+and missed $100\,\mathrm{ms}$ deadlines.
 
 Planned metrics are:
 \begin{itemize}
@@ -163,6 +178,34 @@ determines this term, so a lateral approach can earn shaping. Leaving the
 region or ending without success reverses previously accrued shaping in the
 undiscounted return. Docking still requires the standard pose and footprint
 criteria and earns the separate 100-point bonus.
+
+The full-rig finish condition retains the proximity reward and trailer
+docking event. Within $2\,\mathrm{m}$ of the target, it adds the stepwise
+change in an alignment potential worth up to 25 points. The potential
+falls linearly with rear-point distance and uses Gaussian factors on
+tractor heading relative to the dock and on hitch articulation, each
+with a $6^\circ$ standard deviation. An unsuccessful termination removes
+the accrued potential from the undiscounted return. A trailer dock earns
+an additional 25 points when both angles are within $3^\circ$ and both
+footprints fit inside an $8\,\mathrm{m}$ scoring envelope with the
+original bay width and clearance margins. The scoring envelope
+accommodates the combined vehicle length. The separate trailer and
+full-rig outcomes are recorded for evaluation.
+
+A two-direction fine-tuning experiment starts from the selected
+one-sided full-rig checkpoint. Each episode independently reflects the
+sampled start across the dock centerline with probability 0.5, and the
+reference planner generates the corresponding $30^\circ$ approach.
+The vehicle, observations, action, and reward match the one-sided
+condition. Evaluation reports trailer docking, full-rig finish, and
+jackknife rates by approach direction on fixed validation starts.
+
+The quarter-circle follow-up warm-starts from the selected 240,000-step
+checkpoint of the two-direction short-arc continuation. It uses
+$90^\circ$ routes with a tangent straight approach and preserves the
+full-rig reward and control interface. The planned budget is one
+million additional steps. The validation set contains 20 starts per
+turn direction with a 2,000-step cap per episode.
 
 The learning dashboard reports trailing 50-episode means of return, duration
 in control steps, and success, alongside lateral and heading tracking errors.

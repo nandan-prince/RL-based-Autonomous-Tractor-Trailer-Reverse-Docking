@@ -753,7 +753,11 @@ def assembled_start(
 
 
 def sample_start(
-    scenario: Scenario, built: BuiltScenario, rng: random.Random
+    scenario: Scenario,
+    built: BuiltScenario,
+    rng: random.Random,
+    *,
+    mirror: bool | None = None,
 ) -> tuple[Pose2D, float]:
     """Sample one start pose from the scenario's start distribution."""
 
@@ -764,7 +768,9 @@ def sample_start(
     lateral = rng.uniform(*start.lateral)
     heading = rng.uniform(*start.trailer_yaw)
     articulation = rng.uniform(*start.articulation)
-    if scenario.randomization.mirror_starts and rng.random() < 0.5:
+    if mirror is None:
+        mirror = scenario.randomization.mirror_starts and rng.random() < 0.5
+    if mirror:
         lateral, heading, articulation = -lateral, -heading, -articulation
     # The opening lies one bay depth out from the rear wall along the target
     # heading; offsets are expressed in that same dock-aligned frame.

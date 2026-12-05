@@ -298,6 +298,20 @@ class TrainingMetricsView:
             else range(1, len(current) + 1)
         )
         heading = [getattr(item, "diagnostics", None) for item in current]
+        full_rig = [getattr(item, "full_rig_success", None) for item in heading]
+        success_series: list[tuple[str, list[float | None]]] = [
+            ("Trailer dock", [100.0 * item.success for item in current]),
+        ]
+        if any(value is not None for value in full_rig):
+            success_series.append(
+                (
+                    "Full rig",
+                    [
+                        100.0 * value if value is not None else None
+                        for value in full_rig
+                    ],
+                )
+            )
         for axis, label, series in (
             (
                 self._learning_axes[0, 0],
@@ -312,7 +326,7 @@ class TrainingMetricsView:
             (
                 self._learning_axes[1, 0],
                 "Docking success (%)",
-                (("Success", [100.0 * item.success for item in current]),),
+                success_series,
             ),
             (
                 self._learning_axes[1, 1],

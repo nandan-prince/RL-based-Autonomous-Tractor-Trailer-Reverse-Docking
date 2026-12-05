@@ -1,0 +1,7 @@
+run: 20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1
+source: metrics.csv
+last_complete_episode_index: 6702
+simulation_steps: 6054249
+completed_episodes: 6703
+learning_curve_window_episodes: 50
+episode_history_window_episodes: 100

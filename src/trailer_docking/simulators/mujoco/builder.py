@@ -21,7 +21,7 @@ import argparse
 import xml.etree.ElementTree as ElementTree
 from collections.abc import Sequence
 from dataclasses import dataclass
-from math import cos, isclose, sin
+from math import cos, hypot, isclose, pi, sin, sqrt
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -47,6 +47,9 @@ DOCK_WALL_GEOMS = ("dock_back_wall", "dock_left_wall", "dock_right_wall")
 DOCK_WALL_VISUAL_SUFFIX = "_visual"
 DOCK_ORIGIN_SITE = "dock_origin"
 DOCK_TARGET_SITE = "dock_target"
+VISUAL_ONLY = 'mass="0" contype="0" conaffinity="0"'
+FRAME_COLOR = 'rgba="0.14 0.18 0.23 1"'
+AXLE_COLOR = 'rgba="0.33 0.36 0.40 1"'
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,6 +199,11 @@ def _options(vehicle: VehicleConfiguration, tuning: MujocoTuning) -> list[str]:
         f' zaxis="0 1 0" mass="{_n(vehicle.mujoco.wheel_mass_each)}"'
         ' contype="0" conaffinity="0" rgba="0.12 0.12 0.12 1"/>',
         "    </default>",
+        '    <default class="wheel_hub_visual">',
+        '      <geom type="cylinder" zaxis="0 1 0"'
+        f' size="{_v(0.51 * wheels.radius, wheels.width / 2 + 0.035 * wheels.radius)}"'
+        f" {VISUAL_ONLY} {AXLE_COLOR}/>",
+        "    </default>",
         '    <default class="chassis">',
         f'      <geom type="box" friction="{_v(*friction)}" contype="2"'
         ' conaffinity="0"/>',
@@ -218,6 +226,7 @@ def _wheel_body(name: str, position: str, indent: str) -> list[str]:
         f'{indent}  <joint name="{name}_spin" class="wheel_spin"/>',
         f'{indent}  <geom name="{name}_collision" class="wheel"/>',
         f'{indent}  <geom name="{name}_visual" class="wheel_visual"/>',
+        f'{indent}  <geom name="{name}_hub_visual" class="wheel_hub_visual"/>',
         f"{indent}</body>",
     ]
 
@@ -242,8 +251,178 @@ def _steered_wheel(
     ]
 
 
+def _wheel_skirt_mesh(vehicle: VehicleConfiguration, bottom: float, top: float) -> str:
+    """Extrude the side panel with arch openings around both wheel axles."""
+    tractor, wheels = vehicle.tractor, vehicle.wheels
+    # The sphere bounding a steered tire also bounds its side profile at
+    # either fender. Extra clearance covers the straight edges of the mesh.
+    arch_radius = hypot(wheels.radius, wheels.width / 2) + 0.05 * wheels.radius
+    points = [(tractor.footprint_x.minimum, bottom)]
+    for axle in (0.0, tractor.wheelbase):
+        for index in range(25):
+            offset = -arch_radius * cos(pi * index / 24)
+            x = axle + offset
+            if tractor.footprint_x.minimum < x < tractor.footprint_x.maximum:
+                rise = sqrt(max(0.0, arch_radius**2 - offset**2))
+                points.append((x, max(bottom, wheels.radius + rise)))
+    points.append((tractor.footprint_x.maximum, bottom))
+
+    vertices: list[float] = []
+    faces: list[int] = []
+    half_thickness = 0.06 * tractor.body_width
+    previous = None
+    for x, lower in points:
+        if lower >= top:
+            if previous is not None:
+                faces.extend(
+                    (
+                        previous,
+                        previous + 1,
+                        previous + 2,
+                        previous,
+                        previous + 2,
+                        previous + 3,
+                    )
+                )
+            previous = None
+            continue
+        current = len(vertices) // 3
+        vertices.extend(
+            (
+                x,
+                -half_thickness,
+                lower,
+                x,
+                half_thickness,
+                lower,
+                x,
+                half_thickness,
+                top,
+                x,
+                -half_thickness,
+                top,
+            )
+        )
+        if previous is None:
+            faces.extend(
+                (current, current + 3, current + 2, current, current + 2, current + 1)
+            )
+        else:
+            for side in range(4):
+                next_side = (side + 1) % 4
+                faces.extend(
+                    (
+                        previous + side,
+                        previous + next_side,
+                        current + next_side,
+                        previous + side,
+                        current + next_side,
+                        current + side,
+                    )
+                )
+        previous = current
+    if previous is not None:
+        faces.extend(
+            (previous, previous + 1, previous + 2, previous, previous + 2, previous + 3)
+        )
+    return (
+        f'    <mesh name="tractor_wheel_skirt_shape" vertex="{_v(*vertices)}"'
+        f' face="{" ".join(map(str, faces))}"/>'
+    )
+
+
+def _axle_visual(name: str, x: float, z: float, track: float, radius: float) -> str:
+    return (
+        f'      <geom name="{name}_axle_visual" type="cylinder" {VISUAL_ONLY}'
+        f' {AXLE_COLOR} pos="{_v(x, 0, z)}" zaxis="0 1 0"'
+        f' size="{_v(0.18 * radius, track / 2)}"/>'
+    )
+
+
+def _tractor_visual(vehicle: VehicleConfiguration) -> tuple[list[str], list[str]]:
+    """Build the tractor silhouette separately from its physical chassis."""
+    tractor, trailer = vehicle.tractor, vehicle.trailer
+    rear, nose = tractor.footprint_x.minimum, tractor.footprint_x.maximum
+    width, height = tractor.body_width, tractor.body_height
+    bottom = tractor.body_bottom_height
+    roof = bottom + height
+    # The trailer nose sweeps around the hitch as it articulates. Keep the
+    # tall cab forward of that sweep and the rear deck below the trailer.
+    nose_sweep = hypot(trailer.front_overhang, trailer.body_width / 2)
+    cab_back = min(
+        tractor.hitch_longitudinal + nose_sweep + 0.10 * width,
+        nose - 0.40 * tractor.footprint_x.span,
+    )
+    hood_back = cab_back + 0.52 * (nose - cab_back)
+    coupling_top = min(trailer.body_bottom_height, tractor.hitch_height)
+    deck_top = min(bottom + 0.24 * height, coupling_top - 0.08 * height)
+    deck_bottom = min(bottom, deck_top - 0.10 * height)
+    deck_half_height = (deck_top - deck_bottom) / 2
+    coupling_center = (
+        tractor.hitch_longitudinal,
+        tractor.hitch_lateral,
+        (deck_top + coupling_top) / 2,
+    )
+    hood_height = bottom + 0.52 * height - deck_top
+
+    hood_mesh = (
+        '    <mesh name="tractor_hood_shape"'
+        f' scale="{_v(nose - hood_back, width, hood_height)}"'
+        ' vertex="0 -.5 0  0 .5 0  0 .5 1  0 -.5 1'
+        '  1 -.36 0  1 .36 0  1 .36 .58  1 -.36 .58"'
+        ' face="0 3 2  0 2 1  4 5 6  4 6 7  0 1 5  0 5 4'
+        '  3 7 6  3 6 2  0 4 7  0 7 3  1 2 6  1 6 5"/>'
+    )
+    visual = VISUAL_ONLY
+    blue = 'rgba="0.16 0.36 0.72 1"'
+    dark = FRAME_COLOR
+    wheels = vehicle.wheels
+    frame_half_width = max(
+        0.04 * width,
+        min(tractor.front_track, tractor.rear_track) / 2
+        - hypot(wheels.radius, wheels.width / 2)
+        - 0.02 * width,
+    )
+    geoms = [
+        f'      <geom name="tractor_deck_visual" type="box" {visual} {dark}'
+        f' pos="{_v((rear + nose) / 2, 0, (deck_bottom + deck_top) / 2)}"'
+        f' size="{_v((nose - rear) / 2, frame_half_width, deck_half_height)}"/>',
+        _axle_visual(
+            "tractor_front",
+            tractor.wheelbase,
+            wheels.radius,
+            tractor.front_track,
+            wheels.radius,
+        ),
+        _axle_visual(
+            "tractor_rear", 0.0, wheels.radius, tractor.rear_track, wheels.radius
+        ),
+        f'      <geom name="tractor_coupling_visual" type="cylinder" {visual} {dark}'
+        f' pos="{_v(*coupling_center)}"'
+        f' size="{_v(0.23 * width, (coupling_top - deck_top) / 2)}"/>',
+        f'      <geom name="tractor_cab_visual" type="box" {visual} {blue}'
+        f' pos="{_v((cab_back + hood_back) / 2, 0, (deck_top + roof) / 2)}"'
+        f' size="{_v((hood_back - cab_back) / 2, width / 2, (roof - deck_top) / 2)}"/>',
+        f'      <geom name="tractor_hood_visual" type="mesh" {visual} {blue}'
+        f' mesh="tractor_hood_shape" pos="{_v(hood_back, 0, deck_top)}"/>',
+        f'      <geom name="tractor_windshield_visual" type="box" {visual} {dark}'
+        f' pos="{_v(hood_back, 0, bottom + 0.76 * height)}"'
+        f' size="{_v(0.012 * width, 0.40 * width, 0.15 * height)}"/>',
+    ]
+    for side, sign in (("left", 1), ("right", -1)):
+        geoms.append(
+            f'      <geom name="tractor_{side}_wheel_skirt_visual" type="mesh"'
+            f' {visual} {dark} mesh="tractor_wheel_skirt_shape"'
+            f' pos="{_v(0, sign * 0.37 * width, 0)}"/>'
+        )
+    return [hood_mesh, _wheel_skirt_mesh(vehicle, deck_bottom, deck_top)], geoms
+
+
 def _vehicle_body(
-    vehicle: VehicleConfiguration, tuning: MujocoTuning, pose: Pose2D
+    vehicle: VehicleConfiguration,
+    tuning: MujocoTuning,
+    pose: Pose2D,
+    tractor_visual: Sequence[str],
 ) -> list[str]:
     """Return the tractor body tree.
 
@@ -291,7 +470,8 @@ def _vehicle_body(
         f'      <geom name="{TRACTOR_COLLISION_GEOM}" class="chassis"'
         f' pos="{_v(*tractor_center)}" size="{_v(*tractor_half)}"'
         f' mass="{_n(vehicle.mujoco.tractor_chassis_mass)}"'
-        ' rgba="0.16 0.36 0.72 1"/>',
+        ' rgba="0 0 0 0"/>',
+        *tractor_visual,
         '      <site name="tractor_rear_axle" class="semantic"'
         f' pos="{_v(0.0, 0.0, radius)}"/>',
         '      <site name="tractor_front_axle" class="semantic"'
@@ -322,6 +502,10 @@ def _vehicle_body(
         f' pos="{_v(*trailer_center)}" size="{_v(*trailer_half)}"'
         f' mass="{_n(vehicle.mujoco.trailer_body_mass)}"'
         ' rgba="0.82 0.82 0.85 0.85"/>',
+        "  "
+        + _axle_visual(
+            "trailer", axle_x, radius + below_hitch, trailer.axle_track, radius
+        ),
         '        <site name="trailer_axle" class="semantic"'
         f' pos="{_v(axle_x, 0.0, radius + below_hitch)}"/>',
         '        <site name="trailer_rear_face" class="semantic"'
@@ -329,7 +513,26 @@ def _vehicle_body(
         '        <site name="docking_point" class="semantic"'
         f' pos="{_v(rear_face_x, 0.0, below_hitch)}" rgba="1 0.2 0.2 1"/>',
     ]
+    suspension_height = (trailer.body_bottom_height - radius) / 2
+    if suspension_height > 0:
+        cradle = (axle_x, 0.0, trailer.body_bottom_height + below_hitch - 0.10 * radius)
+        lines.append(
+            f'        <geom name="trailer_suspension_cradle_visual" type="box"'
+            f' {VISUAL_ONLY} {FRAME_COLOR} pos="{_v(*cradle)}"'
+            f' size="{_v(1.75 * radius, 0.40 * trailer.axle_track, 0.10 * radius)}"/>'
+        )
     for side, sign in (("left", 1.0), ("right", -1.0)):
+        if suspension_height > 0:
+            mount = (
+                axle_x,
+                sign * 0.27 * trailer.axle_track,
+                radius + below_hitch + suspension_height,
+            )
+            lines.append(
+                f'        <geom name="trailer_{side}_suspension_visual" type="box"'
+                f' {VISUAL_ONLY} {FRAME_COLOR} pos="{_v(*mount)}"'
+                f' size="{_v(0.50 * radius, 0.32 * radius, suspension_height)}"/>'
+            )
         lines += _wheel_body(
             f"trailer_{side}_wheel",
             _v(axle_x, sign * trailer.axle_track / 2.0, radius + below_hitch),
@@ -371,12 +574,16 @@ def build_vehicle_xml(
 
     tuning = tuning or MujocoTuning()
     pose = tractor_pose or Pose2D(0.0, 0.0, 0.0)
+    tractor_meshes, tractor_visual = _tractor_visual(vehicle)
     lines = [
         *_header(vehicle, "configs/vehicles (vehicle only)"),
         f'<mujoco model="{_attribute(vehicle.specification_id)}">',
         *_options(vehicle, tuning),
+        "  <asset>",
+        *tractor_meshes,
+        "  </asset>",
         "  <worldbody>",
-        *_vehicle_body(vehicle, tuning, pose),
+        *_vehicle_body(vehicle, tuning, pose, tractor_visual),
         "  </worldbody>",
         *_actuators(vehicle, tuning),
         "</mujoco>",
@@ -516,11 +723,13 @@ def build_scene_xml(
         pose = Pose2D(0.0, 0.0, 0.0)
     name = dock.geometry.specification_id if dock is not None else "flat-yard"
     source = "configs/vehicles + configs/environments"
+    tractor_meshes, tractor_visual = _tractor_visual(vehicle)
     lines = [
         *_header(vehicle, source),
         f'<mujoco model="{_attribute(name)}">',
         *_options(vehicle, tuning),
         "  <asset>",
+        *tractor_meshes,
         '    <texture name="yard" type="2d" builtin="checker" width="256"'
         ' height="256" rgb1="0.36 0.38 0.4" rgb2="0.32 0.34 0.36"/>',
         '    <material name="yard" texture="yard" texrepeat="1 1" texuniform="true"'
@@ -542,7 +751,7 @@ def build_scene_xml(
         lines += _dock_geometry(vehicle, dock)
     lines += _obstacle_geometry(vehicle, obstacles)
     lines += [
-        *_vehicle_body(vehicle, tuning, pose),
+        *_vehicle_body(vehicle, tuning, pose, tractor_visual),
         "  </worldbody>",
         *_actuators(vehicle, tuning),
         "</mujoco>",

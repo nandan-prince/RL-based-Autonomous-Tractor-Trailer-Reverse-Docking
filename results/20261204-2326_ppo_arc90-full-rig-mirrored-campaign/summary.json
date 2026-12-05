@@ -1,0 +1,93 @@
+{
+  "experiment_id": "20261204-2326_ppo_arc90-full-rig-mirrored-campaign",
+  "status": "finished",
+  "runs_requested": 1,
+  "runs_recorded": 1,
+  "runs_finished": 1,
+  "best_run": {
+    "run": 1,
+    "seed": 0,
+    "experiment_id": "20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1",
+    "status": "finished",
+    "error": null,
+    "timesteps": 1000448,
+    "episodes": 697,
+    "checkpoint_path": "artifacts/20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1/checkpoints/policy_final.zip",
+    "evaluation": [
+      {
+        "episodes": 40,
+        "success_rate": 0.5,
+        "collision_rate": 0.0,
+        "jackknife_rate": 0.0,
+        "mean_total_reward": 192.53477816481526,
+        "mean_abs_lateral_error": 0.15233125572882072,
+        "mean_abs_longitudinal_error": 1.1689383215509275,
+        "mean_abs_yaw_error": 0.01324131266888775,
+        "max_abs_articulation": 0.5718095797210843,
+        "mean_maneuver_time": 141.95749999999882,
+        "mean_path_length": 27.271864827437373,
+        "mean_steering_rate_rms": 0.21397376131586424,
+        "mean_policy_time_ms": 0.07714649062606607,
+        "solve_failures": 0,
+        "outcome_out_of_bounds": 20,
+        "outcome_success": 20,
+        "diagnostic_episodes": 40,
+        "median_final_dock_distance_m": 1.1876862161568549,
+        "aligned_within_1_m": 40,
+        "drifted_episodes": 0,
+        "recovered_episodes": 0,
+        "full_rig_successes": 18,
+        "full_rig_success_rate": 0.45,
+        "backend": "2d",
+        "seed": 200001,
+        "complete": true,
+        "tracking_csv": "artifacts/20261204-2326_ppo_arc90-full-rig-mirrored-campaign/tracking_run1_2d.csv"
+      }
+    ],
+    "evaluation_error": null
+  },
+  "runs": [
+    {
+      "run": 1,
+      "seed": 0,
+      "experiment_id": "20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1",
+      "status": "finished",
+      "error": null,
+      "timesteps": 1000448,
+      "episodes": 697,
+      "checkpoint_path": "artifacts/20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1/checkpoints/policy_final.zip",
+      "evaluation": [
+        {
+          "episodes": 40,
+          "success_rate": 0.5,
+          "collision_rate": 0.0,
+          "jackknife_rate": 0.0,
+          "mean_total_reward": 192.53477816481526,
+          "mean_abs_lateral_error": 0.15233125572882072,
+          "mean_abs_longitudinal_error": 1.1689383215509275,
+          "mean_abs_yaw_error": 0.01324131266888775,
+          "max_abs_articulation": 0.5718095797210843,
+          "mean_maneuver_time": 141.95749999999882,
+          "mean_path_length": 27.271864827437373,
+          "mean_steering_rate_rms": 0.21397376131586424,
+          "mean_policy_time_ms": 0.07714649062606607,
+          "solve_failures": 0,
+          "outcome_out_of_bounds": 20,
+          "outcome_success": 20,
+          "diagnostic_episodes": 40,
+          "median_final_dock_distance_m": 1.1876862161568549,
+          "aligned_within_1_m": 40,
+          "drifted_episodes": 0,
+          "recovered_episodes": 0,
+          "full_rig_successes": 18,
+          "full_rig_success_rate": 0.45,
+          "backend": "2d",
+          "seed": 200001,
+          "complete": true,
+          "tracking_csv": "artifacts/20261204-2326_ppo_arc90-full-rig-mirrored-campaign/tracking_run1_2d.csv"
+        }
+      ],
+      "evaluation_error": null
+    }
+  ]
+}

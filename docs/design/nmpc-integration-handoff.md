@@ -114,6 +114,45 @@ seed into an explicit geometry, articulated start, and reference path once,
 then replays the same fingerprinted episode objects for every method/backend
 cell. Equal seed numbers alone are not the experimental pairing contract.
 
+## Frozen-reference docking matrix
+
+The matrix runner exercises straight, both signed 30° approaches, and both
+signed 90° approaches in Gymnasium and MuJoCo. Each route has a nominal start
+and a matched start displaced 0.35 m along the normal to the starting
+tangent. The offset is applied after the path is resolved. Success tolerance,
+docking geometry, fixed speed, and steering-rate limits are shared.
+Opposite turn directions reflect the same sampled nominal scenario.
+
+```bash
+python -m trailer_docking.training.docking_baseline \
+  --config configs/experiments/docking_baseline_matrix_v1.yaml
+```
+
+The default budget is one pilot start per condition. Use `--episodes` and a
+fresh `--seed` for a larger evaluation. Offset signs alternate within each
+condition. Add `--policy PATH/checkpoint.zip` to evaluate PPO on those same
+frozen cases. Keep pilot seeds out of the final held-out comparison.
+Use `--backends 2d` to run only Gymnasium or `--backends 3d` to run only
+MuJoCo.
+
+For a standalone PPO scorecard on the same matrix, use
+`--config configs/experiments/docking_ppo_baseline_matrix_v1.yaml`. That
+preset inherits the NMPC matrix and selects the final quarter-circle
+checkpoint. An explicit `--policy` path overrides the preset checkpoint.
+
+The runner records per-episode outcomes and a scorecard under `results/`,
+frozen references and starts under `configs/experiments/`, and control-step
+traces under `artifacts/`. The scorecard includes arc and straight cross-track
+RMSE and maxima, sustained recovery distance within a 0.10 m corridor for
+1 s, and median and 95th-percentile online computation times. For failed
+episodes, tracking statistics cover the observed portion of the route. Use
+the success counts and segment sample counts alongside those statistics.
+
+NMPC fixes the initial state to the measured steering angle and applies the
+steering-angle bound at prediction steps 1 through the horizon. This makes
+small measured MuJoCo overshoots recoverable within one control step. The
+steering-rate bound and the plant's command limits apply throughout.
+
 ## Minimal skeleton
 
 ```python

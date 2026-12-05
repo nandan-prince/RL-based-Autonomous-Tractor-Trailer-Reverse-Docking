@@ -1,0 +1,14 @@
+scenario: configs/scenarios/open_dock_arc_30_full_rig_mirrored_v1.yaml
+initial_policy: artifacts/20261204-2101_ppo_arc30-full-rig-mirrored-run-1-of-1/checkpoints/policy_final.zip
+training:
+  purpose: arc30-full-rig-mirrored
+  backend: 2d
+  seed: 0
+  total_timesteps: 1000000
+  max_episode_steps: 50000
+  learning_rate: 0.00003
+  checkpoint_interval: 20000
+  # With the default scenario, these 40 seeds give 20 starts per direction.
+  evaluation_seed: 200001
+  evaluation_episodes: 40
+  evaluation_backends: [2d]

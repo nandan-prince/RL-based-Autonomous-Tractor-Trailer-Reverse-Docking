@@ -13,7 +13,19 @@ It retains the Phase 1 environment and classical-controller evidence.
 The included `figures/` directory is sufficient to compile the report. The
 large MP4 files are deliberately not part of the Overleaf project.
 
+For Gymnasium submission clips on the original and mirrored 30° and 90°
+approaches, see the [replay index](../ppo-docking-replays.md).
+
 ## Evidence provenance
+
+The paired open-bay comparison uses the
+[NMPC scorecard](../../../results/20261205-0159_comparison_docking-baseline-pilot-exact-mirrors/scorecard.csv)
+and [PPO scorecard](../../../results/20261205-0213_comparison_ppo-docking-baseline-pilot/scorecard.csv).
+The [report aggregates](../../../results/20261205-0213_comparison_ppo-docking-baseline-pilot/report_comparison_metrics.csv)
+match episodes by simulator and frozen episode fingerprint. Maneuver time
+and episode-level trailer-tail cross-track RMSE are averaged over shared
+successful starts. The latency percentile pools per-step controller timings
+over all starts for each method and simulator.
 
 The compact controller montages were extracted from the labelled videos in
 `artifacts/controller_videos/`. Each montage selects the

@@ -1,0 +1,45 @@
+experiment_id: 20261205-0159_comparison_docking-baseline-pilot-exact-mirrors
+status: complete
+started: '2026-12-05T01:59:43-05:00'
+configuration: configs/experiments/20261205-0159_comparison_docking-baseline-pilot-exact-mirrors.yaml
+runtime:
+  python: 3.11.0
+  platform: macOS-15.2-arm64-arm-64bit
+  machine: arm64
+  command:
+  - /Users/nandanprince/Desktop/Autonomous Trailer reverse docking/artifacts/controller-worktree/src/trailer_docking/training/docking_baseline.py
+  - --config
+  - configs/experiments/docking_baseline_matrix_v1.yaml
+  - --purpose
+  - docking-baseline-pilot-exact-mirrors
+versions:
+  stable_baselines3: 2.9.2
+  gymnasium: 1.4.0
+  torch: 2.15.0
+  numpy: 2.4.6
+  mujoco: 3.17.0
+git:
+  commit: 272b4230faf4026c56d651c15653c501dc52812d
+  dirty: true
+  diff_sha256: ad40e7734a86d1af615f4ff95f585f98a2f2f1d38d4a2be931ee0e0cd11c3b88
+mujoco_tuning:
+  steer_link_mass: 2.0
+  steer_link_inertia: 0.05
+  steering_kp: 20000.0
+  steering_damping: 120.0
+  steering_armature: 1.0
+  steering_range_margin: 0.0
+  drive_kv: 1500.0
+  wheel_spin_damping: 0.05
+  wheel_armature: 0.05
+  wheel_contact_width: 0.02
+  hitch_damping: 5.0
+  friction_cone: elliptic
+  impedance_ratio: 10.0
+  integrator: implicitfast
+  rear_differential: true
+  scene_start_standoff: 4.0
+recovery_corridor_m: 0.1
+recovery_hold_s: 1.0
+tracking_directory: artifacts/20261205-0159_comparison_docking-baseline-pilot-exact-mirrors/trajectories
+finished: '2026-12-05T02:01:10-05:00'

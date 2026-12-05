@@ -268,6 +268,16 @@ def run_docking_test(
                     "lateral_error_m",
                     "tractor_heading_error_rad",
                     "trailer_heading_error_rad",
+                    "path_segment",
+                    "tail_x_m",
+                    "tail_y_m",
+                    "articulation_rad",
+                    "steering_angle_rad",
+                    "steering_rate_rad_s",
+                    "distance_travelled_m",
+                    "controller_time_ms",
+                    "controller_period_ms",
+                    "nmpc_solve_succeeded",
                 )
             )
         for index in range(episodes):
@@ -295,6 +305,11 @@ def run_docking_test(
             rate_squares = 0.0
             policy_seconds = 0.0
             previous = env.built.vehicle.trailer.rear_face(env.state.trailer_pose)
+            arc = resolved is not None and resolved.reference_planner in (
+                "arc_30",
+                "quarter_arc",
+            )
+            straight_length = env.reference_path.segment_lengths[0] if arc else None
             while not finished:
                 if stopping():
                     return results
@@ -308,12 +323,17 @@ def run_docking_test(
                 )
                 called = time.perf_counter()
                 action = validate_controller_action(controller.act(context))
-                policy_seconds += time.perf_counter() - called
+                elapsed = time.perf_counter() - called
+                policy_seconds += elapsed
                 observation, reward, terminated, truncated, info = env.step(action)
                 total_reward += float(reward)
                 steps += 1
                 state = env.state
+                point = env.built.vehicle.trailer.rear_face(state.trailer_pose)
+                path_length += hypot(point.x - previous.x, point.y - previous.y)
+                previous = point
                 if tracking_writer is not None:
+                    progress = env.task_env.tracking.progress
                     tracking_writer.writerow(
                         (
                             index,
@@ -325,11 +345,23 @@ def run_docking_test(
                             env.task_env.tracking.lateral_error,
                             env.task_env.tracking.tractor_heading_error,
                             env.task_env.tracking.trailer_heading_error,
+                            "arc"
+                            if straight_length is not None
+                            and progress > straight_length
+                            else "straight"
+                            if arc or len(env.reference_path.points) == 2
+                            else "",
+                            point.x,
+                            point.y,
+                            state.articulation_angle,
+                            state.steering_angle,
+                            state.steering_rate,
+                            path_length,
+                            elapsed * 1000,
+                            env.built.vehicle.timing.controller_period * 1000,
+                            getattr(controller, "last_solve_succeeded", None),
                         )
                     )
-                point = env.built.vehicle.trailer.rear_face(state.trailer_pose)
-                path_length += hypot(point.x - previous.x, point.y - previous.y)
-                previous = point
                 rate_squares += state.steering_rate**2
                 max_articulation = max(
                     max_articulation, abs(env.state.articulation_angle)

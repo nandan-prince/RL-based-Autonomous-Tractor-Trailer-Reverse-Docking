@@ -66,6 +66,7 @@ def run_controlled_comparison(
     seed: int = 0,
     max_episode_steps: int | None = 900,
     resolved: tuple[ResolvedEpisode, ...] | None = None,
+    tracking_directory: Path | None = None,
 ) -> tuple[ComparisonRun, ...]:
     """Evaluate every method/backend cell on identical resolved episodes."""
 
@@ -82,8 +83,16 @@ def run_controlled_comparison(
         raise ValueError("resolved episode count must equal episodes")
     fingerprints = tuple(item.episode_fingerprint for item in episode_set)
     runs: list[ComparisonRun] = []
+    if tracking_directory is not None:
+        tracking_directory.mkdir(parents=True, exist_ok=True)
     for backend in backends:
         for method in methods:
+            tracking_csv = None
+            if tracking_directory is not None:
+                name = f"{method.name}-{backend}.csv"
+                if Path(name).name != name:
+                    raise ValueError("method and backend must be filename labels")
+                tracking_csv = tracking_directory / name
             results = run_docking_test(
                 scenario,
                 method.policy,
@@ -93,6 +102,7 @@ def run_controlled_comparison(
                 backend=backend,
                 controller_factory=method.controller_factory,
                 resolved_episodes=episode_set,
+                tracking_csv=tracking_csv,
             )
             runs.append(
                 ComparisonRun(

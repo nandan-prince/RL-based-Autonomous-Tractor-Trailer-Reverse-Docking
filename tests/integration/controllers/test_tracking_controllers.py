@@ -1,5 +1,6 @@
 """End-to-end straight-path LQR and basic NMPC acceptance tests."""
 
+from dataclasses import replace
 from math import pi
 
 import numpy as np
@@ -74,6 +75,33 @@ def test_nmpc_produces_valid_action_and_docks() -> None:
     assert result.solve_failures == 0
     assert not result.collision and not result.jackknifed
     env.close()
+
+
+def test_nmpc_recovers_from_measured_steering_overshoot() -> None:
+    pytest.importorskip("casadi")
+    env = TrailerDockingEnv(action_mode="fixed_reverse")
+    try:
+        observation, _ = env.reset(options=_scenario(env))
+        controller = BasicNMPCController(env.vehicle)
+        limit = env.vehicle.limits.steering_angle_abs_max
+        context = ControllerContext(
+            observation,
+            replace(env.state, steering_angle=limit + 0.0005),
+            env.path,
+            env.tracking,
+            env.vehicle,
+            0,
+        )
+        action = controller.act(context)
+        assert controller.last_solve_succeeded
+        assert env.action_space.contains(action)
+        assert action[0] < 0.0
+        predicted = controller.predicted_states
+        assert predicted is not None
+        assert predicted[4, 0] == pytest.approx(limit + 0.0005)
+        assert np.max(np.abs(predicted[4, 1:])) <= limit + 1e-6
+    finally:
+        env.close()
 
 
 def test_runner_labels_controller_and_emits_rgb_frames() -> None:

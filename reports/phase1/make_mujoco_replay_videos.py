@@ -13,6 +13,7 @@ import yaml
 from numpy.typing import NDArray
 from PIL import Image, ImageDraw, ImageFont
 
+from trailer_docking.core.geometry import Bounds1D
 from trailer_docking.core.state import VehicleState
 from trailer_docking.evaluation.episodes import ResolvedEpisode, resolve_episode
 from trailer_docking.evaluation.scenarios import Scenario
@@ -153,6 +154,8 @@ def record_gymnasium(
     policy: Policy,
     episode: ResolvedEpisode,
     max_steps: int | None,
+    *,
+    landscape: bool = False,
 ) -> None:
     if path.exists():
         raise FileExistsError(f"refusing to overwrite {path}")
@@ -161,6 +164,7 @@ def record_gymnasium(
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.backends.backend_agg import FigureCanvasAgg
+    from matplotlib.patches import Rectangle
 
     from trailer_docking.visualization.topdown import TopDownView
 
@@ -183,20 +187,172 @@ def record_gymnasium(
             ),
         ).build()
     vehicle, dock = built.vehicle, built.dock
-    view = TopDownView(vehicle, dock, title=f"{title} | Seed {episode.seed} | 3x")
+    route = episode.reference_path.points
+    if landscape:
+        figure = plt.figure(figsize=(14.4, 8.1), dpi=100)
+        view = TopDownView(
+            vehicle,
+            dock,
+            axes=figure.add_axes((0.06, 0.12, 0.62, 0.75)),
+            title="Tractor-trailer close-up",
+            show_overlay=False,
+        )
+        overview = TopDownView(
+            vehicle,
+            dock,
+            axes=figure.add_axes((0.74, 0.27, 0.23, 0.53)),
+            title="Full route",
+            show_overlay=False,
+        )
+        bay = dock.geometry
+        target = bay.target_position
+        if built.task.full_rig_finish is not None:
+            depth = built.task.full_rig_finish.envelope_depth_m
+            view.axes.add_patch(
+                Rectangle(
+                    (0, -bay.interior_width / 2),
+                    depth,
+                    bay.interior_width,
+                    fill=False,
+                    edgecolor="#535e6f",
+                    linestyle="--",
+                    linewidth=1.5,
+                    zorder=5,
+                )
+            )
+            view.axes.annotate(
+                "Full-rig scoring area",
+                (depth / 2, -bay.interior_width / 2),
+                (0, -13),
+                textcoords="offset points",
+                ha="center",
+                color="#535e6f",
+                fontsize=10,
+                annotation_clip=True,
+            )
+        for panel in (view, overview):
+            panel.axes.set_xlabel("Dock frame x [m]")
+            panel.axes.set_ylabel("y [m]")
+            panel.axes.add_patch(
+                Rectangle(
+                    (0, -bay.interior_width / 2),
+                    bay.interior_depth,
+                    bay.interior_width,
+                    fill=False,
+                    edgecolor="#987400",
+                    linewidth=1.4,
+                    zorder=6,
+                )
+            )
+            panel.axes.scatter(
+                [target.x],
+                [target.y],
+                marker="x",
+                s=130,
+                linewidths=2.5,
+                c="#00652b",
+                zorder=7,
+            )
+            panel.axes.annotate(
+                "Dock target",
+                (target.x, target.y),
+                (5, 14),
+                textcoords="offset points",
+                fontsize=10,
+                weight="bold",
+                color="#00652b",
+                zorder=8,
+                bbox={
+                    "facecolor": "white",
+                    "edgecolor": "none",
+                    "alpha": 0.9,
+                    "pad": 2,
+                },
+                annotation_clip=True,
+            )
+        footprints = [
+            point
+            for state in states
+            for point in (
+                *vehicle.tractor.footprint(state.tractor_pose),
+                *vehicle.trailer.footprint(state.trailer_pose),
+            )
+        ]
+        overview_points = [*route, *footprints, target]
+        overview.set_view_bounds(
+            Bounds1D(
+                min(p.x for p in overview_points) - 2,
+                max(p.x for p in overview_points) + 2,
+            ),
+            Bounds1D(
+                min(p.y for p in overview_points) - 2,
+                max(p.y for p in overview_points) + 2,
+            ),
+        )
+        direction = "Mirrored" if route[-1].y < target.y else "Original"
+        figure.text(
+            0.06,
+            0.95,
+            f"Gymnasium 2D · PPO · {direction} approach",
+            fontsize=20,
+            weight="bold",
+        )
+        figure.text(
+            0.06, 0.91, f"Validation seed {episode.seed} · 3x playback", fontsize=11
+        )
+        telemetry = figure.text(0.74, 0.23, "", va="top", fontsize=12, linespacing=1.5)
+        panels = (view, overview)
+    else:
+        view = TopDownView(vehicle, dock, title=f"{title} | Seed {episode.seed} | 3x")
+        panels = (view,)
+
     canvas = FigureCanvasAgg(view.figure)
-    view.set_route(episode.reference_path.points)
-    view.set_obstacles(built.obstacles)
+    for panel in panels:
+        panel.set_route(route)
+        panel.set_obstacles(built.obstacles)
+
+    def draw_frame(state: VehicleState, note: str) -> NDArray[np.uint8]:
+        if landscape:
+            tail = vehicle.trailer.rear_face(state.trailer_pose)
+            rig = [
+                *vehicle.tractor.footprint(state.tractor_pose),
+                *vehicle.trailer.footprint(state.trailer_pose),
+            ]
+            if abs(tail.x - target.x) <= 5 and abs(tail.y - target.y) <= 3:
+                rig.append(target)
+            left, right = min(p.x for p in rig), max(p.x for p in rig)
+            bottom, top = min(p.y for p in rig), max(p.y for p in rig)
+            width = max(13.0, right - left + 3.0, (top - bottom + 2.0) * 1.45)
+            half_height = width / 2.9
+            cx, cy = (left + right) / 2, (bottom + top) / 2
+            view.set_view_bounds(
+                Bounds1D(cx - width / 2, cx + width / 2),
+                Bounds1D(cy - half_height, cy + half_height),
+            )
+            distance = np.hypot(tail.x - target.x, tail.y - target.y)
+            telemetry.set_text(
+                f"{note}\nTime  {state.simulation_time:.1f} s\n"
+                f"Tail to target  {distance:.2f} m"
+            )
+        for panel in panels:
+            panel.update(state, note=note)
+        canvas.draw()
+        return np.asarray(canvas.buffer_rgba())[:, :, :3]
+
     dt = vehicle.timing.controller_period
     try:
         with MP4Recorder(path, fps=3.0 / (FRAME_INTERVAL * dt)) as recorder:
             for state in states[:-1:FRAME_INTERVAL]:
-                view.update(state, note="PPO reversing")
-                canvas.draw()
-                recorder.append(np.asarray(canvas.buffer_rgba())[:, :, :3])
-            view.update(states[-1], note="Docked" if result.success else result.outcome)
-            canvas.draw()
-            recorder.append(np.asarray(canvas.buffer_rgba())[:, :, :3])
+                recorder.append(draw_frame(state, "Reversing"))
+            note = (
+                "Full rig docked"
+                if result.diagnostics is not None
+                and result.diagnostics.full_rig_success
+                else "Trailer docked"
+                if result.success
+                else result.outcome.replace("_", " ").capitalize()
+            )
+            recorder.append(draw_frame(states[-1], note))
             recorder.hold_last(2.0)
             print(
                 f"{path}: {result.outcome}, {result.steps} steps,"
@@ -213,6 +369,11 @@ def main(argv: Sequence[str] | None = None) -> None:
     )
     parser.add_argument("--bundle", type=Path, help="replay a portable PPO model")
     parser.add_argument("--backend", choices=("2d", "3d"), default="3d")
+    parser.add_argument(
+        "--landscape",
+        action="store_true",
+        help="use a close-up and route overview for 2D",
+    )
     parser.add_argument("--seed", type=int, default=100000, help="bundle replay start")
     parser.add_argument("--output", type=Path, help="bundle replay MP4 destination")
     parser.add_argument(
@@ -224,6 +385,8 @@ def main(argv: Sequence[str] | None = None) -> None:
     if arguments.bundle is not None:
         if arguments.output is None:
             parser.error("--bundle requires --output")
+        if arguments.landscape and arguments.backend != "2d":
+            parser.error("--landscape requires --backend 2d")
         bundle = load_bundle(arguments.bundle)
         record_bundle = record_gymnasium if arguments.backend == "2d" else record
         simulator = "Gymnasium 2D" if arguments.backend == "2d" else "MuJoCo"
@@ -234,6 +397,7 @@ def main(argv: Sequence[str] | None = None) -> None:
             bundle.load_policy(),
             resolve_episode(bundle.scenario, arguments.seed),
             bundle.max_episode_steps,
+            **({"landscape": True} if arguments.landscape else {}),
         )
         return
     output = arguments.output_dir

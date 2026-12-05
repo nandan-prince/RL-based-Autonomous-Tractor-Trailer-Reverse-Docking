@@ -1,0 +1,93 @@
+{
+  "experiment_id": "20261204-2024_ppo_arc30-full-rig-finish-campaign",
+  "status": "finished",
+  "runs_requested": 1,
+  "runs_recorded": 1,
+  "runs_finished": 1,
+  "best_run": {
+    "run": 1,
+    "seed": 0,
+    "experiment_id": "20261204-2024_ppo_arc30-full-rig-finish-run-1-of-1",
+    "status": "finished",
+    "error": null,
+    "timesteps": 250880,
+    "episodes": 289,
+    "checkpoint_path": "artifacts/20261204-2024_ppo_arc30-full-rig-finish-run-1-of-1/checkpoints/policy_final.zip",
+    "evaluation": [
+      {
+        "episodes": 20,
+        "success_rate": 0.15,
+        "collision_rate": 0.0,
+        "jackknife_rate": 0.0,
+        "mean_total_reward": 105.79145459063116,
+        "mean_abs_lateral_error": 0.06988556705874335,
+        "mean_abs_longitudinal_error": 1.920066184596918,
+        "mean_abs_yaw_error": 0.03075969720712718,
+        "max_abs_articulation": 0.5346131567607841,
+        "mean_maneuver_time": 88.81999999999945,
+        "mean_path_length": 17.395012343485384,
+        "mean_steering_rate_rms": 0.20531204542002204,
+        "mean_policy_time_ms": 0.07482369027852323,
+        "solve_failures": 0,
+        "outcome_out_of_bounds": 17,
+        "outcome_success": 3,
+        "diagnostic_episodes": 20,
+        "median_final_dock_distance_m": 2.243046306768951,
+        "aligned_within_1_m": 20,
+        "drifted_episodes": 0,
+        "recovered_episodes": 0,
+        "full_rig_successes": 2,
+        "full_rig_success_rate": 0.1,
+        "backend": "2d",
+        "seed": 100000,
+        "complete": true,
+        "tracking_csv": "artifacts/20261204-2024_ppo_arc30-full-rig-finish-campaign/tracking_run1_2d.csv"
+      }
+    ],
+    "evaluation_error": null
+  },
+  "runs": [
+    {
+      "run": 1,
+      "seed": 0,
+      "experiment_id": "20261204-2024_ppo_arc30-full-rig-finish-run-1-of-1",
+      "status": "finished",
+      "error": null,
+      "timesteps": 250880,
+      "episodes": 289,
+      "checkpoint_path": "artifacts/20261204-2024_ppo_arc30-full-rig-finish-run-1-of-1/checkpoints/policy_final.zip",
+      "evaluation": [
+        {
+          "episodes": 20,
+          "success_rate": 0.15,
+          "collision_rate": 0.0,
+          "jackknife_rate": 0.0,
+          "mean_total_reward": 105.79145459063116,
+          "mean_abs_lateral_error": 0.06988556705874335,
+          "mean_abs_longitudinal_error": 1.920066184596918,
+          "mean_abs_yaw_error": 0.03075969720712718,
+          "max_abs_articulation": 0.5346131567607841,
+          "mean_maneuver_time": 88.81999999999945,
+          "mean_path_length": 17.395012343485384,
+          "mean_steering_rate_rms": 0.20531204542002204,
+          "mean_policy_time_ms": 0.07482369027852323,
+          "solve_failures": 0,
+          "outcome_out_of_bounds": 17,
+          "outcome_success": 3,
+          "diagnostic_episodes": 20,
+          "median_final_dock_distance_m": 2.243046306768951,
+          "aligned_within_1_m": 20,
+          "drifted_episodes": 0,
+          "recovered_episodes": 0,
+          "full_rig_successes": 2,
+          "full_rig_success_rate": 0.1,
+          "backend": "2d",
+          "seed": 100000,
+          "complete": true,
+          "tracking_csv": "artifacts/20261204-2024_ppo_arc30-full-rig-finish-campaign/tracking_run1_2d.csv"
+        }
+      ],
+      "evaluation_error": null
+    }
+  ]
+}

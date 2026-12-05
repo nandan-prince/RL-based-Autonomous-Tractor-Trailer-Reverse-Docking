@@ -48,6 +48,8 @@ class TopDownView:
         dock: DockConfiguration | None = None,
         *,
         title: str | None = None,
+        axes: Any = None,
+        show_overlay: bool = True,
     ) -> None:
         import matplotlib.pyplot as plt
         from matplotlib.patches import Polygon, Rectangle
@@ -59,7 +61,10 @@ class TopDownView:
             and dock.geometry.specification_id == "service-center-dock-v1"
         )
         self._polygon = Polygon
-        self.figure, self.axes = plt.subplots(figsize=(11, 5.5))
+        if axes is None:
+            self.figure, self.axes = plt.subplots(figsize=(11, 5.5))
+        else:
+            self.axes, self.figure = axes, axes.get_figure()
         self.axes.set_aspect("equal", adjustable="box")
         self.axes.set_xlabel(
             "x [m]  (along service-center building)"
@@ -288,7 +293,9 @@ class TopDownView:
             self.figure.set_size_inches(12.0, 8.0)
             self._readout.set_position((0.99, 0.98))
             self._readout.set_horizontalalignment("right")
-        self.axes.legend(loc="lower right", fontsize=7, ncol=2)
+        self._readout.set_visible(show_overlay)
+        if show_overlay:
+            self.axes.legend(loc="lower right", fontsize=7, ncol=2)
         self._limits_set = False
 
     def set_view_bounds(self, x_bounds: Bounds1D, y_bounds: Bounds1D) -> None:

@@ -49,8 +49,13 @@ starts, while later training degraded performance. On a sharper approach,
 the policy learned to follow the curved segment but drifted on the straight
 leg into the bay. Reward variants that discounted off-path progress and
 rewarded lateral-error correction did not resolve the final alignment
-problem in the tested runs. In a transfer pilot, the selected gentle-curve
-policy docked successfully in MuJoCo without retraining. The results
+problem in the tested runs. A subsequent two-direction fine-tune produced
+an intermediate checkpoint that docked and aligned the full rig from both
+approach directions on validation starts. The final checkpoint lost its
+reflected-side docking behavior. In the paired open-bay pilot, NMPC
+docked more often and PPO computed steering actions faster. The selected
+gentle-curve policy
+also docked successfully in MuJoCo without retraining. The results
 identify final alignment and stability across checkpoints as priorities
 for further evaluation.
 \end{abstract}
@@ -623,6 +628,110 @@ the near-dock scoring region while aligned. All 20 exited the workspace.
 Only the combined condition was evaluated at the longer budget, so
 this replay does not isolate the effect of either reward term.
 
+\subsection{Two-direction short-arc docking}
+We fine-tuned a single PPO policy on both directions of the $30^\circ$
+approach in the 2D open bay. Each training episode reflected the
+initial pose and corresponding path across the dock centerline with
+probability 0.5. The fixed reverse speed, steering-rate action, and
+path observations were kept. The reward retained the trailer docking
+bonus and added alignment shaping near the target and an extra bonus
+for full-rig containment. A full-rig finish requires both bodies inside
+an $8\,\mathrm{m}$ scoring envelope at the original bay width and
+clearance, with tractor heading error and hitch articulation each
+within $3^\circ$.
+
+Before the one-million-step continuation, the initialization docked on
+all 20 original-side validation starts and on none of the 20 reflected
+starts. We screened 51 checkpoints from the continuation for full-rig
+finishes on the same 20 reflected starts, breaking ties by trailer
+docks. At 240,000 additional steps, the selected checkpoint achieved
+19 trailer docks and 16 full-rig finishes on the reflected side. It
+also achieved 20 trailer docks and eight full-rig finishes on the
+original side. A recorded Gymnasium replay on reflected seed 200003
+shows a full-rig finish after $79.3\,\mathrm{s}$ of simulated time.
+The final checkpoint exited the workspace on all 20 reflected starts
+while retaining all 20 original-side docks. These results show
+two-direction docking on the examined validation set and sensitivity
+to checkpoint selection.
+
+\subsection{Paired PPO--NMPC comparison and lateral-offset sensitivity}
+We replayed the final quarter-circle PPO checkpoint and the fixed-speed
+NMPC baseline on the same ten open-bay starts in each simulator. Each
+of five reference routes had one nominal start and one start displaced
+$0.35\,\mathrm{m}$ normal to the reference at reset. The reference,
+vehicle heading, articulation, command limits, and docking tolerances
+were identical within each pair. The comparison uses a fixed reverse
+speed and steering-rate input for both controllers.
+
+We report trailer docking and full-rig finishes, trailer-tail cross-track
+RMSE, simulated maneuver time, and online controller latency. The
+docking and tracking measures follow the evaluation emphasis of
+Yan et al.\ \cite{yan2024trajectory}. Cross-track RMSE and measured
+controller latency address tracking accuracy and real-time computation,
+as in the reverse-maneuver evaluation of
+Moradi and Mehrandezh~\cite{moradi2022nmpc}. Maneuver time and cross-track
+RMSE are compared only on starts where both controllers docked.
+For tracking, we compute RMSE within each episode and average those
+values across the matched starts. Controller latency is the 95th
+percentile across all control calls in each plant and method, measured
+headlessly on the same machine.
+
+\begin{table}[t]
+  \centering
+  \caption{Trailer docking by route. Each cell gives nominal/offset
+    success, with one replay per start condition.}
+  \label{tab:paired-docking-routes}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Gymnasium} & \multicolumn{2}{c}{MuJoCo} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    Route & NMPC & PPO & NMPC & PPO \\
+    \midrule
+    Straight                & 1/1 & 1/0 & 1/1 & 1/0 \\
+    $30^\circ$ original     & 1/1 & 1/1 & 1/1 & 1/1 \\
+    $30^\circ$ mirrored     & 1/1 & 1/1 & 1/1 & 1/0 \\
+    $90^\circ$ original     & 1/1 & 1/1 & 1/1 & 1/1 \\
+    $90^\circ$ mirrored     & 1/1 & 0/0 & 1/1 & 0/0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Paired pilot scorecard. Tracking and maneuver time use seven
+    shared successful starts in 2D and six in 3D. Docking counts and
+    latency use all ten starts per method and simulator.}
+  \label{tab:paired-docking-metrics}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{llrrrrr}
+    \toprule
+    Plant & Method & Docks & Full rig & RMSE & Time & p95 \\
+    & & & & [cm] & [s] & [ms] \\
+    \midrule
+    2D & NMPC & 10/10 & 5/10 & 10.6 & 92.8 & 4.67 \\
+    2D & PPO  &  7/10 & 4/10 & 11.5 & 91.6 & 0.09 \\
+    3D & NMPC & 10/10 & 5/10 &  9.7 & 95.0 & 4.79 \\
+    3D & PPO  &  6/10 & 3/10 & 10.5 & 93.8 & 0.12 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+NMPC docked on every tested start and had lower mean tracking RMSE
+on the shared successful starts in both plants.
+PPO computed actions faster and completed those shared maneuvers
+about $1.2\,\mathrm{s}$ sooner on average. Both methods stayed within
+the $100\,\mathrm{ms}$ control period throughout the pilot. PPO missed
+the straight offset start and both mirrored $90^\circ$ starts in
+both plants, plus the mirrored $30^\circ$ offset start in MuJoCo.
+All seven PPO failures were workspace exits.
+This open-bay comparison uses one replay per condition and measures
+sensitivity to lateral offset for these fixed controllers. The
+observation-input ablation and the larger held-out comparison
+remain to be evaluated.
+
 \subsection{MuJoCo transfer pilot}
 
 The same trained policy can be evaluated on MuJoCo using the shared
@@ -680,7 +789,8 @@ contact-constrained maneuvers remains to be evaluated.
     Reliable perturbed-start PPO docking & \planned \\
     Gentle-curve PPO transfer pilot & \completed \\
     Broader MuJoCo event parity and transfer & \ongoing \\
-    Formal comparative experiments/ablations & \planned \\
+    Paired PPO--NMPC open-bay pilot & \completed \\
+    Held-out comparison and input ablation & \planned \\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -712,18 +822,24 @@ The next 2D experiments will target alignment and recovery on the straight
 final leg, then evaluate LQR, NMPC, and PPO on identical held-out straight
 and curved routes with perturbed starts. The path-observation comparison
 will use a feasible episode limit, matched training budgets, and multiple
-training seeds. Paired curved-path NMPC evaluation and broader MuJoCo
-tests of contact, task events, and controller transfer remain pending.
+training seeds. Broader MuJoCo tests of contact, task events, and
+controller transfer remain pending.
 
 \section{Conclusion}
 
 Phase 2 used the validated Phase 1 simulation and baseline controllers to
 train and evaluate a trajectory-aware PPO policy. The selected gentle-curve
 checkpoint docked on 15 of 20 nearby validation starts. On the more
-demanding $30^\circ$ route, PPO learned to track the turn, while final
-alignment remained unreliable. The reward experiments quantified that
-gap: the matched recovery comparison produced no docks, and later
-checkpoints could perform worse than intermediate ones.
+demanding $30^\circ$ route, the matched recovery comparison produced
+no docks, while a later two-direction fine-tune yielded an intermediate
+checkpoint that docked from both sides and achieved full-rig alignment
+on a subset of the fixed validation starts. The final checkpoint lost
+the reflected-side docking performance, so the observed gains remain
+sensitive to checkpoint selection.
+
+Across the paired open-bay starts, NMPC docked more reliably in both
+simulators. PPO had lower online latency and shorter mean maneuver time
+on the shared successful starts.
 
 These results establish an experimental baseline for the remaining work:
 improving the straight final approach, measuring the contribution of path

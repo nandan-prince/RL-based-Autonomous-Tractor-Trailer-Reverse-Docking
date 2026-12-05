@@ -1,0 +1,5 @@
+specification_id: docking-ppo-baseline-matrix-v1
+matrix: configs/experiments/docking_baseline_matrix_v1.yaml
+purpose: ppo-docking-baseline-pilot
+methods: [ppo]
+policy: artifacts/20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1/checkpoints/policy_final.zip

@@ -14,11 +14,13 @@ import random
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from hashlib import sha256
+from math import cos, isfinite, sin
 from typing import Any
 
 from trailer_docking.core.state import Point2D, Pose2D
 from trailer_docking.evaluation.scenarios import (
     Scenario,
+    assembled_start,
     sample_reference_planner,
     sample_start,
 )
@@ -50,6 +52,13 @@ class ResolvedEpisode:
             "steering_angle": self.steering_angle,
             "reference_path": self.reference_path,
         }
+
+    def with_tractor_pose(self, pose: Pose2D, *, trailer_yaw: float) -> ResolvedEpisode:
+        """Move the rig while preserving the resolved reference and geometry."""
+        moved = replace(self, tractor_pose=pose, trailer_yaw=trailer_yaw)
+        content = moved.to_dict()
+        del content["episode_fingerprint"]
+        return replace(moved, episode_fingerprint=_fingerprint(content))
 
     def to_dict(self) -> dict[str, Any]:
         """Return a JSON/YAML-compatible, provenance-preserving mapping."""
@@ -118,7 +127,9 @@ def _fingerprint(content: dict[str, Any]) -> str:
     return sha256(serialized.encode("utf-8")).hexdigest()
 
 
-def resolve_episode(scenario: Scenario, seed: int) -> ResolvedEpisode:
+def resolve_episode(
+    scenario: Scenario, seed: int, *, mirror_start: bool | None = None
+) -> ResolvedEpisode:
     """Draw and freeze one episode using the environment's canonical RNG order.
 
     Trailer length is drawn before the initial pose, matching
@@ -136,15 +147,11 @@ def resolve_episode(scenario: Scenario, seed: int) -> ResolvedEpisode:
         length = rng.uniform(*bounds)
         episode_scenario = replace(
             scenario,
-            overrides=replace(
-                scenario.overrides, trailer_hitch_to_axle=length
-            ),
-            randomization=replace(
-                scenario.randomization, trailer_hitch_to_axle=None
-            ),
+            overrides=replace(scenario.overrides, trailer_hitch_to_axle=length),
+            randomization=replace(scenario.randomization, trailer_hitch_to_axle=None),
         )
     built = episode_scenario.build()
-    tractor_pose, trailer_yaw = sample_start(scenario, built, rng)
+    tractor_pose, trailer_yaw = sample_start(scenario, built, rng, mirror=mirror_start)
     steering_angle = 0.0
     state = KinematicSimulator(built.vehicle).reset(
         tractor_pose, trailer_yaw, steering_angle=steering_angle
@@ -188,3 +195,31 @@ def resolve_episodes(
     if episodes < 1:
         raise ValueError("episodes must be at least 1")
     return tuple(resolve_episode(scenario, seed + index) for index in range(episodes))
+
+
+def resolve_tracking_pair(
+    scenario: Scenario, seed: int, lateral_offset: float, *, mirror_start: bool = False
+) -> tuple[ResolvedEpisode, ResolvedEpisode]:
+    """Freeze the reference, align to its start, and translate the intact rig."""
+    if not isfinite(lateral_offset) or lateral_offset == 0.0:
+        raise ValueError("lateral_offset must be finite and nonzero")
+    episode = resolve_episode(scenario, seed, mirror_start=mirror_start)
+    path = episode.reference_path
+    start = path.sample(path.length)
+    articulation = episode.tractor_pose.yaw - episode.trailer_yaw
+    fixed = replace(
+        scenario,
+        overrides=replace(
+            scenario.overrides, trailer_hitch_to_axle=episode.trailer_hitch_to_axle
+        ),
+        randomization=replace(scenario.randomization, trailer_hitch_to_axle=None),
+    )
+    geometry = fixed.build().vehicle.geometry
+    pose, yaw = assembled_start(geometry, start.point, start.heading, articulation)
+    nominal = episode.with_tractor_pose(pose, trailer_yaw=yaw)
+    offset_pose = Pose2D(
+        pose.x - lateral_offset * sin(start.heading),
+        pose.y + lateral_offset * cos(start.heading),
+        pose.yaw,
+    )
+    return nominal, nominal.with_tractor_pose(offset_pose, trailer_yaw=yaw)

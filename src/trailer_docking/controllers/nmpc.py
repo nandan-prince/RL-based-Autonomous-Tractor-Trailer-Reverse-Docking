@@ -153,9 +153,7 @@ class BasicNMPCController:
             state + timestep * second / 2.0, steering_rate
         )
         fourth = self._continuous_dynamics(state + timestep * third, steering_rate)
-        return state + timestep * (
-            first + 2.0 * second + 2.0 * third + fourth
-        ) / 6.0
+        return state + timestep * (first + 2.0 * second + 2.0 * third + fourth) / 6.0
 
     def _docking_point(self, state: Any) -> tuple[Any, Any]:
         tractor = self.vehicle.tractor
@@ -179,9 +177,7 @@ class BasicNMPCController:
     def _stage_cost(self, state: Any, reference: Any, multiplier: float) -> Any:
         config = self.configuration
         docking_x, docking_y = self._docking_point(state)
-        position = (docking_x - reference[0]) ** 2 + (
-            docking_y - reference[1]
-        ) ** 2
+        position = (docking_x - reference[0]) ** 2 + (docking_y - reference[1]) ** 2
         trailer_heading = 2.0 * (1.0 - ca.cos(state[3] - reference[2]))
         tractor_heading = 2.0 * (1.0 - ca.cos(state[2] - reference[2]))
         articulation = 2.0 * (1.0 - ca.cos(state[2] - state[3]))
@@ -206,8 +202,11 @@ class BasicNMPCController:
         steering_limit = self.vehicle.limits.steering_angle_abs_max
         rate_limit = self.vehicle.limits.steering_rate_abs_max
         articulation_limit = self.vehicle.limits.articulation_hard_abs_max
+        # The measured initial angle is already fixed. A physical servo can
+        # overshoot slightly at the limit, so require the first commanded step
+        # to bring it within bounds instead of making the problem infeasible.
         optimizer.subject_to(
-            optimizer.bounded(-steering_limit, states[4, :], steering_limit)
+            optimizer.bounded(-steering_limit, states[4, 1:], steering_limit)
         )
         optimizer.subject_to(optimizer.bounded(-rate_limit, controls, rate_limit))
         optimizer.subject_to(
@@ -221,12 +220,9 @@ class BasicNMPCController:
         objective: Any = 0.0
         for index in range(horizon):
             optimizer.subject_to(
-                states[:, index + 1]
-                == self._rk4(states[:, index], controls[0, index])
+                states[:, index + 1] == self._rk4(states[:, index], controls[0, index])
             )
-            objective += self._stage_cost(
-                states[:, index], references[:, index], 1.0
-            )
+            objective += self._stage_cost(states[:, index], references[:, index], 1.0)
             objective += config.steering_rate_weight * controls[0, index] ** 2
         objective += self._stage_cost(
             states[:, horizon],

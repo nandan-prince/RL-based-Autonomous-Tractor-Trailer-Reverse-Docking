@@ -1,5 +1,87 @@
 \section{Results}
 
+\subsection{Paired PPO--NMPC comparison and lateral-offset sensitivity}
+We replayed the final quarter-circle PPO checkpoint and the fixed-speed
+NMPC baseline on the same ten open-bay starts in each simulator. Each
+of five reference routes had one nominal start and one start displaced
+$0.35\,\mathrm{m}$ normal to the reference at reset. The reference,
+vehicle heading, articulation, command limits, and docking tolerances
+were identical within each pair. The comparison uses a fixed reverse
+speed and steering-rate input for both controllers.
+
+We report trailer docking and full-rig finishes, trailer-tail cross-track
+RMSE, simulated maneuver time, and online controller latency. The
+docking and tracking measures follow the evaluation emphasis of
+Yan et al.\ \cite{yan2024trajectory}. Cross-track RMSE and measured
+controller latency address tracking accuracy and real-time computation,
+as in the reverse-maneuver evaluation of
+Moradi and Mehrandezh~\cite{moradi2022nmpc}. Maneuver time and cross-track
+RMSE are compared only on starts where both controllers docked.
+For tracking, we compute RMSE within each episode and average those
+values across the matched starts. Controller latency is the 95th
+percentile across all control calls in each plant and method, measured
+headlessly on the same machine.
+
+\begin{table}[t]
+  \centering
+  \caption{Trailer docking by route. Each cell gives nominal/offset
+    success, with one replay per start condition.}
+  \label{tab:paired-docking-routes}
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrr}
+    \toprule
+    & \multicolumn{2}{c}{Gymnasium} & \multicolumn{2}{c}{MuJoCo} \\
+    \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+    Route & NMPC & PPO & NMPC & PPO \\
+    \midrule
+    Straight                & 1/1 & 1/0 & 1/1 & 1/0 \\
+    $30^\circ$ original     & 1/1 & 1/1 & 1/1 & 1/1 \\
+    $30^\circ$ mirrored     & 1/1 & 1/1 & 1/1 & 1/0 \\
+    $90^\circ$ original     & 1/1 & 1/1 & 1/1 & 1/1 \\
+    $90^\circ$ mirrored     & 1/1 & 0/0 & 1/1 & 0/0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[t]
+  \centering
+  \caption{Paired pilot scorecard. Tracking and maneuver time use seven
+    shared successful starts in 2D and six in 3D. Docking counts and
+    latency use all ten starts per method and simulator.}
+  \label{tab:paired-docking-metrics}
+  \small
+  \setlength{\tabcolsep}{3pt}
+  \begin{tabular}{llrrrrr}
+    \toprule
+    Plant & Method & Docks & Full rig & RMSE & Time & p95 \\
+    & & & & [cm] & [s] & [ms] \\
+    \midrule
+    2D & NMPC & 10/10 & 5/10 & 10.6 & 92.8 & 4.67 \\
+    2D & PPO  &  7/10 & 4/10 & 11.5 & 91.6 & 0.09 \\
+    3D & NMPC & 10/10 & 5/10 &  9.7 & 95.0 & 4.79 \\
+    3D & PPO  &  6/10 & 3/10 & 10.5 & 93.8 & 0.12 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+NMPC docked on every tested start and had lower mean tracking RMSE
+on the shared successful starts in both plants.
+PPO computed actions faster and completed those shared maneuvers
+about $1.2\,\mathrm{s}$ sooner on average. Both methods stayed within
+the $100\,\mathrm{ms}$ control period throughout the pilot. PPO missed
+the straight offset start and both mirrored $90^\circ$ starts in
+both plants, plus the mirrored $30^\circ$ offset start in MuJoCo.
+All seven PPO failures were workspace exits.
+This open-bay comparison uses one replay per condition and measures
+sensitivity to lateral offset for these fixed controllers. The
+observation-input ablation and the larger held-out comparison
+remain to be evaluated.
+
+The paired comparison uses
+\path{20261205-0159_comparison_docking-baseline-pilot-exact-mirrors}
+and \path{20261205-0213_comparison_ppo-docking-baseline-pilot}.
+
 Exploratory PPO results are available for the aligned 2D open-bay condition
 (campaign \texttt{20261125-2331\_ppo\_ppo-ui-campaign}). Seed 0 completed
 200,704 environment steps with 10 successes in 416 sampled training episodes.
@@ -143,6 +225,102 @@ At 1.70 million steps the policy docked on none of the same Gymnasium
 starts, while the 1.94 million-step checkpoint docked on the same
 17 starts in both plants. The results describe checkpoint sensitivity
 and zero-shot transfer for one open-bay scenario and training seed.
+
+The proximity run was stopped after 6,054,673 environment steps. Seven
+consecutive trailing windows of 50 training episodes recorded all docks
+between 5.951 and 5.956 million steps. The closest saved checkpoint
+preceding those windows, at 5.94 million steps, docked on all 20 nearby
+validation starts in both simulators. The 5.96 million-step checkpoint
+docked on 19 starts in Gymnasium and 16 in MuJoCo. The 5.98 million-step
+checkpoint docked on none of the Gymnasium starts. These post hoc
+replays were used to select the 5.94 million-step weights for the full-rig
+finish experiment. Applying the full-rig criterion to the same
+initialization produced zero full-rig finishes in either simulator
+despite docking on all 20 starts. Median absolute final tractor
+heading error was $5.79^\circ$ in Gymnasium and $6.00^\circ$ in MuJoCo.
+These replays establish the starting performance before fine-tuning.
+
+For an exploratory route-transfer test, the 220,000-step full-rig
+fine-tuned checkpoint from
+\path{20261204-2024_ppo_arc30-full-rig-finish-run-1-of-1}
+was evaluated in Gymnasium on 20 one-sided quarter-circle starts
+with the same observation, action, and full-rig scoring configuration.
+All 20 episodes jackknifed after 116 control steps, before entering
+the straight approach. The median closest distance to the dock was
+$21.67\,\mathrm{m}$. This comparison changes the approach arc and the
+initial pose distribution together, so it measures transfer to the new
+scenario as a whole.
+
+To isolate turn direction, we also reflected the original 20
+$30^\circ$ validation paths and their initial poses across the dock
+centerline. The same checkpoint docked on all 20 original starts, but
+jackknifed on all 20 reflected starts. The median closest distance on
+the reflected starts was $9.47\,\mathrm{m}$. This paired test shows
+direction sensitivity for the selected checkpoint.
+
+On the separate balanced validation set for the two-direction
+fine-tune, the same initialization docked on all 20 original-side
+starts, including 11 full-rig finishes, and jackknifed on all 20
+mirrored-side starts. This set is fixed for evaluating the new
+checkpoints against their initialization.
+
+After two-direction fine-tuning
+(\path{20261204-2101_ppo_arc30-full-rig-mirrored-run-1-of-1}),
+the final policy retained 20 original-side docks and 11 full-rig
+finishes. On the mirrored side, the median closest distance decreased
+from $9.49\,\mathrm{m}$ to $1.84\,\mathrm{m}$. No mirrored start
+docked: 14 jackknifed and six exited the workspace. At four sampled
+intermediate checkpoints (60,000, 120,000, 200,000, and 240,000 steps),
+no mirrored starts docked. At 120,000 steps, all original-side replays
+exited the workspace. The run improved the mirrored approach and showed
+substantial checkpoint variation on the original side.
+
+A continuation for one million requested environment steps
+(\path{20261204-2111_ppo_arc30-full-rig-mirrored-run-1-of-1})
+was initialized from the final two-direction policy. In a post hoc
+review of 51 saved checkpoints on the 20 mirrored validation starts,
+the 240,000-step checkpoint achieved 19 trailer docks and 16 full-rig
+finishes. On the 20 original-side starts it achieved 20 trailer docks
+and eight full-rig finishes. The final checkpoint produced no docks
+on the mirrored side and 20 on the original side, including 10
+full-rig finishes. The intermediate checkpoint demonstrates learning
+in both directions on this validation set, with the mirrored behavior
+regressing by the end of training. A recorded Gymnasium replay of
+the selected checkpoint on mirrored validation seed 200003 shows
+a full-rig finish in $79.3\,\mathrm{s}$ of simulated time.
+
+Before training on the quarter-circle routes, the selected
+short-arc checkpoint docked on 12 of 20 original-side
+$90^\circ$ validation starts and jackknifed on all 20 reflected
+starts. It recorded no full-rig finishes on either side. These
+initialization replays provide a baseline for the new fine-tune.
+The trajectory LQR achieved full-rig finishes on all 40 matched
+starts, with a longest maneuver of 1,399 steps, establishing
+feasibility within the 2,000-step cap for this validation set.
+
+The quarter-circle fine-tune
+(\path{20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1})
+produced 24 trailer docks and 14 full-rig finishes in the last 50
+sampled training episodes pooled across directions. In deterministic
+replay, the final checkpoint docked on all 20 original-side validation
+starts, with 18 full-rig finishes. Median episode-level mean absolute
+lateral error on the arc was $0.119\,\mathrm{m}$ on that side. On the
+reflected starts, median closest distance to the dock decreased from
+$6.24\,\mathrm{m}$ at initialization to $0.27\,\mathrm{m}$, and
+median arc tracking error decreased from $0.349\,\mathrm{m}$ to
+$0.075\,\mathrm{m}$. All 20 reflected replays exited the workspace
+without docking at the final checkpoint. The same reflected outcomes
+were observed at eight sampled intermediate checkpoints between
+400,000 and 980,000 additional steps.
+
+To check retention after quarter-circle fine-tuning, we evaluated the
+final $90^\circ$ checkpoint on the original balanced set of 40
+$30^\circ$ validation starts without further updates. It docked on
+all 40 starts in both Gymnasium and MuJoCo. Full-rig finishes on the
+original and reflected sides were 20/20 and 11/20 in Gymnasium and
+17/20 and 12/20 in MuJoCo. The $30^\circ$ route family was used before
+the quarter-circle fine-tune, so the results measure retention on
+previously trained approach geometry.
 
 A weights-only warm start from the final aligned policy was trained on
 small lateral and heading offsets against a straight centerline in the
