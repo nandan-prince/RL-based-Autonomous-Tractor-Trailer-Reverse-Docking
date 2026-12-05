@@ -12,7 +12,7 @@ nmpc_speed_weight: 600 (rows named nmpc-w2 used 2)
 git:
   commit: 5e1b17005c25dab6d1fc0bc2798f352bb2a4e371
   dirty: true
-  note: run on the working tree later committed on chris/maneuver-improvements
+  note: run on the working tree later committed as 31f55ce on chris/maneuver-obstacle-reward
 policies: local checkpoints under the ignored runs/improve1/ (not tracked)
 metrics_path: metrics.csv
 metrics_sha256: 4ccf90b2fdf29549bfd05698aac06fa9b237f285d448d0e4de4435ef1825d944

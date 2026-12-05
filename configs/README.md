@@ -29,8 +29,7 @@ constants embedded in simulator or controller code.
   full-size vehicle: A is the baseline tracking reward, B adds obstacle
   clearance and soft-articulation penalties, C adds direction, speed-smoothness
   and improvement terms to B, and D is B with weaker path-shaping and stronger
-  time and success terms. `scenarios/yard_maneuver_train_*_v1.yaml` hold six
-  training obstacle layouts and `scenarios/yard_maneuver_heldout_*_v1.yaml`
+  time and success terms. `scenarios/yard_maneuver_train_*_v1.yaml` hold six training obstacle layouts (twenty for variants N and Q, twenty-four for S, which also has `val` and `test` files with separate layouts and wide start headings; see D-030) and `scenarios/yard_maneuver_heldout_*_v1.yaml`
   four different evaluation layouts. Variants E-H bound the lateral penalty
   and rebalance progress, time and failure terms; I and J strengthen lateral
   and heading shaping; K, L and M repeat E, I and I-plus-improvement-terms
@@ -40,6 +39,10 @@ constants embedded in simulator or controller code.
   Later variants: N is L with twenty training layouts; P is L without
   range readings or the clearance penalty; Q is P with the twenty layouts;
   R is P with a stall penalty (a refuted hypothesis, kept for the record).
+  T is S with a stall penalty, with staged training files `t1`, `t2`, `t`;
+  U is Q with a randomized trailer length and measurement noise; V removes
+  route information from the observation (D-033). The S test file has
+  been run once and is spent (D-030 addendum).
   `yard_maneuver_gen_*` are evaluation-only zero-shot tests (new layouts,
   shorter and longer trailer, narrower bay, wider starts); never train on
   them.

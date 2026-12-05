@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from dataclasses import replace
 from math import degrees, exp, hypot, radians
 from pathlib import Path
 from typing import Any, Literal, cast
@@ -36,8 +37,10 @@ from trailer_docking.environments.rewards import (
     lateral_deviation_cost,
 )
 from trailer_docking.environments.task import (
+    DockingErrors,
     TaskStatus,
     default_start_pose,
+    docking_errors,
     evaluate_task,
     route_options,
     workspace_bounds,
@@ -54,6 +57,10 @@ from trailer_docking.safety.clearance import RangeSensor, body_clearance
 from trailer_docking.safety.collision import dock_wall_polygons
 from trailer_docking.simulators.base import SimulatorBackend
 from trailer_docking.simulators.kinematic import KinematicSimulator
+from trailer_docking.simulators.kinematic.model import (
+    KinematicInput,
+    PlanarKinematicState,
+)
 
 ActionArray = NDArray[np.float32]
 ActionMode = Literal["fixed_reverse", "teleop", "maneuver"]
@@ -213,6 +220,14 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         self._reward_terms: dict[str, float] = {}
         self._renderer: DockingRenderer | None = None
         self._controller_label: str | None = None
+        self._measurement_noise: tuple[float, float, float] | None = None
+        self._measurement_rng = np.random.default_rng(0)
+        self._measurement_filter_gain = 0.0
+        self._estimate: PlanarKinematicState | None = None
+        self._measurement_model = KinematicSimulator(self.vehicle)
+        self.measured_state: VehicleState
+        self.measured_tracking: TrackingState
+        self._measured_errors: DockingErrors
         self.reset()
 
     def _set_obstacles(self, obstacles: object) -> None:
@@ -306,8 +321,140 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             default=0.0,
         )
 
+    def set_measurement_noise(
+        self,
+        noise: tuple[float, float, float] | None,
+        rng: np.random.Generator,
+        filter_gain: float = 0.0,
+    ) -> None:
+        """Set the measurement noise applied from the next reset on.
+
+        ``noise`` is ``(position, heading, articulation)`` standard deviations
+        in metres and radians; ``None`` gives every method the true state.
+        ``filter_gain`` strictly between 0 and 1 smooths the measurement with
+        a fixed-gain observer built on the kinematic model.
+        """
+
+        self._measurement_noise = noise
+        self._measurement_rng = rng
+        self._measurement_filter_gain = filter_gain
+
+    def _filtered(
+        self, state: VehicleState, pose: Pose2D, trailer_yaw: float, restart: bool
+    ) -> tuple[Pose2D, float]:
+        """Advance the previous estimate with the model, then correct it."""
+
+        gain = self._measurement_filter_gain
+        previous = self._estimate
+        if restart or previous is None or not 0.0 < gain < 1.0:
+            x, y, yaw, trailer = pose.x, pose.y, pose.yaw, wrap_angle(trailer_yaw)
+        else:
+            timing = self.vehicle.timing
+            steps = timing.kinematic_substeps_per_control
+            dt = timing.kinematic_integration_step
+            # Speed and steering angle are measured exactly; their change
+            # over the period is the input that moved the vehicle.
+            control = KinematicInput(
+                steering_rate=(state.steering_angle - previous.steering_angle)
+                / (steps * dt),
+                longitudinal_acceleration=(
+                    state.longitudinal_speed - previous.longitudinal_speed
+                )
+                / (steps * dt),
+            )
+            predicted = previous
+            for _ in range(steps):
+                predicted = self._measurement_model.model.rk4_step(
+                    predicted, control, dt
+                )
+            x = predicted.tractor_x + gain * (pose.x - predicted.tractor_x)
+            y = predicted.tractor_y + gain * (pose.y - predicted.tractor_y)
+            yaw = wrap_angle(
+                predicted.tractor_yaw
+                + gain * wrap_angle(pose.yaw - predicted.tractor_yaw)
+            )
+            trailer = wrap_angle(
+                predicted.trailer_yaw
+                + gain * wrap_angle(trailer_yaw - predicted.trailer_yaw)
+            )
+        self._estimate = PlanarKinematicState(
+            tractor_x=x,
+            tractor_y=y,
+            tractor_yaw=yaw,
+            trailer_yaw=trailer,
+            steering_angle=state.steering_angle,
+            longitudinal_speed=state.longitudinal_speed,
+            simulation_time=0.0,
+        )
+        return Pose2D(x, y, yaw), trailer
+
+    def _measure(
+        self, state: VehicleState, near_progress: float, *, restart: bool = False
+    ) -> None:
+        """Set what the controller is shown: the state, with noise if any.
+
+        The noisy tractor pose and articulation angle are turned back into
+        a rigid vehicle state, from which the route position and docking
+        errors are recomputed.  Speeds, rates, and the steering angle are
+        passed through unchanged.
+        """
+
+        if self._measurement_noise is None:
+            self.measured_state = state
+            self.measured_tracking = self.tracking
+            self._measured_errors = self.status.errors
+            return
+        position, heading, articulation = self._measurement_noise
+        dx, dy, dyaw, dgamma = self._measurement_rng.normal(
+            0.0, (position, position, heading, articulation)
+        )
+        pose = Pose2D(
+            state.tractor_pose.x + float(dx),
+            state.tractor_pose.y + float(dy),
+            state.tractor_pose.yaw + float(dyaw),
+        )
+        pose, trailer_yaw = self._filtered(
+            state,
+            pose,
+            pose.yaw - (state.articulation_angle + float(dgamma)),
+            restart,
+        )
+        steering_limit = self.vehicle.limits.steering_angle_abs_max
+        rebuilt = self._measurement_model.reset(
+            pose,
+            trailer_yaw,
+            # Only the rigid geometry is taken from this; a simulated
+            # steering joint can read slightly past the limit it accepts.
+            steering_angle=min(
+                max(state.steering_angle, -steering_limit), steering_limit
+            ),
+        )
+        self.measured_state = replace(
+            rebuilt,
+            steering_angle=state.steering_angle,
+            steering_rate=state.steering_rate,
+            longitudinal_speed=state.longitudinal_speed,
+            tractor_yaw_rate=state.tractor_yaw_rate,
+            trailer_yaw_rate=state.trailer_yaw_rate,
+            simulation_time=state.simulation_time,
+        )
+        # Which leg of the route is being driven is decided by the true
+        # state; the measurement only places the vehicle on that leg.
+        self.measured_tracking = self._tracking(
+            self.measured_state, near_progress, commit=False
+        )
+        self._measured_errors = docking_errors(
+            self.measured_state, self.vehicle, self.dock.geometry
+        )
+        if self._range_sensor is not None:
+            self._ranges = self._range_sensor.read(self.measured_state)
+
     def _tracking(
-        self, state: VehicleState, near_progress: float | None = None
+        self,
+        state: VehicleState,
+        near_progress: float | None = None,
+        *,
+        commit: bool = True,
     ) -> TrackingState:
         docking = self.vehicle.trailer.rear_face(state.trailer_pose)
         if near_progress is None or not self.path.directions:
@@ -337,7 +484,11 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         tracking = locate(near_progress)
         # Reaching a change of direction commits the vehicle to the next leg.
         next_cusp = self._next_cusp()
-        if next_cusp > 0.0 and tracking.progress <= next_cusp + CUSP_TOLERANCE:
+        if (
+            commit
+            and next_cusp > 0.0
+            and tracking.progress <= next_cusp + CUSP_TOLERANCE
+        ):
             self._progress_ceiling = next_cusp
             tracking = locate(min(tracking.progress, next_cusp))
         return tracking
@@ -357,9 +508,8 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             self._obstacle_clearance = float("inf")
 
     def _observation(
-        self, state: VehicleState, tracking: TrackingState, status: TaskStatus
+        self, state: VehicleState, tracking: TrackingState, errors: DockingErrors
     ) -> FloatArray:
-        errors = status.errors
         return self.observation_builder.build(
             state,
             tracking,
@@ -473,6 +623,7 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         self.tracking = self._tracking(state, self.path.length)
         self._best_distance = self.tracking.distance_to_goal
         self._stalled_steps = 0
+        self._stall_cut_off = False
         self._sense(state)
         self.status = evaluate_task(
             state,
@@ -499,7 +650,10 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         self._reward_terms = {}
         if self._renderer is not None:
             self._renderer.reset_path(self.path)
-        observation = self._observation(state, self.tracking, self.status)
+        self._measure(state, self.path.length, restart=True)
+        observation = self._observation(
+            self.measured_state, self.measured_tracking, self._measured_errors
+        )
         if self.render_mode == "human":
             self.render()
         return observation, self._info()
@@ -600,7 +754,9 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
 
     def _finish_reward(self, terms: dict[str, float], state: VehicleState) -> float:
         unsuccessful_end = not self.status.success and (
-            self.status.terminated or self._steps >= self.settings.max_episode_steps
+            self.status.terminated
+            or self._stall_cut_off
+            or self._steps >= self.settings.max_episode_steps
         )
         if self.settings.reward_dock_proximity:
             proximity = 0.0 if unsuccessful_end else self._dock_proximity()
@@ -781,14 +937,6 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             self._y_bounds,
             self.obstacles,
         )
-        reward = self._reward(state)
-        self._last_reward = reward
-        self._previous_distance = self.tracking.distance_to_goal
-        self._previous_lateral_distance = abs(self.tracking.lateral_error) / max(
-            self.dock.geometry.interior_width, 1.0
-        )
-        self._previous_heading_distance = abs(self.tracking.trailer_heading_error)
-        terminated = self.status.terminated
         # A vehicle that stops making progress along its route cannot finish;
         # ending the episode early keeps training samples on useful driving.
         if self.tracking.distance_to_goal < self._best_distance - STALL_PROGRESS:
@@ -797,6 +945,16 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         else:
             self._stalled_steps += 1
         stalled = 0 < self.settings.stall_steps <= self._stalled_steps
+        # Decided before the reward so that end-of-episode terms see it.
+        self._stall_cut_off = stalled and not self.status.terminated
+        reward = self._reward(state)
+        self._last_reward = reward
+        self._previous_distance = self.tracking.distance_to_goal
+        self._previous_lateral_distance = abs(self.tracking.lateral_error) / max(
+            self.dock.geometry.interior_width, 1.0
+        )
+        self._previous_heading_distance = abs(self.tracking.trailer_heading_error)
+        terminated = self.status.terminated
         truncated = not terminated and (
             stalled or self._steps >= self.settings.max_episode_steps
         )
@@ -805,7 +963,10 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             self._reward_terms["stall"] = -self.settings.reward_stall
             self._last_reward = reward
         self._episode_ended = terminated or truncated
-        observation = self._observation(state, self.tracking, self.status)
+        self._measure(state, self.measured_tracking.progress)
+        observation = self._observation(
+            self.measured_state, self.measured_tracking, self._measured_errors
+        )
         info = self._info()
         if truncated:
             info["termination_reason"] = "time_limit"

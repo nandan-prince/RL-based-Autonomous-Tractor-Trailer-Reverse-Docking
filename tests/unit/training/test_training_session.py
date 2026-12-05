@@ -111,6 +111,9 @@ def test_tiny_training_run_writes_the_experiment_package(
     assert manifest["ppo_hyperparameters"] == {
         "policy": "MlpPolicy",
         "learning_rate": config.learning_rate,
+        "learning_rate_final_fraction": 1.0,
+        "n_envs": 1,
+        "normalize_reward": False,
         "n_steps": config.n_steps,
         "batch_size": config.batch_size,
         "n_epochs": config.n_epochs,
@@ -294,3 +297,55 @@ def test_failing_environment_factory_reports_failure(
             )
         )
     ]
+
+
+def test_parallel_normalized_decayed_run_reports_task_rewards(
+    aligned_scenario: Scenario, tmp_path
+) -> None:
+    pytest.importorskip("stable_baselines3")
+    from trailer_docking.training.session import _linear_rate
+
+    assert _linear_rate(1e-3, 1e-4, 1.0) == pytest.approx(1e-3)
+    assert _linear_rate(1e-3, 1e-4, 0.0) == pytest.approx(1e-4)
+
+    plain = TrainingSession(
+        aligned_scenario,
+        TrainingConfig(total_timesteps=128, purpose="plain", **TINY),
+        output_root=tmp_path,
+    )
+    plain.start()
+    plain.join(120)
+    config = TrainingConfig(
+        total_timesteps=256,
+        purpose="parallel",
+        n_envs=2,
+        normalize_reward=True,
+        learning_rate_final_fraction=0.1,
+        **TINY,
+    )
+    session = TrainingSession(aligned_scenario, config, output_root=tmp_path)
+    session.start()
+    session.join(120)
+
+    progress = session.progress
+    assert progress.error is None
+    assert progress.status == "finished"
+    # Two copies of 40-step episodes over 128 steps each: three episodes apiece.
+    history = session.episode_history
+    assert len(history) == 6
+    assert all(record.steps == 40 for record in history)
+    # Reported returns are the task's own, on the scale of an ordinary run,
+    # not the normalized values the optimizer is given.
+    reference = abs(plain.episode_history[0].total_reward)
+    assert reference > 0.0
+    assert all(
+        0.2 * reference < abs(record.total_reward) < 5.0 * reference
+        for record in history
+    )
+    results = tmp_path / "results" / progress.experiment_id
+    manifest = yaml.safe_load((results / "manifest.yaml").read_text(encoding="utf-8"))
+    assert manifest["ppo_hyperparameters"]["n_envs"] == 2
+    assert manifest["ppo_hyperparameters"]["normalize_reward"] is True
+    assert manifest["ppo_hyperparameters"]["learning_rate_final_fraction"] == 0.1
+    policy = load_policy(progress.checkpoint_path)
+    assert run_docking_test(aligned_scenario, policy, episodes=1, max_episode_steps=20)

@@ -66,6 +66,10 @@ class EpisodeResult:
     solve_failures: int = 0
     episode_seed: int | None = None
     episode_fingerprint: str = ""
+    stalled: bool = False
+    """The episode was cut off for making no progress along its route."""
+    planner_fallback: bool = False
+    """The kinematic planner found no route; a geometric line was used."""
     # Wall-clock time differs between identical rollouts.
     mean_policy_time_ms: float = field(default=0.0, compare=False)
     diagnostics: EpisodeDiagnostics | None = None
@@ -314,9 +318,11 @@ def run_docking_test(
                     return results
                 context = ControllerContext(
                     observation=np.asarray(observation, dtype=np.float32),
-                    state=env.state,
+                    # What the controller is shown; it differs from the
+                    # true state only under measurement noise.
+                    state=env.task_env.measured_state,
                     path=env.reference_path,
-                    tracking=env.task_env.tracking,
+                    tracking=env.task_env.measured_tracking,
                     vehicle=env.built.vehicle,
                     step_index=env.task_env.episode_steps,
                 )
@@ -368,6 +374,8 @@ def run_docking_test(
                     solve_failures=int(getattr(controller, "solve_failures", 0)),
                     episode_seed=info.get("episode_seed", episode_seed),
                     episode_fingerprint=str(info.get("episode_fingerprint", "")),
+                    stalled=bool(info.get("stalled", False)),
+                    planner_fallback=bool(info.get("planner_fallback", False)),
                     mean_policy_time_ms=1000.0 * policy_seconds / steps,
                     diagnostics=info.get("episode_diagnostics"),
                 )
@@ -408,6 +416,8 @@ def summarize(results: Sequence[EpisodeResult]) -> dict[str, float | int]:
         "mean_steering_rate_rms": 0.0,
         "mean_policy_time_ms": 0.0,
         "solve_failures": 0,
+        "stalled_episodes": 0,
+        "planner_fallbacks": 0,
     }
     if count == 0:
         return summary
@@ -432,6 +442,8 @@ def summarize(results: Sequence[EpisodeResult]) -> dict[str, float | int]:
     summary["mean_steering_rate_rms"] = mean(r.steering_rate_rms for r in results)
     summary["mean_policy_time_ms"] = mean(r.mean_policy_time_ms for r in results)
     summary["solve_failures"] = sum(r.solve_failures for r in results)
+    summary["stalled_episodes"] = sum(1 for r in results if r.stalled)
+    summary["planner_fallbacks"] = sum(1 for r in results if r.planner_fallback)
     outcomes = Counter(r.outcome for r in results)
     for name in sorted(outcomes):
         summary[f"outcome_{name}"] = outcomes[name]

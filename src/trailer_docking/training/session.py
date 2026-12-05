@@ -25,6 +25,7 @@ import threading
 from collections import deque
 from dataclasses import dataclass, fields
 from datetime import datetime
+from functools import partial
 from hashlib import sha256
 from importlib import metadata
 from itertools import count
@@ -183,6 +184,12 @@ def _git_revision() -> dict[str, Any]:
             None if patch is None else sha256(patch.encode("utf-8")).hexdigest()
         )
     return revision
+
+
+def _linear_rate(initial: float, final: float, remaining: float) -> float:
+    """Learning rate with the given fraction of the training budget left."""
+
+    return final + (initial - final) * remaining
 
 
 def _schedule_value(schedule: Any) -> float:
@@ -394,25 +401,33 @@ class TrainingSession:
 
             def __init__(self) -> None:
                 super().__init__(verbose=0)
-                self._episode_reward = 0.0
-                self._episode_steps = 0
+                self._episode_reward = [0.0] * session.config.n_envs
+                self._episode_steps = [0] * session.config.n_envs
                 self._last_checkpoint = 0
 
             def _on_step(self) -> bool:
                 timesteps = int(self.num_timesteps)
                 session._set_timesteps(timesteps)
-                # One non-vectorized environment: index 0 is the only one.
-                self._episode_reward += float(self.locals["rewards"][0])
-                self._episode_steps += 1
-                if bool(self.locals["dones"][0]):
-                    session._record_episode(
-                        timesteps,
-                        self.locals["infos"][0],
-                        self._episode_steps,
-                        self._episode_reward,
-                    )
-                    self._episode_reward = 0.0
-                    self._episode_steps = 0
+                # Episodes are reported with the task's own rewards, not
+                # the normalized ones the optimizer sees.
+                training_env: Any = self.training_env
+                rewards = (
+                    training_env.get_original_reward()
+                    if session.config.normalize_reward
+                    else self.locals["rewards"]
+                )
+                for index in range(session.config.n_envs):
+                    self._episode_reward[index] += float(rewards[index])
+                    self._episode_steps[index] += 1
+                    if bool(self.locals["dones"][index]):
+                        session._record_episode(
+                            timesteps,
+                            self.locals["infos"][index],
+                            self._episode_steps[index],
+                            self._episode_reward[index],
+                        )
+                        self._episode_reward[index] = 0.0
+                        self._episode_steps[index] = 0
                 if timesteps - self._last_checkpoint >= interval:
                     self._last_checkpoint = timesteps
                     session._save_policy(self.model, f"policy_{timesteps}.zip")
@@ -527,18 +542,47 @@ class TrainingSession:
             from trailer_docking.training.environment import ScenarioDockingEnv
 
             factory = self._environment_factory or ScenarioDockingEnv
-            env = factory(
-                self.scenario,
-                max_episode_steps=self.config.max_episode_steps,
-                backend=self.config.backend,
-                on_state=self._on_state,
-                on_route=self._on_route,
-                on_frame=self._on_frame if self._live_3d else None,
-            )
+
+            def make(index: int = 0) -> Any:
+                # Only the first copy feeds the live views.
+                first = index == 0
+                return factory(
+                    self.scenario,
+                    max_episode_steps=self.config.max_episode_steps,
+                    backend=self.config.backend,
+                    on_state=self._on_state if first else None,
+                    on_route=self._on_route if first else None,
+                    on_frame=self._on_frame if first and self._live_3d else None,
+                )
+
+            if self.config.n_envs == 1 and not self.config.normalize_reward:
+                env = make()
+            else:
+                from stable_baselines3.common.vec_env import (
+                    DummyVecEnv,
+                    VecNormalize,
+                )
+
+                env = DummyVecEnv(
+                    [partial(make, index) for index in range(self.config.n_envs)]
+                )
+                if self.config.normalize_reward:
+                    env = VecNormalize(
+                        env,
+                        norm_obs=False,
+                        norm_reward=True,
+                        gamma=self.config.gamma,
+                    )
+            initial_rate = self.config.learning_rate
+            final_rate = initial_rate * self.config.learning_rate_final_fraction
+            learning_rate: Any = initial_rate
+            if final_rate != initial_rate:
+                # SB3 passes the fraction of the budget still remaining.
+                learning_rate = partial(_linear_rate, initial_rate, final_rate)
             model = PPO(
                 "MlpPolicy",
                 env,
-                learning_rate=self.config.learning_rate,
+                learning_rate=learning_rate,
                 n_steps=self.config.n_steps,
                 batch_size=self.config.batch_size,
                 n_epochs=self.config.n_epochs,
@@ -568,6 +612,11 @@ class TrainingSession:
             self._hyperparameters = {
                 "policy": "MlpPolicy",
                 "learning_rate": self.config.learning_rate,
+                "learning_rate_final_fraction": (
+                    self.config.learning_rate_final_fraction
+                ),
+                "n_envs": model.n_envs,
+                "normalize_reward": self.config.normalize_reward,
                 "n_steps": model.n_steps,
                 "batch_size": model.batch_size,
                 "n_epochs": model.n_epochs,

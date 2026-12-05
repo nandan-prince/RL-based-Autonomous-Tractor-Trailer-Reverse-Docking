@@ -480,3 +480,225 @@ def test_stall_penalty_is_charged_once_when_the_cut_off_fires(yard: Scenario) ->
         assert info["reward_terms"]["stall"] == -50.0
     finally:
         env.close()
+
+
+def test_stall_and_planner_fallback_are_recorded_in_results(
+    yard: Scenario, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A stall cut-off and a failed kinematic plan are visible in the results
+    instead of being reported as an ordinary time limit on a planned route."""
+
+    from trailer_docking.paths import planners
+    from trailer_docking.paths.kinematic_planner import KinematicPlanningError
+    from trailer_docking.training.evaluate import run_docking_test, summarize
+
+    variant_k = ROOT / "configs" / "environments" / "service_center_maneuver_k_v1.yaml"
+    scenario = replace(yard, task_path=variant_k, start=ALIGNED, obstacle_layouts=())
+
+    def stand(observation: np.ndarray) -> np.ndarray:
+        return np.zeros(2, np.float32)
+
+    results = run_docking_test(scenario, stand, episodes=1, seed=0)
+    assert results[0].outcome == "time_limit"
+    assert results[0].stalled and not results[0].planner_fallback
+    summary = summarize(results)
+    assert summary["stalled_episodes"] == 1 and summary["planner_fallbacks"] == 0
+
+    def no_route(*args: object, **kwargs: object) -> None:
+        raise KinematicPlanningError("no feasible route")
+
+    monkeypatch.setattr(planners, "cached_kinematic_route", no_route)
+    env = ScenarioDockingEnv(scenario)
+    try:
+        _, info = env.reset(seed=1)
+        assert info["planner"] == "hybrid_astar"
+        assert info["planner_fallback"] is True
+    finally:
+        env.close()
+
+
+def test_stall_cut_off_releases_the_dock_proximity_potential() -> None:
+    """A stalled episode gives back the proximity potential exactly as an
+    episode that reaches the step limit does."""
+
+    from trailer_docking.environments.docking_env import TrailerDockingEnv
+
+    base = replace(
+        load_docking_task_configuration(
+            ROOT / "configs" / "environments" / "gymnasium_docking_v2.yaml"
+        ),
+        reward_dock_proximity=5.0,
+        dock_proximity_radius_m=50.0,
+    )
+    totals = {}
+    for label, settings in (
+        ("stall", replace(base, stall_steps=10)),
+        ("limit", replace(base, max_episode_steps=10)),
+    ):
+        env = TrailerDockingEnv(task_settings=settings, action_mode="maneuver")
+        try:
+            env.reset(seed=0)
+            initial = env._previous_dock_proximity
+            total = 0.0
+            truncated = False
+            while not truncated:
+                *_, terminated, truncated, info = env.step(np.zeros(2, np.float32))
+                assert not terminated
+                total += info["reward_terms"]["dock_proximity"]
+            assert info.get("stalled", False) is (label == "stall")
+            assert initial > 0.0
+            totals[label] = total + initial
+        finally:
+            env.close()
+    assert totals["stall"] == pytest.approx(0.0, abs=1e-9)
+    assert totals["limit"] == pytest.approx(0.0, abs=1e-9)
+
+
+def test_measurement_noise_reaches_every_method_but_not_the_task(
+    yard: Scenario,
+) -> None:
+    """Controllers and the policy observation see the same noisy rigid state;
+    task events, metrics and the true state are untouched."""
+
+    from trailer_docking.evaluation.scenarios import DomainRandomization
+
+    clean = replace(yard, start=ALIGNED, obstacle_layouts=())
+    assert "measurement_noise" not in clean.randomization.to_dict()
+    assert DomainRandomization(measurement_noise=(0, 0, 0)).measurement_noise is None
+    with pytest.raises(ConfigurationError, match="measurement_noise"):
+        DomainRandomization(measurement_noise=(0.1, -0.1, 0.0))
+    noisy = replace(
+        clean, randomization=DomainRandomization(measurement_noise=(0.1, 0.02, 0.02))
+    )
+    assert Scenario.from_dict(noisy.to_dict()) == noisy
+    assert noisy.fingerprint != clean.fingerprint
+
+    def rollout(scenario: Scenario) -> list[tuple[np.ndarray, object, object]]:
+        env = ScenarioDockingEnv(scenario)
+        try:
+            observation, _ = env.reset(seed=3)
+            seen = [(observation, env.state, env.task_env.measured_state)]
+            for _ in range(5):
+                observation, *_ = env.step(np.array([0.2, -1.0], np.float32))
+                seen.append((observation, env.state, env.task_env.measured_state))
+            return seen
+        finally:
+            env.close()
+
+    plain, first, second = rollout(clean), rollout(noisy), rollout(noisy)
+    vehicle = clean.build().vehicle
+    for (clean_obs, clean_true, clean_seen), (obs, true, seen), (obs2, _, _) in zip(
+        plain, first, second, strict=True
+    ):
+        # Without noise the controller is handed the true state itself.
+        assert clean_seen is clean_true
+        # The plant does not depend on what is measured.
+        assert true == clean_true
+        assert seen != true
+        assert abs(seen.tractor_pose.x - true.tractor_pose.x) < 1.0
+        assert seen.longitudinal_speed == true.longitudinal_speed
+        # The measured state is a rigid vehicle: the trailer hangs off the hitch.
+        axle = seen.trailer_pose
+        hitch = seen.hitch_position
+        assert np.hypot(hitch.x - axle.x, hitch.y - axle.y) == pytest.approx(
+            vehicle.trailer.hitch_to_axle
+        )
+        assert not np.array_equal(obs, clean_obs)
+        # The same seed gives the same noise.
+        np.testing.assert_array_equal(obs, obs2)
+
+    from trailer_docking.training import methods
+
+    contexts = []
+    factory = methods.lqr_controller_factory()
+
+    def spying(env: ScenarioDockingEnv):  # type: ignore[no-untyped-def]
+        controller = factory(env)
+        act = controller.act
+
+        def record(context):  # type: ignore[no-untyped-def]
+            contexts.append((context.state, env.state))
+            return act(context)
+
+        controller.act = record  # type: ignore[method-assign]
+        return controller
+
+    run_docking_test(
+        noisy, None, controller_factory=spying, episodes=1, max_episode_steps=3
+    )
+    assert contexts and all(seen != true for seen, true in contexts)
+
+
+def test_measurement_filter_reduces_the_error_of_the_noisy_state(
+    yard: Scenario,
+) -> None:
+    """The fixed-gain observer tracks the true state more closely than the raw
+    measurement it is fed, and is off unless a gain is set."""
+
+    from trailer_docking.evaluation.scenarios import DomainRandomization
+
+    def position_errors(gain: float) -> list[float]:
+        scenario = replace(
+            yard,
+            start=ALIGNED,
+            obstacle_layouts=(),
+            randomization=DomainRandomization(
+                measurement_noise=(0.2, 0.02, 0.02), measurement_filter_gain=gain
+            ),
+        )
+        env = ScenarioDockingEnv(scenario)
+        try:
+            env.reset(seed=5)
+            errors = []
+            for _ in range(60):
+                env.step(np.array([0.3, -1.0], np.float32))
+                seen, true = env.task_env.measured_state, env.state
+                errors.append(
+                    float(
+                        np.hypot(
+                            seen.tractor_pose.x - true.tractor_pose.x,
+                            seen.tractor_pose.y - true.tractor_pose.y,
+                        )
+                    )
+                )
+            return errors[20:]
+        finally:
+            env.close()
+
+    raw, filtered = position_errors(0.0), position_errors(0.2)
+    assert position_errors(1.0) == raw
+    assert np.mean(filtered) < 0.6 * np.mean(raw)
+    with pytest.raises(ConfigurationError, match="measurement_filter_gain"):
+        DomainRandomization(measurement_filter_gain=1.5)
+    assert "measurement_filter_gain" not in DomainRandomization().to_dict()
+
+
+def test_measurement_noise_runs_on_the_mujoco_backend_at_full_steering_lock(
+    yard: Scenario,
+) -> None:
+    """The simulated steering joint can read just past its limit; rebuilding
+    the measured state must not reject that."""
+
+    pytest.importorskip("mujoco")
+    from trailer_docking.evaluation.scenarios import DomainRandomization
+
+    scenario = replace(
+        yard,
+        start=ALIGNED,
+        obstacle_layouts=(),
+        randomization=DomainRandomization(
+            measurement_noise=(0.05, 0.005, 0.005), measurement_filter_gain=0.3
+        ),
+    )
+    env = ScenarioDockingEnv(scenario, backend="3d")
+    try:
+        env.reset(seed=1)
+        for _ in range(30):
+            _, _, terminated, truncated, _ = env.step(np.array([1.0, -1.0], np.float32))
+            assert (
+                env.task_env.measured_state.steering_angle == env.state.steering_angle
+            )
+            if terminated or truncated:
+                break
+    finally:
+        env.close()

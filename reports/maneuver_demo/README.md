@@ -10,7 +10,7 @@ Playback is 4x. These are demonstrations, not evaluation results.
 | `PPO_2D-kinematic_90deg-start_blocked-route.mp4` | 2D kinematic | Docked, 836 steps, 6 cm lateral |
 | `PPO_3D-MuJoCo_90deg-start_blocked-route.mp4` | MuJoCo | Docked, 960 steps, 6 cm lateral |
 | `NMPC_2D-kinematic_90deg-start_blocked-route.mp4` | 2D kinematic | Docked, 1285 steps, <1 cm lateral |
-| `NMPC_3D-MuJoCo_90deg-start_blocked-route.mp4` | MuJoCo | Failed: time limit at 371 steps |
+| `NMPC_3D-MuJoCo_90deg-start_blocked-route.mp4` | MuJoCo | Docked, 1463 steps, <1 cm lateral (after the speed-state fix below) |
 | `LQR_2D-kinematic_90deg-start_blocked-route.mp4` | 2D kinematic | Failed: jackknife at 476 steps |
 | `LQR_3D-MuJoCo_90deg-start_blocked-route.mp4` | MuJoCo | Failed: 1500 steps without docking |
 
@@ -22,8 +22,11 @@ Playback is 4x. These are demonstrations, not evaluation results.
   on 1 of the 6 tried there.
 - **90 degrees is outside the PPO training distribution**, whose starts lie
   within 0.3 rad of the dock axis.
-- **NMPC stopped on the time limit in MuJoCo on all 6 layouts tried.** It
-  docks in 2D; the cause in the 3D plant has not been diagnosed.
+- **NMPC first stopped on the time limit in MuJoCo on all 6 layouts tried.**
+  It planned from the measured speed, which the MuJoCo drive follows too
+  slowly; it now plans from its last commanded speed (decision D-029
+  addendum 2) and the NMPC MuJoCo video was re-recorded with that fix. The
+  other five videos predate it; the 2D NMPC outcome is unchanged.
 - **The maneuver task has not been validated in MuJoCo.** All methods were
   developed and tuned in the 2D simulator.
 - **The planner finds no route for some blocked layouts** and falls back to a

@@ -207,7 +207,7 @@ runtime:
   platform: Windows-11-10.0.26300-SP0
   machine: AMD64
   command:
-  - C:\Users\chris\OneDrive\Documents\Github Repos\tractor-trailer-docking\src\trailer_docking\training\cli.py
+  - <repo>/src/trailer_docking/training/cli.py
   - train
   - --scenario
   - configs/scenarios/yard_maneuver_train_l_v1.yaml
@@ -222,7 +222,7 @@ runtime:
   - --eval-episodes
   - '50'
   - --output-root
-  - C:\Users\chris\AppData\Local\Temp\claude\s\993261493562\scratchpad\study7
+  - <local-scratch>/study7
   - --n-steps
   - '2048'
   - --batch-size

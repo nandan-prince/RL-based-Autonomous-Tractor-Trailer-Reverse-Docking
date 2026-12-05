@@ -41,6 +41,15 @@ class TrainingConfig:
     ``method`` is ``"ppo"`` or ``"nmpc"``.  NMPC is not trained: a campaign
     with that method skips training and only runs the tests, so the PPO
     hyperparameters and ``runs`` are then unused.
+
+    ``learning_rate_final_fraction`` below 1 decays the learning rate
+    linearly to that fraction of ``learning_rate`` over the run.  ``n_envs``
+    collects each rollout from that many independent copies of the task, so
+    one update sees ``n_steps * n_envs`` samples; copy ``i`` of a run is
+    seeded ``seed + i``, so runs meant to be independent need seeds at
+    least ``n_envs`` apart.  ``normalize_reward``
+    scales training rewards by a running estimate of the return's standard
+    deviation; saved policies and reported returns are unaffected.
     """
 
     total_timesteps: int = 200_000
@@ -58,6 +67,9 @@ class TrainingConfig:
     value_coefficient: float = 0.5
     max_grad_norm: float = 0.5
     target_kl: float | None = None
+    learning_rate_final_fraction: float = 1.0
+    n_envs: int = 1
+    normalize_reward: bool = False
     device: str = "cpu"
     max_episode_steps: int = 900
     checkpoint_interval: int = 20_000
@@ -74,6 +86,7 @@ class TrainingConfig:
         for name in (
             "total_timesteps",
             "n_steps",
+            "n_envs",
             "batch_size",
             "n_epochs",
             "max_episode_steps",
@@ -97,6 +110,18 @@ class TrainingConfig:
             or rate <= 0.0
         ):
             raise ValueError("learning_rate must be a positive finite number")
+        fraction = self.learning_rate_final_fraction
+        if (
+            isinstance(fraction, bool)
+            or not isinstance(fraction, (int, float))
+            or not isfinite(fraction)
+            or not 0.0 < fraction <= 1.0
+        ):
+            raise ValueError(
+                "learning_rate_final_fraction must be greater than 0 and at most 1"
+            )
+        if not isinstance(self.normalize_reward, bool):
+            raise ValueError("normalize_reward must be a boolean")
         for name in ("gamma", "gae_lambda"):
             value = getattr(self, name)
             if (
@@ -153,8 +178,8 @@ class TrainingConfig:
             raise ValueError(
                 "evaluation_backends cannot be empty when evaluation_episodes > 0"
             )
-        if self.batch_size > self.n_steps:
-            raise ValueError("batch_size cannot exceed n_steps")
+        if self.batch_size > self.n_steps * self.n_envs:
+            raise ValueError("batch_size cannot exceed n_steps * n_envs")
         if self.method == "nmpc" and self.evaluation_episodes == 0:
             raise ValueError(
                 "nmpc is only tested, so evaluation_episodes must be at least 1"
@@ -165,7 +190,7 @@ class TrainingConfig:
         if (
             self.method == "ppo"
             and self.evaluation_episodes > 0
-            and first_test <= self.seed + self.runs - 1
+            and first_test <= self.seed + self.runs - 1 + self.n_envs - 1
             and self.seed <= last_test
         ):
             raise ValueError(

@@ -20,7 +20,7 @@ marked implemented only when corresponding repository code and tests exist.
     Paths, previews, collision, and goal logic & \implemented & Projection, geometry, event, and deterministic scenario tests \\
     Gymnasium environment & \implemented & API checker, seeded rollouts, event tests, rigid service-yard rendering, and complete scripted docking \\
     Deterministic LQR tracker & \implemented & Straight-path perturbed-start closed-loop docking; curved/randomized validation remains \\
-    Basic NMPC & \implemented & 40-step fixed-speed straight-path docking; collision constraints and broader validation remain \\
+    Basic NMPC & \implemented & 40-step fixed-speed straight-path docking; a two-action maneuver version run on development episodes; collision constraints and broader validation remain \\
     Versioned controller configuration & \implemented & Strict fingerprinted LQR/NMPC weights, horizons, and solver settings \\
     PPO training framework & \implemented & Scenario overrides, repeated runs on either plant, tests, policy bundles, control interface; software tests only \\
     Paired episode replay & \implemented & Frozen geometry, start state, path, seed, and fingerprint reused across controller/backend cells \\
@@ -30,7 +30,8 @@ marked implemented only when corresponding repository code and tests exist.
     Controlled PPO reward study & \implemented & Reward-only conditions, shared seeds/physical validation episodes, immutable summaries; tiny software run only \\
     PPO training evidence & \implemented & Exploratory open-bay runs; reliable docking and held-out evaluation remain pending \\
     Kinematic forward/reverse planner & \implemented & Lattice search with whole-body clearance and directed routes; fixed-case tests, failure rate uncharacterized \\
-    Maneuver task variant & \implemented & Speed authority, range readings, per-episode obstacle layouts, optional safety reward terms; exploratory multi-seed PPO studies with paired NMPC/LQR replay and zero-shot shift tests on development episodes \\
+    Maneuver task variant & \implemented & Speed authority, range readings, per-episode obstacle layouts, optional safety reward terms; exploratory multi-seed PPO studies with paired NMPC/LQR replay; one validation-selected comparison with a single test run on a harder distribution; development-level noise, mismatch, and speed sweeps \\
+    Measurement noise and observer & \implemented & Shared noisy state for all methods, optional fixed-gain observer; unit tests on both plants, sweeps in 2D only \\
     MuJoCo vehicle, dock, and adapter & \implemented & Generated MJCF; neutral-pose, sign, timing, contact, and kinematic-agreement tests \\
     2D/MuJoCo simulator parity & \implemented & Direct forward/reverse plant trajectories; task-event equality remains planned \\
     Comparative experiments & \planned & Frozen held-out scenarios and saved results \\
@@ -43,7 +44,6 @@ both plants, while LQR and NMPC exercise the shared classical-controller
 contract in the compact 2D task. PPO optimization and task-reward settings are
 now explicit, validated, and recorded. Classical-controller settings, split
 ownership, formal evidence output, and curriculum gates are also versioned,
-and curved-path/reward-study inputs are controlled, but remain untuned. No comparative
-experiment is registered. The immediate gate is paired curved and randomized
+and curved-path/reward-study inputs are controlled, but remain untuned. No held-out comparative experiment is registered for the compact primary task. On the maneuver variant, one study selected on validation layouts and ran its test layouts once; the other maneuver packages are development evidence. The immediate gate is paired curved and randomized
 2D evaluation of PPO and NMPC. Comparing task-event boundaries between the 2D
 and MuJoCo plants under shared scenarios remains the transfer gate.

@@ -18,6 +18,7 @@ from trailer_docking.controllers.base import (
     normalized_steering_rate,
 )
 from trailer_docking.core.config import VehicleConfiguration
+from trailer_docking.core.state import wrap_angle
 
 try:
     import casadi as ca
@@ -211,7 +212,9 @@ class BasicNMPCController:
         optimizer.subject_to(
             optimizer.bounded(
                 -articulation_limit,
-                states[2, :] - states[3, :],
+                # Not the measured initial state: a reading just past the
+                # limit must not make the problem infeasible.
+                states[2, 1:] - states[3, 1:],
                 articulation_limit,
             )
         )
@@ -295,7 +298,7 @@ class BasicNMPCController:
                 context.state.tractor_pose.x,
                 context.state.tractor_pose.y,
                 context.state.tractor_pose.yaw,
-                context.state.trailer_pose.yaw,
+                _continuous_trailer_yaw(context),
                 context.state.steering_angle,
             ],
             dtype=np.float64,
@@ -323,6 +326,19 @@ class BasicNMPCController:
         return normalized_steering_rate(float(controls[0, 0]), self.vehicle)
 
 
+def _continuous_trailer_yaw(context: ControllerContext) -> float:
+    """Trailer yaw on the same branch as the tractor yaw.
+
+    The articulation bounds are written on the plain difference of the two
+    yaws.  Two wrapped yaws on opposite sides of +/-pi differ by almost a full
+    turn although the vehicle is nearly straight, which made the initial state
+    violate the bounds and every solve fail.
+    """
+
+    tractor = context.state.tractor_pose.yaw
+    return tractor - wrap_angle(tractor - context.state.trailer_pose.yaw)
+
+
 MANEUVER_SPEED_WEIGHT = 600.0
 """Weight on the squared deviation from the reference speed.
 
@@ -330,7 +346,8 @@ It must dominate the position weight.  With a small value the controller
 stops when it starts a reverse leg off the route: reversing first increases
 the tracking error, so over the horizon standing still costs less than
 driving.  Chosen on 40 tuning episodes (seed 600000): 2, 30, 100, 300, 600
-and 1000 gave 27, 29, 31, 35, 40 and 40 successes."""
+and 1000 gave 27, 29, 31, 35, 40 and 40 successes (experiment
+``20261204-1257_nmpc_maneuver-speed-weight-tuning``)."""
 MANEUVER_ACCELERATION_WEIGHT = 0.05
 """Weight on squared longitudinal acceleration."""
 
@@ -486,6 +503,13 @@ class ManeuverNMPCController(BasicNMPCController):
         self._objective = objective
         self._excess_variables = excess
 
+    _commanded_speed: float | None = None
+    """Target speed sent on the previous step; ``None`` before the first."""
+
+    def reset(self) -> None:
+        super().reset()
+        self._commanded_speed = None
+
     def _references(self, context: ControllerContext) -> FloatMatrix:
         """Reference along the current leg, slowing to its end."""
 
@@ -545,9 +569,16 @@ class ManeuverNMPCController(BasicNMPCController):
                 context.state.tractor_pose.x,
                 context.state.tractor_pose.y,
                 context.state.tractor_pose.yaw,
-                context.state.trailer_pose.yaw,
+                _continuous_trailer_yaw(context),
                 context.state.steering_angle,
-                context.state.longitudinal_speed,
+                # The plant is commanded a target speed and approaches it at
+                # its own rate.  Planning from the last commanded speed keeps
+                # the plan moving on a plant whose drive lags the command;
+                # planning from the measured speed asks such a plant for a
+                # change it barely responds to, and it stalls.
+                context.state.longitudinal_speed
+                if self._commanded_speed is None
+                else self._commanded_speed,
             ],
             dtype=np.float64,
         )
@@ -563,6 +594,8 @@ class ManeuverNMPCController(BasicNMPCController):
             self._last_controls = None
             self._last_states = None
             # No plan: hold the steering and command a stop.
+            # The stop is not a plan; resume from the measured speed.
+            self._commanded_speed = None
             return maneuver_action(self.vehicle, 0.0, 0.0)
         controls = np.asarray(
             solution.value(self._control_variables), dtype=np.float64
@@ -576,7 +609,15 @@ class ManeuverNMPCController(BasicNMPCController):
         self._last_solve_succeeded = True
         # The plant accelerates toward a target speed at its own limit, so
         # the planned speed one period ahead is the target to command.
-        return maneuver_action(self.vehicle, float(controls[0, 0]), float(states[5, 1]))
+        limits = self.vehicle.limits
+        self._commanded_speed = float(
+            np.clip(
+                states[5, 1], -limits.reverse_speed_abs_max, limits.forward_speed_max
+            )
+        )
+        return maneuver_action(
+            self.vehicle, float(controls[0, 0]), self._commanded_speed
+        )
 
 
 def make_docking_controller(

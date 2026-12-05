@@ -145,14 +145,55 @@ class DomainRandomization:
     episode. ``observation_noise_std`` is the standard deviation of zero-mean
     Gaussian noise added to every normalized observation element. The noise
     is in normalized observation units; it is not a sensor model.
+    ``measurement_noise`` is ``(position, heading, articulation)``: standard
+    deviations in metres and radians of zero-mean Gaussian noise added every
+    step to the measured tractor position, tractor heading, and articulation
+    angle.  Every control method receives the same noisy state; task events
+    and metrics still use the true state.  ``measurement_filter_gain``
+    between 0 and 1 passes the noisy measurement through a fixed-gain
+    observer before any method sees it: the previous estimate is advanced
+    with the kinematic model and the measured speed and steering angle,
+    then moved this fraction of the way to the new measurement.  Zero
+    (the default) and one both give the raw measurement.  Speed, rates,
+    the steering angle, and which leg of a route with direction changes is
+    being driven are passed to the methods without noise.
     """
 
     trailer_hitch_to_axle: tuple[float, float] | None = None
     observation_noise_std: float = 0.0
     reference_planners: tuple[str, ...] | None = None
     mirror_starts: bool = False
+    measurement_noise: tuple[float, float, float] | None = None
+    measurement_filter_gain: float = 0.0
 
     def __post_init__(self) -> None:
+        gain = self.measurement_filter_gain
+        if (
+            isinstance(gain, bool)
+            or not isinstance(gain, Real)
+            or not isfinite(gain)
+            or not 0.0 <= gain <= 1.0
+        ):
+            raise ConfigurationError("measurement_filter_gain must be between 0 and 1")
+        object.__setattr__(self, "measurement_filter_gain", float(gain))
+        noise = self.measurement_noise
+        if noise is not None:
+            try:
+                levels = (
+                    () if isinstance(noise, str) else tuple(float(v) for v in noise)
+                )
+            except (TypeError, ValueError):
+                levels = ()
+            if len(levels) != 3 or not all(
+                isfinite(level) and level >= 0.0 for level in levels
+            ):
+                raise ConfigurationError(
+                    "measurement_noise must be three finite, non-negative"
+                    " standard deviations (position, heading, articulation)"
+                )
+            object.__setattr__(
+                self, "measurement_noise", levels if any(levels) else None
+            )
         if not isinstance(self.mirror_starts, bool):
             raise ConfigurationError("mirror_starts must be boolean")
         bounds = self.trailer_hitch_to_axle
@@ -211,6 +252,17 @@ class DomainRandomization:
                 else list(self.reference_planners)
             ),
             **({"mirror_starts": True} if self.mirror_starts else {}),
+            **(
+                {}
+                if self.measurement_noise is None
+                else {"measurement_noise": list(self.measurement_noise)}
+            ),
+            **(
+                {"measurement_filter_gain": self.measurement_filter_gain}
+                if self.measurement_noise is not None
+                and self.measurement_filter_gain not in (0.0, 1.0)
+                else {}
+            ),
         }
 
 

@@ -25,6 +25,21 @@ Project-level research records:
 - [Lattice-based Motion Planning for a General 2-Trailer System](https://doi.org/10.1109/IVS.2017.7995820) — a key reference for dynamically feasible planning with articulated vehicles.
 - [Minimum Swept-Path Control for Autonomous Reversing of a Tractor Semi-Trailer](https://doi.org/10.1109/TVT.2019.2895513) — focuses on reverse control and swept-path minimization.
 
+## Robustness, estimation and PPO practice (checked at abstract or page level on 2026-12-04; full texts not read)
+
+- [Benchmarking model-free and model-based optimal control](https://doi.org/10.1016/j.robot.2017.02.006) — NMPC ahead with an identified model, model-free RL ahead past a break-even model error; cart-pendulum.
+- [Comparison of Deep Reinforcement Learning and Model Predictive Control for Adaptive Cruise Control](https://arxiv.org/abs/1910.12047) — similar with small modelling error, DRL better with large error, DRL worse outside its training range.
+- [TC-Driver](https://arxiv.org/abs/2205.09370) — trajectory-conditioned RL tracker against MPC under tire-parameter mismatch; racing.
+- [A path planning and path-following control framework for a general 2-trailer with a car-like tractor](https://arxiv.org/abs/1904.01651) and [sensing-aware MPC for the reversing general 2-trailer](https://arxiv.org/abs/2002.06874) — full-scale reversing behind a nonlinear observer.
+- [Robust Tube-Based Decentralized NMPC of an Autonomous Tractor-Trailer System](https://arxiv.org/abs/2104.02063) — tube NMPC with moving-horizon estimation on a real tractor-trailer (forward tracking).
+- [Estimation of articulated angle in six-wheeled dump trucks using multiple GNSS receivers](https://arxiv.org/abs/2312.02510) — articulation angle to about 0.1-0.7 degrees.
+- [Nonlinear Model Predictive Control Approximation: Applications to Truck-Trailer Control System](https://doi.org/10.23919/ICCAS63016.2024.10773199) — neural approximation of a truck-trailer NMPC.
+- [HOPE](https://arxiv.org/abs/2405.20579) — RL combined with Reeds-Shepp curves for parking; passenger cars.
+- [Reaching the Limit in Autonomous Racing: Optimal Control versus Reinforcement Learning](https://arxiv.org/abs/2310.10943) — RL ahead where it optimises the task objective directly.
+- PPO practice and reporting: [Implementation Matters](https://arxiv.org/abs/2005.12729), [What Matters In On-Policy RL](https://arxiv.org/abs/2006.05990), [The 37 Implementation Details of PPO](https://iclr-blog-track.github.io/2022/03/25/ppo-implementation-details/), [Deep RL that Matters](https://arxiv.org/abs/1709.06560), [Statistical Precipice](https://arxiv.org/abs/2108.13264).
+
+No published head-to-head of RL against NMPC for tractor-semitrailer reverse docking was found in that search.
+
 ## Reading questions
 
 For every paper, record:

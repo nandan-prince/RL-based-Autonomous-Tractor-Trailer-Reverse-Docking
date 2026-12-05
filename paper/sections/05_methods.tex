@@ -173,8 +173,7 @@ run on it through the same factories. The maneuver NMPC extends the
 fixed-speed prediction model with longitudinal speed as a state and bounded
 acceleration as a second input, tracks the current leg of the directed route
 with a reference speed that slows to the leg's end, penalizes predicted
-articulation beyond the soft threshold, and commands the planned speed one
-period ahead; it uses the baseline cost weights with an 80-step horizon. The
+articulation beyond the soft threshold, and commands the planned speed one period ahead, taking its previous command as the current speed state so that a plant whose drive lags the command does not stall the plan; it uses the baseline cost weights with an 80-step horizon. The
 maneuver LQR uses one gain per driving direction, each from the same numerical
 linearization at that direction's reference speed, and the same reference-speed
 law. Neither has obstacle constraints. All three methods receive the same
@@ -195,12 +194,9 @@ method run on that task file.
 
 \textbf{Observed.} On 200 previously unused episodes with training obstacle
 layouts and 200 with held-out layouts (experiment
-\texttt{20261204-1117\_comparison\_yard-maneuver-baseline200}), PPO trained
-from scratch for $2\times10^{6}$ steps produced policies that succeeded on
-196--198 of 200 episodes on both splits under four training variants, and
+\texttt{20261204-1117\_comparison\_yard-maneuver-baseline200}), the best PPO policy from each of four training setups succeeded on 196--198 of 200 episodes on both splits (two trained from scratch for $2\times10^{6}$ steps, one trained with an entropy bonus of 0.01 that was the only one of five such seeds to learn, and one from a gated curriculum), and
 the maneuver NMPC succeeded on 198 and 195. That NMPC result required
-raising its speed-tracking weight from 2 to 600, chosen on 40 separate
-tuning episodes; with the original weight it stopped at the start of
+raising its speed-tracking weight from 2 to 600, chosen on 40 separate tuning episodes (experiment \texttt{20261204-1257\_nmpc\_maneuver-speed-weight-tuning}); with the original weight it stopped at the start of
 off-route reverse legs and succeeded on 159 and 167. LQR succeeded on 101
 and 97, failing mainly by jackknife. PPO training was not reliable: of 19
 from-scratch seeds across four task variants, 6 ended at 0--1\,\% success,
@@ -210,12 +206,37 @@ layouts, a shorter and a longer trailer, a narrower bay, and a wider start
 distribution (experiment
 \texttt{20261204-1451\_comparison\_yard-maneuver-generalization}), the best
 PPO policy, trained on twenty layouts without range readings, succeeded on
-484 of 500 episodes and NMPC on 480; the policy trained on five layouts
-succeeded on 378. The PPO policies in that test were selected by their
+484 of 500 episodes and NMPC on 480; the policy trained on six layouts with range readings succeeded on 378. The PPO policies in that test were selected by their
 baseline results, the classical controllers are rebuilt from the changed
 geometry while the policies are not informed of it, and both episode sets
 influenced the choice of training variant, so these figures are development
-evidence and not a held-out comparison.
+evidence and not a held-out comparison. The NMPC figures predate two later corrections to that controller (the speed state above and continuity of the trailer yaw across $\pm\pi$); its 40 tuning episodes reproduced exactly afterwards, but the two comparison packages were not re-run.
+
+\paragraph{Measurement noise and observer.} A scenario may add zero-mean
+Gaussian noise each control step to the measured tractor position, tractor
+heading, and articulation angle. The noisy values are converted back to a
+rigid vehicle state, and every method receives that same state: the PPO
+observation, including its route-relative and docking errors, is rebuilt
+from it, and LQR and NMPC receive it through the controller context. Task
+events, rewards, and metrics use the true state. Speed, yaw rates, steering
+angle, and the choice of route leg are not perturbed; bias, latency, and
+dropouts are not modeled. Optionally a fixed-gain observer precedes every
+method: the previous estimate is propagated with the kinematic model, using
+the change in measured speed and steering angle as input, and moved a fixed
+fraction of the way to the new measurement. It is a deliberately simple
+stand-in for the estimators used with model-based reversing controllers
+\cite{ljungqvist2019framework,kayacan2015tube}, not an extended Kalman filter.
+
+\paragraph{Harder distribution.} Variant S widens the start distribution to
+$26$--$42\,\mathrm{m}$ standoff, $\pm14\,\mathrm{m}$ lateral offset, and
+$\pm1.6\,\mathrm{rad}$ trailer heading, uses two to five mid-yard obstacles
+per layout, and has a 2500-step limit. Its 24 training, 8 validation, and 12
+test layouts come from separate generator seeds; a layout is kept only if the
+planner routes at least nine of ten sampled starts. Variant T adds a stall
+penalty to S and provides staged training files with the heading range
+limited to $\pm0.4$ and $\pm1.0\,\mathrm{rad}$. Variant U randomizes the
+trailer length over $7$--$11\,\mathrm{m}$ and adds measurement noise for
+training; variant V removes route information from the observation.
 
 \subsection{PPO training framework}
 
@@ -324,7 +345,11 @@ spacing for reproducing its reported experiments. Its public example specifies
 a 1,000-step rollout and a 500,000-step training budget for a current-error
 policy \cite{yanTrajectoryCode}.
 The configured curriculum budgets and gates are therefore engineering starting
-values. Parallel environments, exact optimizer-state resume, curriculum
+values. Three optional training settings are implemented and default to the
+earlier behaviour: several environment copies per rollout (copy $i$ seeded
+$\mathrm{seed}+i$), linear decay of the learning rate to a set fraction, and
+normalization of rewards by a running estimate of the discounted-return
+scale, with logged returns left unnormalized. Exact optimizer-state resume, curriculum
 visualization, and the observation ablations (global coordinates, removal of
 preview information) remain planned, and no trained policy has been evaluated
 as a formal experiment.

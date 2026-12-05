@@ -151,3 +151,76 @@ def test_maneuver_nmpc_docks_through_a_gear_change() -> None:
     assert result.solve_failures == 0
     limits = YARD.build().vehicle.limits
     assert result.max_abs_articulation < limits.articulation_hard_abs_max
+
+
+def test_nmpc_trailer_yaw_stays_on_the_tractor_branch_across_pi() -> None:
+    from types import SimpleNamespace
+
+    from trailer_docking.controllers.nmpc import _continuous_trailer_yaw
+
+    def context(tractor: float, trailer: float) -> SimpleNamespace:
+        return SimpleNamespace(
+            state=SimpleNamespace(
+                tractor_pose=SimpleNamespace(yaw=tractor),
+                trailer_pose=SimpleNamespace(yaw=trailer),
+            )
+        )
+
+    # Nearly straight, but the two wrapped yaws straddle +/-pi.
+    assert _continuous_trailer_yaw(context(3.12, -3.12)) == pytest.approx(
+        3.12 + 0.0431853, abs=1e-6
+    )
+    assert _continuous_trailer_yaw(context(-3.12, 3.12)) == pytest.approx(
+        -3.12 - 0.0431853, abs=1e-6
+    )
+    assert _continuous_trailer_yaw(context(0.4, 0.1)) == pytest.approx(0.1)
+
+
+def test_maneuver_nmpc_plans_from_its_commanded_speed() -> None:
+    """Regression: planning from the measured speed stalled on a plant whose
+    drive lags the command (the MuJoCo velocity servo)."""
+
+    pytest.importorskip("casadi")
+    from types import SimpleNamespace
+
+    from trailer_docking.controllers.base import ControllerContext
+    from trailer_docking.controllers.nmpc import (
+        ManeuverNMPCController,
+        make_docking_controller,
+    )
+
+    env = ScenarioDockingEnv(replace(YARD, obstacle_layouts=((),)))
+    try:
+        observation, _ = env.reset(seed=2000)
+        controller = make_docking_controller(env)
+        assert isinstance(controller, ManeuverNMPCController)
+        controller.reset()
+        # The same standing state twice: a plant that has not responded yet.
+        context = ControllerContext(
+            observation=np.asarray(observation, dtype=np.float32),
+            state=env.state,
+            path=env.reference_path,
+            tracking=env.task_env.tracking,
+            vehicle=env.built.vehicle,
+            step_index=0,
+        )
+        first = controller.act(context)
+        second = controller.act(context)
+        assert abs(first[1]) > 0.0
+        assert abs(second[1]) > 1.5 * abs(first[1])
+
+        def fail() -> None:
+            raise RuntimeError("solver failed")
+
+        controller._optimizer = SimpleNamespace(
+            set_value=lambda *args: None,
+            set_initial=lambda *args: None,
+            solve=fail,
+        )
+        stop = controller.act(context)
+        assert stop[1] == 0.0 and controller.solve_failures == 1
+        # A commanded stop is not a plan: the next step starts from the
+        # measured speed again.
+        assert controller._commanded_speed is None
+    finally:
+        env.close()

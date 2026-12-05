@@ -158,6 +158,17 @@ def _parser() -> argparse.ArgumentParser:
     train.add_argument("--value-coefficient", type=float)
     train.add_argument("--max-grad-norm", type=float)
     train.add_argument("--target-kl", type=float)
+    train.add_argument(
+        "--learning-rate-final-fraction",
+        type=float,
+        help="decay the learning rate linearly to this fraction of its start",
+    )
+    train.add_argument(
+        "--n-envs", type=int, help="task copies each rollout is collected from"
+    )
+    train.add_argument(
+        "--normalize-reward", action=argparse.BooleanOptionalAction, default=None
+    )
     train.add_argument("--device", choices=DEVICES)
 
     test = commands.add_parser("test", help="run a docking test")
@@ -293,6 +304,9 @@ def _training_config(
         ("value_coefficient", "value_coefficient"),
         ("max_grad_norm", "max_grad_norm"),
         ("target_kl", "target_kl"),
+        ("learning_rate_final_fraction", "learning_rate_final_fraction"),
+        ("n_envs", "n_envs"),
+        ("normalize_reward", "normalize_reward"),
         ("device", "device"),
     ):
         value = getattr(arguments, option)

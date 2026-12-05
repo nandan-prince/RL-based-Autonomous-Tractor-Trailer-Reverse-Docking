@@ -100,14 +100,13 @@ Interpretation and caveats:
 - 2D kinematic plant only; nothing here is evidence about MuJoCo or a real
   vehicle.
 - The settings are saved as the shipped preset
-  `configs/training/presets/yard_maneuver_ppo_reward_l.yaml` (seed 0, three
-  runs). The preset records inputs; these results are what those inputs
+  `configs/training/presets/yard_maneuver_ppo_reward_l.yaml` (seed 0, three runs; the file was later removed in favour of `yard_maneuver_ppo_generalizing.yaml`). The preset records inputs; these results are what those inputs
   produced once.
 
 - Superseded as the shipped preset on the same day by variant Q; see the
   next section.
 
-## 2026-12-04 — Improvement campaign (branch `chris/maneuver-improvements`)
+## 2026-12-04 — Improvement campaign (commit 31f55ce on `chris/maneuver-obstacle-reward`)
 
 Purpose: address seed reliability, generalization, and the NMPC stalls.
 Training outputs are under the ignored `runs/improve1/`; the paired
@@ -116,8 +115,8 @@ PPO settings and 2,000,000 steps unless noted. Task/scenario variants:
 
 | Variant | Definition |
 |---|---|
-| L | Study-7 task, five training layouts |
-| N | L with twenty training layouts (five of L plus fifteen generated, fixed seed) |
+| L | Study-7 task, six training layouts (one of them empty) |
+| N | L with twenty training layouts (the six of L plus fourteen generated, fixed seed) |
 | P | L without range readings and without the clearance penalty |
 | Q | P with the twenty layouts of N |
 | R | P with a stall penalty of 50 (equal to the jackknife penalty) |
@@ -161,7 +160,7 @@ Observations:
 - Four setups produced a policy at 98 % on both splits (N s1, Q s0,
   Q ent s3, P curr s1), level with the corrected NMPC.
 - Mean of successful episodes, best PPO policies against NMPC (weight 600):
-  final lateral error 4-9 cm against under 1 cm; maneuver time 52-55 s
+  final lateral error 3-9 cm against under 1 cm; maneuver time 52-56 s
   against 83 s; controller time per step about 0.2 ms against 27 ms.
 
 ### NMPC stall diagnosis and speed weight
@@ -173,7 +172,7 @@ starts 0.45 rad off the route heading. With speed weight 2 against position
 weight 20, the NMPC plan decelerates to a stop, because reversing first
 increases the tracking error over the 8 s horizon. On 40 tuning episodes
 (training layouts, seed 600000, not used elsewhere) speed weights 2, 30,
-100, 300, 600, 1000 gave 27, 29, 31, 35, 40, 40 successes. The weight is now
+100, 300, 600, 1000 gave 27, 29, 31, 35, 40, 40 successes (experiment `20261204-1257_nmpc_maneuver-speed-weight-tuning`). The weight is now
 600. The planner tolerance was left unchanged because every trained policy
 depends on the current routes.
 
@@ -186,7 +185,7 @@ Their final reverse leg averaged 8 m against 20 m for episodes all solved.
 Experiment `20261204-1451_comparison_yard-maneuver-generalization`: 100 episodes per case, seed 700000, held-out layouts as
 the base. Cases: twelve newly generated layouts; trailer hitch-to-axle 7.5 m
 and 10.5 m (nominal 9.0 m); bay width 3.3 m (nominal 3.7 m); wider starts
-(standoff 10-32 m, lateral +/-9 m, trailer yaw +/-0.45 rad). Successes out
+(standoff 10-32 m, lateral +/-9 m, trailer yaw +/-0.45 rad, articulation +/-0.08 rad). Successes out
 of 100:
 
 | Method | New layouts | Short trailer | Long trailer | Narrow bay | Wide starts | Total |
@@ -224,3 +223,175 @@ study-7 preset: variant Q, seeds 0-2, 2,000,000 steps, entropy 0.0
 (experiments `20261204-1235_ppo_yardman8-q-s{0,1,2}`). Q s0 has the highest
 generalization total and no collisions on the baseline. The preset's three
 runs are the three recorded seeds, one of which did not learn.
+
+## 2026-12-04 — Audit of the maneuver campaign
+
+Three independent read-only reviews (code, records against saved data,
+methodology) and a second pass over the resulting fixes. No new experiment;
+the checks below are software checks.
+
+- Every headline number in this log, the decisions file, the preset note and
+  the paper was recomputed from the tracked `metrics.csv` files and matched.
+  Wording and count slips were corrected (six and fourteen layouts, not five
+  and fifteen; which four policies reached 98 %; a branch name).
+- The NMPC speed-weight tuning was packaged from its saved logs as
+  `20261204-1257_nmpc_maneuver-speed-weight-tuning`.
+- Code fixes: maneuver NMPC speed state and yaw continuity (D-029
+  addendum 2); stalls and planner fallbacks recorded in results, and the
+  stall cut-off releasing reward potentials (D-024 addendum 4).
+- After the NMPC fixes the 40 tuning episodes were re-run in 2D: 40 of 40,
+  with step counts identical to the tuning package (log under the ignored
+  `runs/improve1/nmpc-cmdspeed/`).
+- In twelve tracked manifests of the 0941 and 1235 packages a local absolute
+  path in the recorded command was replaced by `<repo>/` or
+  `<local-scratch>/`; those entries are therefore no longer literal. The
+  original strings remain in the git history.
+- Findings left open are recorded as Q-013 and in D-029 addendum 2: no
+  untouched test set, best-seed selection, the cruise-speed confound in
+  maneuver time, unversioned maneuver NMPC constants, and training packages
+  missing for most of the campaign's policies.
+- Planner fallback over the evaluated episodes, counted by re-resolving
+  them: 0 of 200 on each baseline split, 0 of 100 on the short-trailer and
+  new-layout cases, and 1 of 100 on the wide-start case (seed 700088), an
+  episode every method failed.
+
+## 2026-12-05 — Hard layouts, training settings, and robustness (uncommitted working tree on 21651b2)
+
+Two packages. All runs 2D, deterministic, 100 episodes per case unless
+stated; within a condition every method replays the same resolved episodes.
+
+### Variant S: hard layouts with a one-time test (`20261204-1905_comparison_yard-maneuver-hard-layouts`)
+
+Question: does the maneuver comparison hold on wide start headings and
+denser layouts, with selection on validation and an untouched test set?
+
+Validation (seed 810000), successes of 100: NMPC 95, LQR 36, the shipped Q
+policy without retraining 80.
+
+PPO training, successes of 100 on validation for the final checkpoint of
+each seed, and the best checkpoint that was scored:
+
+| Arm | Final | Best scored |
+|---|---|---|
+| From scratch on S, earlier settings, 3M steps (5 seeds) | 0, 0, 0, 66, 0 | 66 |
+| Warm start from the Q policy, earlier settings, 2M (3) | 58, 18, 39 | 84, 91, 82 |
+| From scratch on T, D-031 settings, 3M (3) | 0, 0, 0 | not scored |
+| Warm start on T, D-031 settings, 2M (3) | 23, 13, 0 | 67, 81, 87 |
+| Staged t1, t2, t on D-031 settings, 3.5M (3) | 87, 8, 83 | 89, 8, 85 |
+
+Test (seed 850000, run once after freezing the choices of the D-030
+addendum), successes of 100 with Wilson 95 % intervals: NMPC 97
+(91.6-99.0); validation-selected PPO 96 (90.2-98.4); staged PPO finals 91,
+12, 91; Q policy without retraining 88 (80.2-93.0); LQR 50 (40.4-59.6).
+NMPC and the selected PPO policy disagree on 5 episodes (3 and 2).
+
+Observed:
+
+- The selected PPO checkpoint is level with NMPC on the test set, but it is
+  the best of 146 scored checkpoints; a training run's final checkpoint is
+  far less reliable (table above).
+- The D-031 settings did not stabilise training. Scratch runs still ended at
+  0 and warm starts still ended at 0-23.
+- Warm-started runs swing between about 85 and 0 from one scored checkpoint
+  to the next (scored every 100k or 200k steps). In the 33 scored warm-start
+  checkpoints with 50 or more collisions, 2279 of 2337 collisions (97.5 %)
+  are at the rear wall, 0.45-0.70 m past the docking point; 68 % of all are
+  outside the lateral or heading tolerance at contact. Eight-episode traces
+  (not packaged) showed the trailer crossing the docking point 0.22-0.28 m
+  off-line against a 0.20 m tolerance.
+- Staged training gave the only good final checkpoints (two of three seeds).
+  The cause is not isolated: stage t1 ended at 0 % training success for all
+  three seeds, each stage restarts optimizer, schedule and normalization, and
+  the staged arm trained longer.
+
+Not established: that PPO matches NMPC in general on this distribution; that
+the curriculum is what helped. Seeds 0-2 with eight copies share most
+first-episode starts and are not fully independent.
+
+### Robustness sweeps (`20261205-0026_comparison_maneuver-robustness`)
+
+Question: under which departures from the nominal task does the ordering of
+the methods change? Held-out variant-P episodes (seed 820000); the PPO policy
+is the shipped Q policy, the best seed of its campaign. No method was trained
+or tuned for any of these conditions.
+
+Sensor noise (D-032), successes of 100. Levels L1-L5 are 0.02, 0.05, 0.10,
+0.20, 0.40 m in position with 0.1, 0.25, 0.5, 1, 2 degrees in heading and
+articulation:
+
+| | L0 | L1 | L2 | L3 | L4 | L5 |
+|---|---|---|---|---|---|---|
+| NMPC, raw measurement | 99 | 97 | 74 | 2 | 0 | 0 |
+| NMPC, observer | - | 99 | 98 | 98 | 70 | 18 |
+| PPO, raw | 100 | 100 | 100 | 100 | 94 | 45 |
+| PPO, observer | - | 100 | 100 | 100 | 99 | 70 |
+| LQR, raw | 49 | 46 | 42 | 33 | 0 | 0 |
+| LQR, observer | - | 50 | 49 | 49 | 44 | 23 |
+
+The observer gain 0.1 was the best of 0.1, 0.2, 0.4 for NMPC on 30 separate
+episodes at L3 (28, 25, 20 of 30; seed 830000). With the observer the two
+methods are level through L3; at L4 and L5 the PPO policy succeeds on 30 and
+59 episodes that NMPC fails, against 1 and 7 the other way.
+
+Trailer length (plant changed, NMPC and LQR keep 9 m; starts and routes are
+generated for the true length, so each row is its own episode set),
+successes of 100:
+
+| Plant | NMPC | PPO | LQR |
+|---|---|---|---|
+| 7 m | 0 | 91 | 33 |
+| 8 m | 1 | 100 | 47 |
+| 10 m | 64 | 99 | 54 |
+| 11 m | 47 | 96 | 59 |
+
+Matched cruise speed: NMPC at cruise fraction 0.8 and 1.0 succeeds on 100
+and 100 with mean times 62.8 s and 51.9 s; the PPO policy takes 52.1 s and
+NMPC at the shipped 0.6 takes 81.9 s.
+
+Online compute, mean per step: NMPC 29 ms, PPO 0.24 ms, LQR 0.06 ms, with a
+100 ms control period.
+
+Speed on entering the success region: PPO 1.00 m/s in 30 of 30 traced
+episodes with 6.3 cm mean lateral error; NMPC 0.48 m/s and LQR 0.54 m/s with
+under 1 mm.
+
+PPO trained on noise and trailer lengths (variant U, 3 seeds, warm start,
+1.5M steps), successes of 100 at nominal / L4 raw / 7 m trailer: checkpoints
+at 100k steps 47/22/22, 99/84/86, 100/97/98; final checkpoints 23/44/4,
+0/0/0, 1/2/4. The starting policy scores 100/94/91.
+
+PPO without route information (variant V, 3 seeds from scratch, 3M steps):
+0 of 100 for each seed, 89-98 episodes stalled, 0 % training success over
+the last 200 episodes.
+
+Observed:
+
+- Fed raw measurements, NMPC fails at noise the PPO policy tolerates. Behind
+  a simple observer that gap closes through L3 and reopens above it.
+- A wrong trailer length breaks this NMPC far more than the PPO policy.
+- On this episode set the PPO time advantage is the hand-set NMPC cruise
+  fraction; the matched-speed run was not repeated on variant S.
+- Continued training on variant U ended with worse policies than it started
+  from, and training without a route did not learn. Neither has a control
+  arm: warm starts on S degraded the same way without randomization.
+
+Not established, and required before any of this is a claim:
+
+- The mismatch result confounds control with information: the PPO
+  observation is built from the true trailer geometry, while NMPC rebuilds
+  the trailer rear from its believed length (Q-015).
+- The observer is a three-value pilot, not a tuned estimator; NMPC cost
+  weights were not retuned for noise; L4 and L5 exceed the one sourced
+  accuracy figure.
+- One PPO policy, the best of its seeds. One evaluation seed. 2D only.
+- The episode set also chose the shipped preset earlier, and conditions were
+  chosen while looking at results. Development evidence.
+
+### Software checks
+
+Third audit pass over the code added for D-031 and D-032; fixes for a MuJoCo
+steering reading just past its limit under noise, the seed guard with
+several copies, range readings under noise, and the fixed-speed NMPC's
+initial articulation bound. 643 tests pass (window test excluded), with
+lint, format and type checks clean. No sweep above runs through the fixed
+paths.

@@ -1,0 +1,31 @@
+experiment_id: 20261205-0026_comparison_maneuver-robustness
+kind: robustness-sweeps
+status: complete
+date: '2026-12-05'
+configuration_path: configs/experiments/20261205-0026_comparison_maneuver-robustness.yaml
+backends: [2d]
+episodes_per_case: 100
+episode_seed: 820000
+filter_pilot: {episodes: 30, episode_seed: 830000}
+scenarios:
+  evaluation: [yard_maneuver_heldout_p_v1, yard_maneuver_heldout_v_v1]
+  training: [yard_maneuver_train_u_v1, yard_maneuver_train_v_v1]
+controller_configuration: configs/controllers/maneuver_controllers_v1.yaml
+nmpc_speed_weight: 600
+ppo_policy: artifacts/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/checkpoints/policy_final.zip
+git:
+  commit: 21651b2f6c3cc2ba090d699815c380af9a59e3fa
+  branch: chris/maneuver-obstacle-reward
+  dirty: true
+  note: >-
+    Run on an uncommitted working tree. The sweeps ran before the third audit
+    pass; its fixes do not touch the 2D paths these sweeps use (see notes).
+metrics_path: metrics.csv
+metrics_sha256: 00368642d634f7d7be84be8ddd8dcdfca38d684e3db1fc91ea9219b492792e19
+per_episode_files: episodes_<source>.csv for every source in metrics.csv
+training_runs_path: training_runs.csv
+summary_path: summary.json
+notes_path: notes.md
+raw_data: runs/improve1/robust (ignored; checksums in summary.json)
+harness: runs/improve1/scripts/geneval3.py (ignored)
+packaging_script: runs/improve1/scripts/package2.py (ignored)

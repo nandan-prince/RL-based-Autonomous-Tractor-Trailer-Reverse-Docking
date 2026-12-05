@@ -652,7 +652,7 @@ with identical training seeds, budgets, scenarios, and validation episodes.
 ## D-023 — Obstacle avoidance belongs to the route planner; controllers track and sense
 
 **Date:** 2026-12-03
-**Status:** implemented and software-tested; no tuned policy or controller comparison yet
+**Status:** implemented and software-tested; development-level policies and comparisons were added later (D-028 and D-029 addenda)
 
 Obstacle avoidance is split into two layers. The route planner owns it: a new
 `hybrid_astar` planner (`paths/kinematic_planner.py`) searches forward and
@@ -806,7 +806,7 @@ trained on it.
 ## D-029 — Classical controllers on the maneuver task, one route and one set of constants
 
 **Date:** 2026-12-03
-**Status:** implemented and software-tested; settings chosen on eight episodes, not tuned
+**Status:** implemented and software-tested; settings chosen on eight episodes, speed weight later tuned on 40 (addendum)
 
 At the user's direction NMPC and LQR run on the maneuver task so that the
 planned route and every plant constant are shared one-to-one with PPO. This
@@ -820,7 +820,7 @@ geometry, steering/steering-rate/articulation/speed/acceleration limits, the
 method has constants of its own for the plant.
 
 Method-specific, and therefore the documented asymmetries: PPO sees the
-normalized observation including range readings and is trained with a reward;
+normalized observation (with range readings only in the variants that enable them; the shipped variant Q does not) and is trained with a reward;
 NMPC and LQR see the full state and the route, use a prediction model equal
 to the 2D plant's kinematics, and ignore obstacles entirely (no constraints,
 no range readings), relying on the route having been planned around them.
@@ -887,8 +887,7 @@ reported in the experiment log, not assumed.
 
 ### D-028 addendum — shipped preset for the yard maneuver study (2026-12-04)
 
-`configs/training/presets/yard_maneuver_ppo_reward_l.yaml` stores the inputs
-of study 7: scenario `yard_maneuver_train_l_v1`, 2,000,000 timesteps, three
+`configs/training/presets/yard_maneuver_ppo_reward_l.yaml` (since removed; see addendum 2) stored the inputs of study 7: scenario `yard_maneuver_train_l_v1`, 2,000,000 timesteps, three
 independent runs from training seed 0, a 1500-step episode limit, and PPO
 learning rate 3e-4, 2048 rollout steps, batch 256, gamma 0.995, entropy 0.0.
 Reward variant L was chosen because it was the only variant among K, L and M
@@ -906,7 +905,7 @@ validated optimum. See `research/experiment_log.md`.
 The maneuver NMPC stopped when a reverse leg began off the route, because
 its speed-tracking weight (2) was small against the position weight (20)
 and reversing first increases the tracking error. On 40 tuning episodes the
-weights 2, 30, 100, 300, 600 and 1000 gave 27, 29, 31, 35, 40 and 40
+weights 2, 30, 100, 300, 600 and 1000 (experiment `20261204-1257_nmpc_maneuver-speed-weight-tuning`) gave 27, 29, 31, 35, 40 and 40
 successes; 600 was adopted (`MANEUVER_SPEED_WEIGHT`). On the 200-episode
 baseline NMPC went from 159/167 to 198/195 successes. The value was tuned on
 training-layout episodes separate from every evaluation set. This changes
@@ -919,7 +918,7 @@ maneuver NMPC number used weight 2.
   ends an episode. It was added to test whether non-learning seeds were
   settling into standing still; with 50 it made all five seeds fail
   (variant R). It remains as an off-by-default option with a test.
-- Variant N adds fifteen generated training layouts to the five of L.
+- Variant N adds fourteen generated training layouts to the six of L.
   Variant P removes the range readings and clearance penalty. Variant Q
   combines both.
 - Five evaluation-only scenarios (`yard_maneuver_gen_*`) define zero-shot
@@ -933,7 +932,172 @@ gave a policy that held only 69-82 % under the zero-shot shifts. The preset
 is now `yard_maneuver_ppo_generalizing.yaml`: variant Q, three runs from
 seed 0, 2,000,000 steps, entropy 0.0. It was chosen for the highest
 generalization total of the policies tested (484 of 500, NMPC 480), 98.5 %
-on both baseline splits, and no collisions. Its three seeds gave 98.5 %,
+on both baseline splits, and no collisions there (one in the wide-start generalization case). Its three seeds gave 98.5 %,
 about 74 % and 0 %; the preset relies on the campaign's validation test to
 pick among runs. The entropy bonus and the curriculum were not adopted:
 neither reduced the share of non-learning seeds.
+
+### D-029 addendum 2 — maneuver NMPC plans from its commanded speed; yaw continuity (2026-12-04)
+
+Two defects found in an audit of the maneuver NMPC were fixed.
+
+- The controller took the measured longitudinal speed as its initial speed
+  state and commanded the planned speed one period ahead, so each command was
+  within one period's acceleration of the measured speed. The 2D plant
+  reaches a commanded speed at its acceleration limit, but the MuJoCo drive
+  is a velocity servo that responds weakly to so small an error, and the
+  controller stalled at gear changes there. It now carries its last commanded
+  target speed as the speed state (the measured speed on the first step and after a failed solve). On the 40 tuning episodes of
+  `20261204-1257_nmpc_maneuver-speed-weight-tuning` the 2D outcomes and step
+  counts were unchanged (40 of 40). In MuJoCo the two demonstration episodes
+  it had failed now dock (seen in the recording runs; no metrics file was saved); that is two episodes, not an evaluation. After a failed solve the controller commands a stop and resumes from the measured speed.
+- The articulation bounds are written on the plain difference of tractor and
+  trailer yaw. With the two wrapped yaws on opposite sides of +/-pi the
+  initial state violated the bounds and every solve failed. The trailer yaw
+  passed to the solver is now taken on the tractor's branch. The fixed-speed
+  NMPC received the same change.
+
+The baseline and generalization packages (`20261204-1117`, `20261204-1451`)
+were produced before these changes. The tuning set reproduced exactly, but
+those two packages were not re-run.
+
+Still open from the same audit: the maneuver speed, acceleration and
+soft-articulation weights and the 0.6 cruise fraction are module constants,
+not fields of `configs/controllers/maneuver_controllers_v1.yaml`, so they are
+absent from the controller fingerprint; the same file identifier covers the
+runs with speed weight 2 and 600.
+
+### D-024 addendum 4 — stalls and planner fallbacks recorded; stall releases potentials (2026-12-04)
+
+- `EpisodeResult` and the evaluation summary now carry `stalled` and
+  `planner_fallback`. Before this, a stall cut-off was reported as
+  `time_limit` and a failed kinematic plan (which silently returns the
+  geometric route) was reported under the requested planner name. In the
+  baseline package 95 % of `time_limit` rows ended before the step limit and
+  are therefore stall cut-offs; that package does not have the new columns.
+- The stall cut-off is now decided before the reward, so the end-of-episode
+  release of the dock-proximity and rig-alignment potentials also applies to
+  a stalled episode. No shipped task file combines the stall cut-off with
+  those terms, so no recorded result is affected.
+
+## D-030 — Variant S: wide start headings, harder layouts, and a three-way layout split
+
+**Date:** 2026-12-04
+**Status:** used; test split spent (see the addendum below)
+
+At the user's direction the maneuver study gains a harder distribution.
+Task file `service_center_maneuver_s_v1.yaml` is variant P with a 2500-step
+limit. Starts are drawn from standoff 26-42 m, lateral +/-14 m, trailer yaw
++/-1.6 rad (variant P and Q use 12-25 m, +/-6 m, +/-0.3 rad). Layouts have
+two to five mid-yard obstacles at any orientation, 16-36 m out from the dock and 4-16 m to either side of its axis,
+and optionally a parked trailer on either side of the bay. A generated
+layout is kept only if every sampled start is collision-free and the
+kinematic planner routes at least nine of ten sampled starts, so layouts the
+planner cannot handle are excluded by construction and the results say
+nothing about them.
+
+The layouts are split three ways with separate generator seeds:
+`yard_maneuver_train_s_v1` (24 layouts), `yard_maneuver_val_s_v1` (8) and
+`yard_maneuver_test_s_v1` (12). Validation is for choosing seeds, checkpoints
+and settings. The test file is to be run once after those choices are frozen.
+Pairing these layouts with the original start box was dropped: its starts lie where the new obstacles are, so the scenario is refused as starting in collision. This
+split answers an audit finding that the earlier comparison packages had no
+untouched test set: their evaluation seeds also selected the training
+variant, the preset and the NMPC weight.
+
+The generator is `runs/improve1/scripts/make_hard.py` (ignored folder); the
+scenario files it wrote are the record.
+
+### D-030 addendum — selection protocol used, and the test split is spent (2026-12-05)
+
+The variant-S study (`20261204-1905_comparison_yard-maneuver-hard-layouts`) froze its choices on the validation layouts
+and then ran the test file once (episode seed 850000). Frozen: the single
+checkpoint with the highest validation success over every scored checkpoint
+of every arm; the final checkpoint of each curriculum seed regardless of its
+score; the shipped Q policy without further training; NMPC and LQR unchanged.
+`yard_maneuver_test_s_v1` must not be used for any later choice. Further
+work on this distribution needs newly generated test layouts.
+
+## D-031 — Optional PPO training settings: parallel copies, learning-rate decay, reward normalization
+
+**Date:** 2026-12-04
+**Status:** implemented and tested; did not stabilise training (see the experiment log)
+
+At the user's direction the five weaknesses identified in the maneuver PPO
+training were each given a setting. All default to the previous behaviour, so
+earlier packages stay reproducible.
+
+- `n_envs`: several environment copies collect each rollout. Copy `i` is
+  seeded `seed + i`; runs meant to be independent therefore need seeds at
+  least `n_envs` apart, and the evaluation-seed overlap guard accounts for
+  the copies. Only copy 0 feeds the live display callbacks.
+- `learning_rate_final_fraction`: linear decay of the learning rate to this
+  fraction of its initial value.
+- `normalize_reward`: Stable-Baselines3 `VecNormalize` on rewards only, with
+  the run's discount. Its default clipping of normalized rewards to +/-10
+  applies. Logged episode returns and all reward terms are the unnormalized
+  task rewards. The statistics are training-only; a policy needs none of
+  them at evaluation.
+- The existing `target_kl` covers update-size control.
+- A warm start restarts the optimizer, the schedules and the normalization
+  statistics.
+
+Settings used as "new settings" in the experiment log: 8 copies, 256 steps
+per copy, batch 256, learning rate 3e-4 decaying to 10 %, target KL 0.03,
+normalized rewards, discount 0.995. They follow common PPO practice
+(Engstrom et al. 2020; Andrychowicz et al. 2020; Huang et al. 2022, each
+checked at abstract or page level only) and were not tuned.
+
+## D-032 — Measurement noise on the shared state, and an optional fixed-gain observer
+
+**Date:** 2026-12-05
+**Status:** implemented and tested in 2D and MuJoCo; sweeps run in 2D only
+
+At the user's direction ("especially noise") the scenario randomization gains
+`measurement_noise: [position m, heading rad, articulation rad]`: zero-mean
+Gaussian noise added every control step to the measured tractor position,
+tractor heading and articulation angle. The noisy values are turned back into
+a rigid vehicle state. **Every method is given that same measured state**:
+the PPO observation, including route-relative errors, docking errors and
+range readings, is rebuilt from it, and LQR and NMPC receive it through the
+controller context. Task events, rewards and metrics use the true state.
+Speed, yaw rates, steering angle and steering rate are passed without noise,
+and which leg of a route with direction changes is being driven is decided
+from the true state. The older `observation_noise_std`, noise in normalized
+observation units that only the policy saw, is unchanged and is not a sensor
+model.
+
+`measurement_filter_gain` strictly between 0 and 1 puts a fixed-gain observer
+in front of every method: the previous estimate is advanced with the
+kinematic model, using the change in measured speed and steering angle as
+input, and moved that fraction of the way to the new measurement. The
+observer uses the scenario's vehicle geometry. It exists so that the
+model-based controllers are not compared on raw measurements, which published
+reversing systems do not use (Ljungqvist et al. 2019; Kayacan et al. 2015,
+abstract level). It is deliberately simple; it is not an EKF.
+
+Not modelled: bias, latency, dropouts, correlated noise, noisy speed or
+steering. Only articulation-angle accuracy has a sourced magnitude
+(about 0.1-0.7 degrees, Suzuki et al. 2021, a dump truck, abstract only).
+
+## D-033 — Variants T, U and V
+
+**Date:** 2026-12-05
+**Status:** scenario files generated and used once each
+
+- **T** (`service_center_maneuver_t_v1.yaml`): variant S with a stall penalty
+  of 50. Training files `yard_maneuver_train_{t1,t2,t}_v1` use the S training
+  layouts with trailer start yaw limited to +/-0.4, +/-1.0 and +/-1.6 rad, for
+  a staged curriculum. Evaluation of T-trained policies uses the S validation
+  and test files, whose events are the same.
+- **U** (`yard_maneuver_train_u_v1`): the variant-Q training layouts with the
+  trailer hitch-to-axle length drawn from 7-11 m and measurement noise of
+  0.10 m and 0.5 degrees.
+- **V**: task file `service_center_maneuver_v_v1.yaml` is P with eight
+  clearance rays; scenario files `yard_maneuver_train_v_v1` and
+  `yard_maneuver_heldout_v_v1` set `observation_mode: goal_only`, which
+  zeroes the route features of the observation, on the Q training and P
+  held-out layouts.
+
+These are study inputs. The generators are `make_t.py` and `make_uv.py` under
+the ignored `runs/improve1/scripts/`; the scenario files are the record.

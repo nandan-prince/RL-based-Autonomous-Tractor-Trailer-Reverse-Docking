@@ -89,6 +89,8 @@ def test_straight_reverse_docks_from_an_aligned_start(
         "mean_steering_rate_rms": result.steering_rate_rms,
         "mean_policy_time_ms": result.mean_policy_time_ms,
         "solve_failures": 0,
+        "stalled_episodes": 0,
+        "planner_fallbacks": 0,
         "outcome_success": 1,
         "diagnostic_episodes": 1,
         "median_final_dock_distance_m": abs(result.final_longitudinal_error),

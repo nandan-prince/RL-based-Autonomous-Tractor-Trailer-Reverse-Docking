@@ -334,7 +334,8 @@ CONTROL_HELP: dict[str, str] = {
     " Apple MPS or CUDA when available.",
     "learning_rate": "PPO optimizer step size.",
     "n_steps": "Experience steps collected before each PPO policy update.",
-    "batch_size": "Samples per optimizer minibatch; cannot exceed rollout steps.",
+    "batch_size": "Samples per optimizer minibatch; cannot exceed rollout steps"
+    " times environments.",
     "n_epochs": "Optimization passes over every collected rollout.",
     "gamma": "Future-reward discount between zero and one.",
     "gae_lambda": "Generalized-advantage bias/variance parameter between zero and one.",

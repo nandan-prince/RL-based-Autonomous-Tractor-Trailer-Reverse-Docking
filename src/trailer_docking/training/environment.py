@@ -35,7 +35,7 @@ from trailer_docking.evaluation.scenarios import (
     sample_reference_planner,
     sample_start,
 )
-from trailer_docking.paths.planners import plan_reference
+from trailer_docking.paths.planners import KINEMATIC_PLANNER, plan_reference
 from trailer_docking.paths.reference import ReferencePath
 from trailer_docking.simulators.kinematic import KinematicSimulator
 from trailer_docking.training.config import validate_backend
@@ -191,6 +191,12 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
         info["scenario_fingerprint"] = self.scenario_fingerprint
         info["trailer_hitch_to_axle"] = self.built.vehicle.trailer.hitch_to_axle
         info["planner"] = self._reference_planner
+        # The kinematic planner always returns driving directions; a route
+        # without them is its silent geometric fallback.
+        info["planner_fallback"] = (
+            self._reference_planner == KINEMATIC_PLANNER
+            and info.get("route_has_directions") is False
+        )
         if self._obstacle_layout is not None:
             info["obstacle_layout"] = self._obstacle_layout
         if episode is not None:
@@ -305,6 +311,11 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
             )
         elif resolved is None:
             self._reference_planner = "explicit"
+        self.task_env.set_measurement_noise(
+            self.scenario.randomization.measurement_noise,
+            self._noise_rng,
+            self.scenario.randomization.measurement_filter_gain,
+        )
         observation, info = self.task_env.reset(seed=seed, options=chosen)
         self._annotate(info, resolved)
         self._steps = 0
