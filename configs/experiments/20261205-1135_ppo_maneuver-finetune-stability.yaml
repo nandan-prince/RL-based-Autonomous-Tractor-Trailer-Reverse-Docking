@@ -1,0 +1,35 @@
+# Record of a completed study; see research/experiment_log.md and D-034.
+experiment_id: 20261205-1135_ppo_maneuver-finetune-stability
+kind: ppo-fine-tuning-stability-and-true-length-baselines
+backend: 2d
+deterministic: true
+episodes_per_case: 100
+initial_policy: artifacts/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/checkpoints/policy_final.zip
+shared_training_settings: {n_envs: 1, n_steps: 2048, batch_size: 256, gamma: 0.995, seeds: [0, 1, 2]}
+arms:
+  control:        {scenario: configs/scenarios/yard_maneuver_train_q_v1.yaml, learning_rate: 3.0e-4, timesteps: 1500000}
+  approach_speed: {scenario: configs/scenarios/yard_maneuver_train_w_v1.yaml, learning_rate: 3.0e-4, timesteps: 1500000}
+  control_low_rate: {scenario: configs/scenarios/yard_maneuver_train_q_v1.yaml, learning_rate: 3.0e-5, timesteps: 1500000}
+  variant_s_low_rate: {scenario: configs/scenarios/yard_maneuver_train_s_v1.yaml, learning_rate: 3.0e-5, timesteps: 2000000, entropy_coefficient: 0.0, max_episode_steps: 2500}
+  variant_u_low_rate: {scenario: configs/scenarios/yard_maneuver_train_u_v1.yaml, learning_rate: 3.0e-5, timesteps: 1500000}
+scoring:
+  control, approach_speed, control_low_rate:
+    scenario: configs/scenarios/yard_maneuver_heldout_p_v1.yaml
+    episode_seed: 820000
+    checkpoints: [100000, 500000, 1000000, final]
+  variant_s_low_rate:
+    scenario: configs/scenarios/yard_maneuver_val_s_v1.yaml
+    episode_seed: 810000
+    checkpoints: [500000, 1000000, 1500000, final]
+  variant_u_low_rate:
+    scenario: configs/scenarios/yard_maneuver_heldout_p_v1.yaml
+    episode_seed: 820000
+    checkpoints: [500000, final]
+    conditions: [nominal, noise L4 raw, plant trailer 7.0 m]
+true_length_baselines:
+  scenario: configs/scenarios/yard_maneuver_heldout_p_v1.yaml
+  episode_seed: 820000
+  plant_trailer_hitch_to_axle_m: [7.0, 8.0, 10.0, 11.0]
+  methods: maneuver NMPC (speed weight 600) and LQR, both given the plant's length
+exact_per_run_settings: results/20261205-1135_ppo_maneuver-finetune-stability/training_runs.csv
+status: complete; development evidence

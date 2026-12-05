@@ -756,6 +756,14 @@ class DockingTaskConfiguration:
     """Weight of the penalty for driving against the route's direction."""
     reward_speed_change: float = 0.0
     """Weight of the penalty on changes of the speed command."""
+    reward_approach_speed: float = 0.0
+    """Weight of the penalty on speed above the approach envelope near the
+    dock (squared excess in m/s, per control step)."""
+    approach_speed_floor: float = 0.3
+    """Speed in m/s the approach envelope allows at the docking point."""
+    approach_speed_distance: float = 4.0
+    """Distance in metres from the docking point at which the envelope
+    reaches the vehicle's speed limit."""
     lateral_error_saturation: float = 0.0
     """Largest normalized lateral error the lateral penalty counts; beyond it
     the penalty stays constant.  Zero leaves the penalty unbounded."""
@@ -793,6 +801,7 @@ class DockingTaskConfiguration:
             "reward_articulation_soft",
             "reward_wrong_direction",
             "reward_speed_change",
+            "reward_approach_speed",
             "reward_stall",
             "lateral_error_saturation",
             "observation_lateral_scale",
@@ -810,7 +819,14 @@ class DockingTaskConfiguration:
             or self.stall_steps < 0
         ):
             raise ConfigurationError("stall_steps must be a whole number, 0 or more")
-        strictly_positive = (*positive, "clearance_range", "clearance_safe_distance")
+        strictly_positive = (
+            *positive,
+            "clearance_range",
+            "clearance_safe_distance",
+            "approach_speed_distance",
+        )
+        if not isfinite(self.approach_speed_floor) or self.approach_speed_floor < 0.0:
+            raise ConfigurationError("approach_speed_floor has an invalid value")
         for name in strictly_positive + rewards:
             value = getattr(self, name)
             invalid = not isfinite(value) or value < 0.0
@@ -1388,6 +1404,9 @@ def load_docking_task_configuration(path: str | Path) -> DockingTaskConfiguratio
         "articulation_soft": "reward_articulation_soft",
         "wrong_direction": "reward_wrong_direction",
         "speed_change": "reward_speed_change",
+        "approach_speed": "reward_approach_speed",
+        "approach_speed_floor": "approach_speed_floor",
+        "approach_speed_distance": "approach_speed_distance",
         "stall": "reward_stall",
         "lateral_error_saturation": "lateral_error_saturation",
     }

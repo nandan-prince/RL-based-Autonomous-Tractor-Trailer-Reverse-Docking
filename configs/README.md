@@ -41,7 +41,8 @@ constants embedded in simulator or controller code.
   R is P with a stall penalty (a refuted hypothesis, kept for the record).
   T is S with a stall penalty, with staged training files `t1`, `t2`, `t`;
   U is Q with a randomized trailer length and measurement noise; V removes
-  route information from the observation (D-033). The S test file has
+  route information from the observation (D-033); W is Q with an
+  approach-speed penalty (D-034). The S test file has
   been run once and is spent (D-030 addendum).
   `yard_maneuver_gen_*` are evaluation-only zero-shot tests (new layouts,
   shorter and longer trailer, narrower bay, wider starts); never train on

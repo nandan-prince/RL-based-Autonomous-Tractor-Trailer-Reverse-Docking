@@ -1101,3 +1101,27 @@ steering. Only articulation-angle accuracy has a sourced magnitude
 
 These are study inputs. The generators are `make_t.py` and `make_uv.py` under
 the ignored `runs/improve1/scripts/`; the scenario files are the record.
+
+## D-034 — Approach-speed reward term, variant W, and a lower warm-start learning rate
+
+**Date:** 2026-12-05
+**Status:** implemented; one study (`20261205-1135_ppo_maneuver-finetune-stability`)
+
+- **Approach-speed term (optional, off by default).** Reward keys
+  `approach_speed`, `approach_speed_floor` and `approach_speed_distance`
+  penalize the squared speed excess over an envelope that falls linearly from
+  the speed limit of the direction of travel, at `approach_speed_distance`
+  from the docking point, to the floor at it. The success condition is not
+  changed, so results stay comparable with every other variant.
+- **Variant W** (`service_center_maneuver_w_v1.yaml`,
+  `yard_maneuver_train_w_v1`): variant P / Q with that term at weight 2.0,
+  floor 0.3 m/s, distance 4 m. Untuned. In the one study it neither slowed
+  the arrival much nor prevented degradation; it is kept as a record, not as
+  a recommended setting.
+- **Warm starts use learning rate 3e-5 from now on**, ten times below the
+  value used so far. Reason: continuing the Q policy on its own task at 3e-4
+  degraded it (finals 93 / 42 / 42 of 100) while 3e-5 kept twelve of twelve
+  checkpoints at 98-100, and on variant S final checkpoints rose from
+  58 / 18 / 39 to 91 / 81 / 88. One value tried, chosen beforehand; it does
+  not help on variant U. Training from scratch is unaffected by this
+  decision.

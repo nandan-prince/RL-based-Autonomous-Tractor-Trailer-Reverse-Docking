@@ -1,0 +1,32 @@
+experiment_id: 20261205-1135_ppo_maneuver-finetune-stability
+kind: ppo-fine-tuning-stability-and-true-length-baselines
+status: complete
+date: '2026-12-05'
+configuration_path: configs/experiments/20261205-1135_ppo_maneuver-finetune-stability.yaml
+backends: [2d]
+episodes_per_case: 100
+episode_seeds: {heldout_p: 820000, validation_s: 810000}
+scenarios:
+  evaluation: [yard_maneuver_heldout_p_v1, yard_maneuver_val_s_v1]
+  training: [yard_maneuver_train_q_v1, yard_maneuver_train_w_v1, yard_maneuver_train_s_v1, yard_maneuver_train_u_v1]
+controller_configuration: configs/controllers/maneuver_controllers_v1.yaml
+nmpc_speed_weight: 600
+initial_policy: artifacts/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/checkpoints/policy_final.zip
+git:
+  commit: 01fb7ed07ba8d6bc06e72e45b64151ed2e89a0cc
+  branch: chris/maneuver-obstacle-reward
+  dirty: true
+  note: >-
+    Run on a working tree that added the optional approach-speed reward term
+    (off by default) and the variant-W files to that commit. Per-run diff
+    checksums are in training_runs.csv.
+metrics_path: metrics.csv
+metrics_sha256: afa1a97982f7304aa4ef37ea2dba623083c5e4eb17af864b0b8b59246d20cb6e
+per_episode_files: episodes_<source>.csv for every source in metrics.csv
+training_runs_path: training_runs.csv
+summary_path: summary.json
+notes_path: notes.md
+kept_checkpoints: artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints (ignored; checksums in summary.json)
+raw_data: runs/improve1/approach (ignored; checksums in summary.json)
+harness: runs/improve1/scripts/geneval3.py, study2.py, final_speed2.py (ignored)
+packaging_script: runs/improve1/scripts/package3.py (ignored)

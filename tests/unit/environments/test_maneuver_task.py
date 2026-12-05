@@ -702,3 +702,51 @@ def test_measurement_noise_runs_on_the_mujoco_backend_at_full_steering_lock(
                 break
     finally:
         env.close()
+
+
+def test_approach_speed_penalty_applies_only_above_the_envelope(yard: Scenario) -> None:
+    """Variant W penalizes speed above the envelope near the dock; variant P
+    has no such term, and the success condition is the same in both."""
+
+    variant_w = ROOT / "configs" / "environments" / "service_center_maneuver_w_v1.yaml"
+    task = load_docking_task_configuration(variant_w)
+    assert task.reward_approach_speed == 2.0
+    assert yard.build().task.reward_approach_speed == 0.0
+    with pytest.raises(ConfigurationError):
+        replace(task, approach_speed_distance=0.0)
+    with pytest.raises(ConfigurationError):
+        replace(task, approach_speed_floor=-0.1)
+    scenario = replace(yard, task_path=variant_w, start=ALIGNED, obstacle_layouts=())
+    env = ScenarioDockingEnv(scenario)
+    try:
+        env.reset(seed=0)
+        back = np.array([0.0, -1.0], np.float32)
+        penalties, distances, speeds = [], [], []
+        terminated = truncated = False
+        while not (terminated or truncated):
+            _, _, terminated, truncated, info = env.step(back)
+            penalties.append(info["reward_terms"]["approach_speed"])
+            distances.append(
+                float(
+                    np.hypot(
+                        info["docking_error_longitudinal"],
+                        info["docking_error_lateral"],
+                    )
+                )
+            )
+            speeds.append(abs(env.state.longitudinal_speed))
+        far = [p for p, d in zip(penalties, distances, strict=True) if d >= 4.0]
+        assert far and all(p == 0.0 for p in far)
+        near = [
+            (p, d, s)
+            for p, d, s in zip(penalties, distances, speeds, strict=True)
+            if d < 3.0
+        ]
+        assert near
+        limit = env.built.vehicle.limits.reverse_speed_abs_max
+        for penalty, distance, speed in near:
+            envelope = 0.3 + (limit - 0.3) * distance / 4.0
+            assert penalty == pytest.approx(-2.0 * max(speed - envelope, 0.0) ** 2)
+        assert min(p for p, _, _ in near) < -0.1
+    finally:
+        env.close()

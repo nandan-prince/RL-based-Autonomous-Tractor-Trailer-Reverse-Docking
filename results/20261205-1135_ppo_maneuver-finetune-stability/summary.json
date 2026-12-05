@@ -1,0 +1,637 @@
+{
+ "experiment_id": "20261205-1135_ppo_maneuver-finetune-stability",
+ "results": {
+  "continued_training_nominal|nominal|ppo-c-s0-100000": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s0-500000": {
+   "successes": 70,
+   "episodes": 100,
+   "wilson95": [
+    0.6042,
+    0.7811
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s0-1000000": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s0-final": {
+   "successes": 93,
+   "episodes": 100,
+   "wilson95": [
+    0.8625,
+    0.9657
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s0-100000": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s0-500000": {
+   "successes": 97,
+   "episodes": 100,
+   "wilson95": [
+    0.9155,
+    0.9897
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s0-1000000": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s0-final": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s0-100000": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s0-500000": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s0-1000000": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s0-final": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s1-100000": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s1-500000": {
+   "successes": 6,
+   "episodes": 100,
+   "wilson95": [
+    0.0278,
+    0.1248
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s1-1000000": {
+   "successes": 98,
+   "episodes": 100,
+   "wilson95": [
+    0.93,
+    0.9945
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s1-final": {
+   "successes": 42,
+   "episodes": 100,
+   "wilson95": [
+    0.328,
+    0.5179
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s1-100000": {
+   "successes": 98,
+   "episodes": 100,
+   "wilson95": [
+    0.93,
+    0.9945
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s1-500000": {
+   "successes": 96,
+   "episodes": 100,
+   "wilson95": [
+    0.9016,
+    0.9843
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s1-1000000": {
+   "successes": 32,
+   "episodes": 100,
+   "wilson95": [
+    0.2367,
+    0.4166
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s1-final": {
+   "successes": 6,
+   "episodes": 100,
+   "wilson95": [
+    0.0278,
+    0.1248
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s1-100000": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s1-500000": {
+   "successes": 98,
+   "episodes": 100,
+   "wilson95": [
+    0.93,
+    0.9945
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s1-1000000": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s1-final": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s2-100000": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s2-500000": {
+   "successes": 77,
+   "episodes": 100,
+   "wilson95": [
+    0.6785,
+    0.8416
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s2-1000000": {
+   "successes": 68,
+   "episodes": 100,
+   "wilson95": [
+    0.5834,
+    0.7633
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-c-s2-final": {
+   "successes": 42,
+   "episodes": 100,
+   "wilson95": [
+    0.328,
+    0.5179
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s2-100000": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s2-500000": {
+   "successes": 77,
+   "episodes": 100,
+   "wilson95": [
+    0.6785,
+    0.8416
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s2-1000000": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-w-s2-final": {
+   "successes": 54,
+   "episodes": 100,
+   "wilson95": [
+    0.4426,
+    0.6344
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s2-100000": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s2-500000": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s2-1000000": {
+   "successes": 98,
+   "episodes": 100,
+   "wilson95": [
+    0.93,
+    0.9945
+   ]
+  },
+  "continued_training_nominal|nominal|ppo-lr-s2-final": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s0-500000": {
+   "successes": 82,
+   "episodes": 100,
+   "wilson95": [
+    0.7333,
+    0.883
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s0-1000000": {
+   "successes": 84,
+   "episodes": 100,
+   "wilson95": [
+    0.7558,
+    0.899
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s0-1500000": {
+   "successes": 88,
+   "episodes": 100,
+   "wilson95": [
+    0.8019,
+    0.93
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s0-final": {
+   "successes": 91,
+   "episodes": 100,
+   "wilson95": [
+    0.8377,
+    0.9519
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s1-500000": {
+   "successes": 88,
+   "episodes": 100,
+   "wilson95": [
+    0.8019,
+    0.93
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s1-1000000": {
+   "successes": 89,
+   "episodes": 100,
+   "wilson95": [
+    0.8137,
+    0.9375
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s1-1500000": {
+   "successes": 82,
+   "episodes": 100,
+   "wilson95": [
+    0.7333,
+    0.883
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s1-final": {
+   "successes": 81,
+   "episodes": 100,
+   "wilson95": [
+    0.7222,
+    0.8749
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s2-500000": {
+   "successes": 78,
+   "episodes": 100,
+   "wilson95": [
+    0.6893,
+    0.85
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s2-1000000": {
+   "successes": 81,
+   "episodes": 100,
+   "wilson95": [
+    0.7222,
+    0.8749
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s2-1500000": {
+   "successes": 86,
+   "episodes": 100,
+   "wilson95": [
+    0.7786,
+    0.9147
+   ]
+  },
+  "low_rate_variant_s_validation|validation|ppo-slr-s2-final": {
+   "successes": 88,
+   "episodes": 100,
+   "wilson95": [
+    0.8019,
+    0.93
+   ]
+  },
+  "low_rate_variant_u|noise-L0|ppo-ulr-s0-500000": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L0|ppo-ulr-s0-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L0|ppo-ulr-s1-500000": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L0|ppo-ulr-s1-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L0|ppo-ulr-s2-500000": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L0|ppo-ulr-s2-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L4|ppo-ulr-s0-500000": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L4|ppo-ulr-s0-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L4|ppo-ulr-s1-500000": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L4|ppo-ulr-s1-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L4|ppo-ulr-s2-500000": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|noise-L4|ppo-ulr-s2-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|trailer-7.0|ppo-ulr-s0-500000": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|trailer-7.0|ppo-ulr-s0-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|trailer-7.0|ppo-ulr-s1-500000": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|trailer-7.0|ppo-ulr-s1-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|trailer-7.0|ppo-ulr-s2-500000": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "low_rate_variant_u|trailer-7.0|ppo-ulr-s2-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "trailer_true_length|trailer-7.0|nmpc-true-length": {
+   "successes": 93,
+   "episodes": 100,
+   "wilson95": [
+    0.8625,
+    0.9657
+   ]
+  },
+  "trailer_true_length|trailer-7.0|lqr-true-length": {
+   "successes": 52,
+   "episodes": 100,
+   "wilson95": [
+    0.4232,
+    0.6154
+   ]
+  },
+  "trailer_true_length|trailer-8.0|nmpc-true-length": {
+   "successes": 95,
+   "episodes": 100,
+   "wilson95": [
+    0.8882,
+    0.9785
+   ]
+  },
+  "trailer_true_length|trailer-8.0|lqr-true-length": {
+   "successes": 56,
+   "episodes": 100,
+   "wilson95": [
+    0.4623,
+    0.6533
+   ]
+  },
+  "trailer_true_length|trailer-10.0|nmpc-true-length": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "trailer_true_length|trailer-10.0|lqr-true-length": {
+   "successes": 49,
+   "episodes": 100,
+   "wilson95": [
+    0.3942,
+    0.5865
+   ]
+  },
+  "trailer_true_length|trailer-11.0|nmpc-true-length": {
+   "successes": 97,
+   "episodes": 100,
+   "wilson95": [
+    0.9155,
+    0.9897
+   ]
+  },
+  "trailer_true_length|trailer-11.0|lqr-true-length": {
+   "successes": 46,
+   "episodes": 100,
+   "wilson95": [
+    0.3656,
+    0.5574
+   ]
+  }
+ },
+ "raw_episode_files": {
+  "continued_training_nominal": {
+   "local_path": "runs/improve1/approach/eval/episodes.csv",
+   "sha256": "3cec0e542302d2e808eb5c7523f7a99f0f6b4ccdc2739fe808970cbf86f1885b",
+   "tracked_copy": "episodes_continued_training_nominal.csv"
+  },
+  "low_rate_variant_s_validation": {
+   "local_path": "runs/improve1/approach/eval-s-lr/episodes.csv",
+   "sha256": "0585e71ee00b617b761d0c212e058a63e123edb5a7244d2badf22045a92d28ca",
+   "tracked_copy": "episodes_low_rate_variant_s_validation.csv"
+  },
+  "low_rate_variant_u": {
+   "local_path": "runs/improve1/approach/eval-u-lr/episodes.csv",
+   "sha256": "3de9bccdc0c86c5266dfece148e9f86b67aa01abc8b4c0b133c8ef9647361d01",
+   "tracked_copy": "episodes_low_rate_variant_u.csv"
+  },
+  "trailer_true_length": {
+   "local_path": "runs/improve1/approach/known-length/episodes.csv",
+   "sha256": "3cff62621e22677e1bd29379229dc978a570bf4b277bb49f543e58923a313aa5",
+   "tracked_copy": "episodes_trailer_true_length.csv"
+  }
+ },
+ "checkpoints": {
+  "ppo-s-low-rate-s0_final": {
+   "path": "artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints/ppo-s-low-rate-s0_final.zip",
+   "copied_from": "runs/improve1/approach/train-s-lr/artifacts/20261205-1224_ppo_yardman13lr-s-s0-run-1-of-1/checkpoints/policy_final.zip",
+   "sha256": "4ea4fa5459d10583365ee6f1b9e511d72debae2459e39c896104fb7cf58365b2"
+  },
+  "ppo-s-low-rate-s1_final": {
+   "path": "artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints/ppo-s-low-rate-s1_final.zip",
+   "copied_from": "runs/improve1/approach/train-s-lr/artifacts/20261205-1224_ppo_yardman13lr-s-s1-run-1-of-1/checkpoints/policy_final.zip",
+   "sha256": "6c19b6156fde6375a075c502ed60f554d4a367553c1029de0daf8401f70d0dd6"
+  },
+  "ppo-s-low-rate-s2_final": {
+   "path": "artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints/ppo-s-low-rate-s2_final.zip",
+   "copied_from": "runs/improve1/approach/train-s-lr/artifacts/20261205-1224_ppo_yardman13lr-s-s2-run-1-of-1/checkpoints/policy_final.zip",
+   "sha256": "b3efa725deac7825d73a42616c34d6fce367dad845cadbfe3313f0f83f7c704e"
+  }
+ },
+ "metrics_sha256": "afa1a97982f7304aa4ef37ea2dba623083c5e4eb17af864b0b8b59246d20cb6e"
+}

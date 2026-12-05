@@ -367,3 +367,41 @@ scores 100; their checkpoints at $10^{5}$ steps scored 47, 99, and 100.
 Three seeds trained from scratch for $3\times10^{6}$ steps on variant V,
 without route information, succeeded on 0 of 100 episodes each, with 89--98
 episodes stalled.
+\subsection{Maneuver variant: continued training and true-length baselines}
+
+Experiment \texttt{20261205-1135\_ppo\_maneuver-finetune-stability} is
+development evidence on the same held-out and validation episodes as the two
+preceding subsections. Every PPO run warm-starts from the one variant-Q
+policy, with seeds 0--2.
+
+As a control for the degraded warm starts above, that policy was trained for
+a further $1.5\times10^{6}$ steps on its own, unchanged task. At the learning
+rate used so far, $3\times10^{-4}$, the three seeds scored 93, 42, and 42 of
+100 at the end, with intermediate checkpoints as low as 6; the starting
+policy scores 100. At $3\times10^{-5}$, the only lower value tried and chosen
+beforehand, all twelve scored checkpoints lay between 98 and 100. An optional
+penalty on speed above an envelope near the dock (variant W) did not prevent
+the degradation at $3\times10^{-4}$ (final 100, 6, and 54) and did not make
+the traced policies arrive slowly ($0.82$--$1.00\,\mathrm{m/s}$), so it does
+not test whether a slow arrival would help.
+
+With $3\times10^{-5}$ on variant S, the three final checkpoints succeeded on
+91, 81, and 88 of the 100 validation episodes and all twelve scored
+checkpoints lay between 78 and 91. The corresponding final checkpoints in
+Table~\ref{tab:hardtrain} were 58, 18, and 39; the starting policy scores 80
+and NMPC 95 on these episodes. The validation episodes had been used for
+selection before and the test episodes are spent, so no untouched estimate
+exists for these policies. With the same rate on variant U, every seed
+scored 0 of 100 at $5\times10^{5}$ steps and at the end, in every condition;
+training success fell from above 90\% to at most 2\% between about
+$1.6\times10^{5}$ and $4\times10^{5}$ steps in all three seeds. The cause is
+not diagnosed.
+
+The trailer-length sweep was repeated on the same resolved episodes with the
+NMPC and LQR models set to the plant's length. NMPC then succeeded on 93, 95,
+99, and 97 of 100 at 7, 8, 10, and $11\,\mathrm{m}$, against 91, 100, 99, and
+96 for the PPO policy (discordant episodes 5/3, 0/5, 0/0, and 2/1), and LQR
+on 52, 56, 49, and 46. The earlier difference between NMPC and PPO under a
+changed trailer length is therefore attributable to NMPC's wrong model
+length. The true length is an upper bound on what an online estimate could
+provide; no estimator was implemented.

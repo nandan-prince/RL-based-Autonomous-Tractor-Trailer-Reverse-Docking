@@ -36,17 +36,22 @@ On the maneuver variant, the evidence so far supports three restrained
 statements. First, with exact state and a matched model, NMPC and the best
 PPO checkpoint are not separated in success, and NMPC needed one weight
 tuned on 40 episodes rather than training, while PPO training is unreliable: most seeds fail, and further training repeatedly
-destroyed working policies. Second, those failures concentrate at the final
+destroyed working policies. A control arm attributes that destruction to
+continued training at the original learning rate: it occurs on an unchanged
+task and not at a ten times lower rate, with which warm starts on the harder
+layouts ended at 81--91 of 100 instead of 18--58, from one starting policy
+and one lower rate. Second, many of those failures occur at the final
 alignment. Success is credited at any speed, the one policy traced crosses
 the tolerance region at the speed limit with $6\,\mathrm{cm}$ mean lateral
 error against a $20\,\mathrm{cm}$ tolerance, and a miss becomes a rear-wall
 collision; a stopped-at-dock success
 condition and a smoother terminal reward are untested hypotheses for this.
 Third, the one PPO policy tested degrades more slowly than this NMPC under
-large measurement noise and a wrong trailer length, the pattern reported on
-other systems \cite{koryakovskiy2017benchmarking,lin2020comparison}. That
-third statement is not yet a controlled finding: the mismatch test gives the
-two methods different information, the observer and NMPC weights were not
+large measurement noise, the pattern reported on
+other systems \cite{koryakovskiy2017benchmarking,lin2020comparison}. The
+apparent advantage under a wrong trailer length was NMPC's wrong model: given
+the true length, NMPC matched the PPO policy at every length tested. The
+noise statement is not yet a controlled finding: the observer and NMPC weights were not
 tuned for noise, one PPO policy and one episode seed were used, the largest
 noise levels are beyond the sourced sensor accuracy, and everything is in
 the 2D kinematic plant. On the one episode set where cruise speeds were

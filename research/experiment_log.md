@@ -395,3 +395,44 @@ several copies, range readings under noise, and the fixed-speed NMPC's
 initial articulation bound. 643 tests pass (window test excluded), with
 lint, format and type checks clean. No sweep above runs through the fixed
 paths.
+
+## 2026-12-05 — Fine-tuning stability and true-length baselines (working tree on 01fb7ed)
+
+Package `20261205-1135_ppo_maneuver-finetune-stability`; details and caveats in its `notes.md`. All PPO runs warm-start
+from the shipped variant-Q policy with seeds 0, 1, 2 and one environment copy.
+
+Observed (successes of 100, 2D, deterministic):
+
+- **Control arm.** The Q policy trained for 1.5M more steps on its own task
+  at learning rate 3e-4, scored on held-out P at 100k / 500k / 1M / final:
+  100 / 70 / 99 / 93, 99 / 6 / 98 / 42, 99 / 77 / 68 / 42.
+- **Same with learning rate 3e-5:** all twelve checkpoints 98-100.
+- **Approach-speed penalty (variant W, 3e-4):** finals 100, 6, 54. Traced
+  policies still arrive at 0.82-1.00 m/s.
+- **Variant S warm start at 3e-5** (validation episodes): finals 91, 81, 88;
+  all twelve checkpoints 78-91. Earlier finals at 3e-4 were 58, 18, 39;
+  starting policy 80; NMPC 95.
+- **Variant U warm start at 3e-5:** 0 of 100 for every seed, checkpoint and
+  condition. Training success fell from 92-98 % near 160k steps to 0-2 % by
+  400k in all three seeds.
+- **NMPC given the true trailer length** on the mismatch sweep's episodes:
+  93, 95, 99, 97 at 7, 8, 10, 11 m (0, 1, 64, 47 with the 9 m model; PPO 91,
+  100, 99, 96). LQR with the true length: 52, 56, 49, 46.
+
+Interpretation, at development level:
+
+- The degradation of warm-started policies is an effect of continued
+  training at the original learning rate; it does not need harder layouts,
+  noise or the final-alignment hypothesis of Q-014 to explain it.
+- The PPO advantage under a wrong trailer length was NMPC's wrong model.
+  With the right length the two are level.
+- Robust training on variant U fails in a different, systematic way.
+
+Not established: which part of the warm start causes the degradation; any
+tuning of the lower rate; whether a slow arrival helps; an untouched test
+estimate for the variant-S policies (the test set is spent).
+
+### Software checks
+
+Added the optional approach-speed reward term (D-034) with a unit test.
+644 tests pass (window test excluded); lint, format and type checks clean.

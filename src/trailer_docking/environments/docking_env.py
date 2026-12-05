@@ -852,6 +852,21 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             else 0.0
         )
         speed_change = self._speed_command - self._previous_speed_command
+        # Speed above an envelope that falls linearly from the speed limit of
+        # the direction of travel to a floor at the docking point is
+        # penalized, so that a fast final approach is not free.
+        speed_limit = (
+            limits.reverse_speed_abs_max if speed < 0.0 else limits.forward_speed_max
+        )
+        dock_errors = self.status.errors
+        envelope = self.settings.approach_speed_floor + max(
+            speed_limit - self.settings.approach_speed_floor, 0.0
+        ) * min(
+            hypot(dock_errors.longitudinal, dock_errors.lateral)
+            / self.settings.approach_speed_distance,
+            1.0,
+        )
+        approach_excess = max(abs(speed) - envelope, 0.0)
         lateral_penalized = self.tracking.lateral_error / lateral_scale
         if self.settings.lateral_error_saturation > 0.0:
             # A bounded penalty keeps a large excursion from outweighing
@@ -890,12 +905,14 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             "clearance": -self.settings.reward_clearance * intrusion**2,
             "wrong_direction": -self.settings.reward_wrong_direction * against_route,
             "speed_change": -self.settings.reward_speed_change * speed_change**2,
+            "approach_speed": -self.settings.reward_approach_speed * approach_excess**2,
         }
         optional_weights = {
             "articulation_soft": self.settings.reward_articulation_soft,
             "clearance": self.settings.reward_clearance,
             "wrong_direction": self.settings.reward_wrong_direction,
             "speed_change": self.settings.reward_speed_change,
+            "approach_speed": self.settings.reward_approach_speed,
         }
         terms.update(
             {name: optional[name] for name in optional if optional_weights[name] > 0.0}

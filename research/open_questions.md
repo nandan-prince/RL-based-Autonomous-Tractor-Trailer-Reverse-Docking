@@ -246,3 +246,35 @@ The maneuver NMPC plans from its own commanded speed and never re-anchors it
 to the measured speed (D-029 addendum 2). In 2D the two agree. In MuJoCo,
 where the drive does not follow the command exactly, the planned speed could
 run ahead of the real one. Plausible from the code; not observed, not tested.
+
+## Q-018 — Updates to Q-014, Q-015 and Q-016, and why robust training fails
+
+Evidence: `20261205-1135_ppo_maneuver-finetune-stability`.
+
+- **Q-014 (final alignment).** Partly answered, and the hypothesis is
+  weakened. A control arm that keeps training the Q policy on its own task
+  degrades it at learning rate 3e-4 and not at 3e-5, so the destruction of
+  working policies is first of all a training-step-size effect. Failed
+  checkpoints are not only rear-wall collisions; some stall. The slow-arrival
+  idea itself is still untested: the approach-speed penalty at weight 2.0
+  did not make the policies arrive slowly. Open: a stronger penalty or a
+  speed condition in the success test; which of step size, optimizer reset
+  and value-function mismatch matters.
+- **Q-015 (when PPO overtakes NMPC).** The trailer-length item is done in
+  its upper-bound form: with the true length NMPC equals PPO at 7-11 m. The
+  remaining candidate is measurement noise above L3, with the caveats
+  already listed. An online length estimator for NMPC was not built.
+- **Q-016 (staged training).** Not addressed. The low learning rate now gives
+  usable final policies on variant S without stages (91, 81, 88 on
+  validation against 87, 8, 83 for the staged arm), which removes the main
+  reason to pursue it.
+- **New: variant U.** At 3e-5 all three seeds lose a working policy between
+  about 160k and 400k steps and end at 0 of 100 even at nominal conditions,
+  with the vehicle about 3 m beside the bay. At 3e-4 the 100k checkpoints
+  were still good. Candidates: noise in the observation during the final
+  alignment, where 10 cm is half the lateral tolerance; a trailer length
+  that the observation does not state; the return falling as a sign that
+  the value estimates of the starting policy are wrong for this task. A
+  first step is to train on noise alone and on length alone.
+- **Still needed for a claim about PPO reliability:** several independent
+  starting policies (every run here starts from one), and a fresh test set.
