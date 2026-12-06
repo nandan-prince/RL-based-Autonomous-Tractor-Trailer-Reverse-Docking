@@ -390,8 +390,8 @@ With $3\times10^{-5}$ on variant S, the three final checkpoints succeeded on
 checkpoints lay between 78 and 91. The corresponding final checkpoints in
 Table~\ref{tab:hardtrain} were 58, 18, and 39; the starting policy scores 80
 and NMPC 95 on these episodes. The validation episodes had been used for
-selection before and the test episodes are spent, so no untouched estimate
-exists for these policies. With the same rate on variant U, every seed
+selection before and the first test episodes are spent; a second test set
+is reported in the next subsection. With the same rate on variant U, every seed
 scored 0 of 100 at $5\times10^{5}$ steps and at the end, in every condition;
 training success fell from above 90\% to at most 2\% between about
 $1.6\times10^{5}$ and $4\times10^{5}$ steps in all three seeds. The cause is
@@ -405,3 +405,53 @@ on 52, 56, 49, and 46. The earlier difference between NMPC and PPO under a
 changed trailer length is therefore attributable to NMPC's wrong model
 length. The true length is an upper bound on what an online estimate could
 provide; no estimator was implemented.
+\subsection{Maneuver variant: policy selection and a second test set}
+
+Experiment \texttt{20261205-1837\_comparison\_maneuver-final-test} selected
+one PPO policy and ran it once on new test episodes; no training was done.
+Five candidates, all descended from the one variant-Q policy, were ranked by
+variant-S validation success, with ties broken by success on the held-out
+variant-P episodes and then in favor of a final checkpoint. The three
+low-rate final checkpoints of the preceding subsection scored 100, 100, and
+100 of 100 on the held-out variant-P episodes and the checkpoint selected in
+Table~\ref{tab:hardtest} scored 99. The low-rate seed-0 final checkpoint
+(validation 91) was selected; it tied with the earlier selection on
+validation and won the tie-break by one episode. The rule was written down
+after these scores were seen and before any test run, and the choice was
+recorded with checksums before the test.
+
+The second test set has twelve new variant-S layouts from the same generator
+and acceptance rule as the first, disjoint from every other scenario file,
+and a new episode seed. Every method replayed the same 100 resolved episodes
+(Table~\ref{tab:finaltest}). The selected policy and NMPC disagree on five
+episodes, two in favor of NMPC and three in favor of PPO, which is no
+evidence of a difference. The other two seeds of the selected policy's
+training arm scored 86 and 87, with NMPC ahead on the discordant episodes 7
+to 1 and 6 to 1, so the selected policy is not the typical outcome of that
+training recipe. The earlier selection scored 95; it lost the tie-break
+before the test and is reported for completeness. Successful PPO runs took
+$73\,\mathrm{s}$ on average against $116\,\mathrm{s}$ for NMPC, a difference
+that on the easier layouts was removed by raising the NMPC cruise fraction;
+no matched-speed run was made here. On the variant-P layouts with new start
+poses, NMPC succeeded on 99 of 100 episodes, the selected policy on 100, and
+LQR on 57; those layouts were used throughout development. This test set is
+now spent, the intervals are about six points wide on each side, and all PPO
+candidates share one starting policy.
+
+\begin{table}[ht]
+  \centering
+  \caption{Second variant-S test set: successes of 100, run once, with Wilson $95\,\%$ intervals.}
+  \label{tab:finaltest}
+  \begin{tabular}{p{0.46\columnwidth}cc}
+    \toprule
+    Method & Successes & Interval (\%) \
+    \midrule
+    NMPC & 92 & 85.0--95.9 \
+    PPO, selected & 93 & 86.3--96.6 \
+    PPO, earlier selection & 95 & 88.8--97.9 \
+    PPO, low-rate seeds 1, 2 & 86, 87 & \
+    PPO, variant Q, not retrained & 82 & 73.3--88.3 \
+    LQR & 30 & 21.9--39.6 \
+    \bottomrule
+  \end{tabular}
+\end{table}

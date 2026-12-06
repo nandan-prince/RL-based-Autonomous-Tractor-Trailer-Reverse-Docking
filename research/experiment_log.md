@@ -436,3 +436,22 @@ estimate for the variant-S policies (the test set is spent).
 
 Added the optional approach-speed reward term (D-034) with a unit test.
 644 tests pass (window test excluded); lint, format and type checks clean.
+
+## 2026-12-05 — Final policy selection and second test set (03172bc plus one scenario file)
+
+Package `20261205-1837_comparison_maneuver-final-test`; no training. Successes of 100, 2D, deterministic.
+
+- **Candidates on held-out P (seed 820000):** low-rate S finals 100, 100,
+  100; D-030 pick 99. With S validation 91, 81, 88 and 91, the rule of D-035
+  selects low-rate seed 0.
+- **Second S test set (seed 860000, run once):** NMPC 92 (85.0-95.9),
+  selected PPO 93 (86.3-96.6), LQR 30. Discordant NMPC / PPO episodes 2 / 3.
+  Other PPO candidates: D-030 pick 95, low-rate seeds 1 and 2 at 86 and 87,
+  Q policy 82.
+- **Held-out P layouts, new starts (seed 870000):** NMPC 99, selected PPO
+  100, LQR 57.
+
+Interpretation: the selected policy is level with NMPC on new hard layouts
+and on the easy ones; the two sibling seeds are 5-6 points below NMPC, so
+this is a selected policy and not the expected outcome of one training run.
+The Q policy drops to 82 on the hard layouts, as on validation (80).

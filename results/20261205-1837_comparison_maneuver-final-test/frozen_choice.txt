@@ -1,0 +1,18 @@
+Frozen 2026-12-05T23:17:56Z, before any run on yard_maneuver_test2_s_v1 or seed 860000/870000. HEAD 03172bc.
+Rule (written down after the held-out P scores were seen, before any test run): highest variant-S validation success (seed 810000);
+ties by held-out P success (seed 820000); then a final checkpoint over an intermediate one.
+Candidates (S validation / held-out P, of 100):
+  Q final (shipped)              80 / 100
+  warm s1 @1.2M (earlier pick)   91 /  99
+  low-rate s0 final              91 / 100   <- SELECTED
+  low-rate s1 final              81 / 100
+  low-rate s2 final              88 / 100
+Primary comparison: selected PPO vs NMPC (shipped settings) vs LQR on test2 S, 100 episodes, seed 860000, run once.
+Secondary: the other four PPO candidates on the same episodes; all methods on held-out P layouts with new seed 870000.
+sha256:
+4ea4fa5459d10583365ee6f1b9e511d72debae2459e39c896104fb7cf58365b2 *artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints/ppo-s-low-rate-s0_final.zip
+6c19b6156fde6375a075c502ed60f554d4a367553c1029de0daf8401f70d0dd6 *artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints/ppo-s-low-rate-s1_final.zip
+b3efa725deac7825d73a42616c34d6fce367dad845cadbfe3313f0f83f7c704e *artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints/ppo-s-low-rate-s2_final.zip
+4d9d63ccd3bbdae45cad8fec04a4f89b40bb404240901f3ce177aa1d12ca8df0 *runs/improve1/hard/warm/artifacts/20261204-1852_ppo_yardman9w-s-s1-run-1-of-1/checkpoints/policy_1200000.zip
+82debec4f193af3328db57998b7bffc1566ef60bcf9de4d66d29a12662225695 *artifacts/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/checkpoints/policy_final.zip
+24d2104d3e53abd83e1ae5b8b79d37a99f87b03b8189f984f3b0c651e6c23dd0 *configs/scenarios/yard_maneuver_test2_s_v1.yaml

@@ -278,3 +278,17 @@ Evidence: `20261205-1135_ppo_maneuver-finetune-stability`.
   first step is to train on noise alone and on length alone.
 - **Still needed for a claim about PPO reliability:** several independent
   starting policies (every run here starts from one), and a fresh test set.
+
+## Q-019 — After the final test
+
+Evidence: `20261205-1837_comparison_maneuver-final-test`.
+
+- The selected PPO policy and NMPC are level (93 and 92 of 100, 5 discordant
+  episodes). Open: whether that holds for independently trained starting
+  policies; all candidates descend from one.
+- Both methods now fail mostly by stalling or jackknifing on the same few
+  layouts (layouts 0, 2, 4, 7, 8 and 10 of the second test set account for
+  every PPO failure and six of eight NMPC failures). Whether these are route
+  problems common to both (the planner's path) rather than controller
+  problems has not been examined.
+- No matched-speed NMPC run exists on hard layouts.

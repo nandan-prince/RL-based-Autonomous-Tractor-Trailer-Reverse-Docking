@@ -1125,3 +1125,21 @@ the ignored `runs/improve1/scripts/`; the scenario files are the record.
   58 / 18 / 39 to 91 / 81 / 88. One value tried, chosen beforehand; it does
   not help on variant U. Training from scratch is unaffected by this
   decision.
+
+## D-035 — Final maneuver PPO policy and second test set
+
+**Date:** 2026-12-05
+**Status:** decided; evidence `20261205-1837_comparison_maneuver-final-test`
+
+- **Selected policy:** the final checkpoint of the low-rate warm start on
+  variant S, seed 0 (`ppo-s-low-rate-s0_final`, SHA-256 `4ea4fa54...`, full
+  value in the package's `frozen_choice.txt`). Rule: highest variant-S
+  validation success, ties by held-out P, then final over intermediate
+  checkpoint. It tied at 91 with the D-030 pick and won on held-out P by one
+  episode (100 against 99).
+- **Second variant-S test set** `yard_maneuver_test2_s_v1` (12 new layouts,
+  generator seed 31004, episode seed 860000), run once after the choice was
+  frozen. It is spent.
+- The shipped preset and the UI still point at the Q policy; changing them
+  and tracking the selected weights is a separate step that has not been
+  taken.
