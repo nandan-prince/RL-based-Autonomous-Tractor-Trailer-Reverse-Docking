@@ -31,7 +31,13 @@ settings, the reward fields, and the evaluation episode count and seed.
 **Save as…** writes the current form to `configs/training/presets/<name>.yaml`,
 so a preset can be committed and shared. A preset records inputs only.
 
-One preset ships with the repository: **Yard maneuver PPO (generalizing)**.
+Two presets ship with the repository. **Yard maneuver PPO (hard layouts,
+fine-tune)** is the second stage that produced the shipped policy
+`models/yard_maneuver_ppo_selected.dockpolicy.zip`: it continues a first-stage
+policy on harder layouts at learning rate 3e-5 and needs the app to be
+opened with `--initial-policy`. Load the shipped policy itself with **Open
+portable model…** on the Models & Evaluate tab; the dialog opens in
+`models/`. The first stage is **Yard maneuver PPO (generalizing)**.
 It loads the service-center yard maneuver scenario with twenty training
 obstacle layouts and no range readings (variant Q) and fills in 2,000,000
 timesteps, three independent runs from training seed 0, a 1500-step episode

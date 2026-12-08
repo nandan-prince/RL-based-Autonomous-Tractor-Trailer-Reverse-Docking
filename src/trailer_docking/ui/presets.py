@@ -37,6 +37,8 @@ LAST_SESSION_NAME = "last_session.yaml"
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 PRESET_DIRECTORY = REPOSITORY_ROOT / "configs" / "training" / "presets"
+MODEL_DIRECTORY = REPOSITORY_ROOT / "models"
+"""Policy bundles shipped with the repository."""
 
 LAYOUT_FORMAT = "trailer-docking-obstacle-layouts"
 LAYOUT_VERSION = 1

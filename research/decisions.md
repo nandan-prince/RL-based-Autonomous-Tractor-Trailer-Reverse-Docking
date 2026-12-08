@@ -1140,6 +1140,9 @@ the ignored `runs/improve1/scripts/`; the scenario files are the record.
 - **Second variant-S test set** `yard_maneuver_test2_s_v1` (12 new layouts,
   generator seed 31004, episode seed 860000), run once after the choice was
   frozen. It is spent.
-- The shipped preset and the UI still point at the Q policy; changing them
-  and tracking the selected weights is a separate step that has not been
-  taken.
+- **Shipped (same day).** The selected policy is tracked as the bundle
+  `models/yard_maneuver_ppo_selected.dockpolicy.zip` (about 0.2 MB,
+  provenance in `models/README.md`). A second preset, *Yard maneuver PPO
+  (hard layouts, fine-tune)*, records the stage that produced it, and the
+  UI's portable-model dialog opens in `models/`. The first-stage preset is
+  kept because the second stage starts from its result.

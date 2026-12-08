@@ -10,7 +10,10 @@ note: 'Variant Q: service-center yard, full-size vehicle, hybrid A* routes, twen
   / 75.5 %, seed 2 did not learn. Seed 0 also held 89-100 % on five zero-shot tests
   (new layouts, shorter and longer trailer, narrower bay, wider starts). Across the
   from-scratch setups tried, about one seed in three (6 of 19) learns nothing, so
-  keep several runs. About 70-90 min per run on one CPU core. Inputs only, not a guarantee.'
+  keep several runs. About 70-90 min per run on one CPU core. On harder layouts with
+  wide starts (variant S) this policy reaches 80-82 of 100; the policy selected for
+  the report is its fine-tuned successor, see the preset ''Yard maneuver PPO (hard
+  layouts, fine-tune)'' and models/README.md. Inputs only, not a guarantee.'
 scenario:
   name: yard-maneuver-train-q-v1
   vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml

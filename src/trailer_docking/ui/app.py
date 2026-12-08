@@ -45,6 +45,7 @@ from trailer_docking.ui.controller import (
     parse_obstacles,
 )
 from trailer_docking.ui.presets import (
+    MODEL_DIRECTORY,
     PRESET_DIRECTORY,
     ObstacleLayout,
     Preset,
@@ -1685,8 +1686,15 @@ class DockingApp:
             )()
 
     def _on_load_result(self) -> None:
+        options: dict[str, Any] = {}
+        if MODEL_DIRECTORY.is_dir():
+            # Start in the folder of bundles shipped with the repository.
+            options["initialdir"] = str(MODEL_DIRECTORY)
         path = filedialog.askopenfilename(
-            parent=self.root, title="Load trained result", filetypes=BUNDLE_FILETYPES
+            parent=self.root,
+            title="Load trained result",
+            filetypes=BUNDLE_FILETYPES,
+            **options,
         )
         if not path:
             return
