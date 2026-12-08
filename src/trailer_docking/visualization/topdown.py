@@ -291,6 +291,12 @@ class TopDownView:
         self.axes.legend(loc="lower right", fontsize=7, ncol=2)
         self._limits_set = False
 
+    @property
+    def shows_service_center(self) -> bool:
+        """Whether this view draws the rotated service-center yard."""
+
+        return self._service_center
+
     def set_view_bounds(self, x_bounds: Bounds1D, y_bounds: Bounds1D) -> None:
         """Use explicit workspace bounds instead of auto-fitting the first state."""
 
@@ -435,13 +441,19 @@ class TopDownView:
             self._limits_set = True
 
     def _set_limits(self, state: VehicleState) -> None:
-        points = _xy(self.vehicle.tractor.footprint(state.tractor_pose)) + _xy(
+        corners = list(self.vehicle.tractor.footprint(state.tractor_pose)) + list(
             self.vehicle.trailer.footprint(state.trailer_pose)
         )
         if self.dock is not None:
             bay = self.dock.geometry
             reach = bay.interior_width / 2.0 + bay.wall_thickness
-            points += [(-bay.wall_thickness, -reach), (bay.interior_depth, reach)]
+            corners += [
+                Point2D(-bay.wall_thickness, -reach),
+                Point2D(bay.interior_depth, reach),
+            ]
+        # Fit in the coordinates that are drawn: the service-center view is
+        # rotated relative to the dock frame the footprints are given in.
+        points = _xy(tuple(self._display_point(corner) for corner in corners))
         xs = [point[0] for point in points]
         ys = [point[1] for point in points]
         margin = 2.5

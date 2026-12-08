@@ -1189,7 +1189,13 @@ class DockingApp:
         self._shown_state = None
         self._shown_route = ()
         preview = self.controller.preview_state()
-        if self.controller.scenario.randomization.mirror_starts:
+        # A yard scenario starts anywhere in a wide area, so fitting the view
+        # to the centre start would leave most episodes off screen: show the
+        # whole operating region instead.
+        if (
+            self.controller.scenario.randomization.mirror_starts
+            or self._view.shows_service_center
+        ):
             from trailer_docking.environments.task import workspace_bounds
 
             self._view.set_view_bounds(

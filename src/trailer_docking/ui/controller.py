@@ -500,6 +500,39 @@ def _default_policy_loader(path: Path) -> Any:
     return load_policy(path)
 
 
+def _checkpoint_mismatch(path: Path, scenario: Scenario) -> str | None:
+    """Explain why the checkpoint at *path* cannot drive *scenario*, if so.
+
+    A bare checkpoint holds only network weights, not the scenario it was
+    trained on, so it can be selected against a task with a different
+    observation or action layout.  Returns ``None`` when the sizes agree or
+    when the file cannot be inspected (the loader then reports that itself).
+    """
+
+    try:
+        from trailer_docking.training.bundle import _action_size, _observation_size
+        from trailer_docking.training.evaluate import (
+            policy_action_size,
+            policy_observation_size,
+        )
+
+        content = path.read_bytes()
+        policy_sizes = (policy_observation_size(content), policy_action_size(content))
+        scenario_sizes = (_observation_size(scenario), _action_size(scenario))
+    except (ImportError, OSError, ValueError):
+        return None
+    if policy_sizes == scenario_sizes:
+        return None
+    return (
+        f"{path.name} was trained for a different task than the current"
+        f" scenario: it expects {policy_sizes[0]} observation values and"
+        f" produces {policy_sizes[1]} action value(s), but the current scenario"
+        f" (action mode '{scenario.action_mode}') provides {scenario_sizes[0]}"
+        f" and takes {scenario_sizes[1]}. Load the scenario or preset the model"
+        " was trained on, or open its portable model, then run the test again."
+    )
+
+
 DEFAULT_PLANNER = "entry"
 
 
@@ -1075,6 +1108,9 @@ class AppController:
 
                 options["controller_factory"] = lqr_controller_factory()
             elif isinstance(source, Path):
+                mismatch = _checkpoint_mismatch(source, scenario)
+                if mismatch is not None:
+                    raise ParameterError(mismatch)
                 policy = self._policy_loader(source)
             elif source is not None:
                 policy = source.load_policy()

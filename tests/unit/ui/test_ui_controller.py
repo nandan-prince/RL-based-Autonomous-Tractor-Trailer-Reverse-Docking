@@ -536,6 +536,47 @@ def test_policy_loader_failure_fails_the_test(tmp_path: Path) -> None:
     assert "no policy at" in (controller.test_error or "")
 
 
+def _write_checkpoint(path: Path, observations: int, actions: int) -> Path:
+    """Write a zip holding only the two layers that define a policy's sizes."""
+
+    import io
+    import zipfile
+
+    torch = pytest.importorskip("torch")
+    buffer = io.BytesIO()
+    torch.save(
+        {
+            "mlp_extractor.policy_net.0.weight": torch.zeros(64, observations),
+            "action_net.weight": torch.zeros(actions, 64),
+        },
+        buffer,
+    )
+    with zipfile.ZipFile(path, "w") as archive:
+        archive.writestr("policy.pth", buffer.getvalue())
+    return path
+
+
+def test_checkpoint_for_another_task_is_explained(tmp_path: Path) -> None:
+    # The default scenario is fixed-reverse: 21 observations and 1 action.
+    runner = FakeRunner()
+    loaded: list[Path] = []
+    controller = make_controller(
+        test_runner=runner, policy_loader=lambda path: loaded.append(path)
+    )
+    maneuver = _write_checkpoint(tmp_path / "maneuver.zip", 23, 2)
+    controller.start_test(policy_path=maneuver)
+    wait_until(lambda: controller.test_status == "failed")
+    error = controller.test_error or ""
+    assert "trained for a different task" in error
+    assert "23 observation values" in error and "provides 21" in error
+    assert loaded == [] and runner.calls == []
+
+    matching = _write_checkpoint(tmp_path / "reverse.zip", 21, 1)
+    controller.start_test(policy_path=matching)
+    wait_until(lambda: controller.test_status == "finished")
+    assert loaded == [matching] and len(runner.calls) == 1
+
+
 def test_stop_test_ends_a_running_test() -> None:
     runner = FakeRunner(block=True)
     factory = SessionFactory()

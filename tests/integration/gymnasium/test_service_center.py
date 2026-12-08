@@ -115,6 +115,33 @@ def test_service_center_display_transform_preserves_articulated_hitch() -> None:
     plt.close(view.figure)
 
 
+def test_service_center_auto_fit_frames_the_displayed_vehicle() -> None:
+    import matplotlib
+    import matplotlib.pyplot as plt
+
+    matplotlib.use("Agg", force=True)
+    vehicle = load_vehicle_configuration(VEHICLE)
+    dock = load_dock_configuration(DOCK)
+    state = vehicle.geometry.assembled_state(Pose2D(60.0, 20.0, 0.4), trailer_yaw=0.1)
+    view = TopDownView(vehicle, dock)
+    assert view.shows_service_center
+    # Without explicit bounds the first state sets the limits, which must be
+    # in the rotated display frame the vehicle is drawn in.
+    view.update(state)
+    x_low, x_high = view.axes.get_xlim()
+    y_low, y_high = view.axes.get_ylim()
+    corners = vehicle.tractor.footprint(state.tractor_pose) + vehicle.trailer.footprint(
+        state.trailer_pose
+    )
+    for corner in corners:
+        x, y = view.display_xy(corner)
+        assert x_low < x < x_high
+        assert y_low < y < y_high
+    target = view.display_xy(dock.geometry.target_position)
+    assert x_low < target[0] < x_high and y_low < target[1] < y_high
+    plt.close(view.figure)
+
+
 def test_vehicle_can_maneuver_and_default_reverse_docks() -> None:
     env = _environment()
     env.reset(seed=0)
