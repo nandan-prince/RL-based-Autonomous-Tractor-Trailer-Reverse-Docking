@@ -1,0 +1,32 @@
+# Record of a completed study; see research/experiment_log.md and D-036.
+experiment_id: 20261208-1410_comparison_maneuver-feature-ladder
+kind: feature-ladder-comparison
+backend: 2d
+deterministic: true
+episodes_per_cell: 100
+question: how much each departure from the proposal's control setup changes success, with the yard held fixed
+rungs:
+  b0: {action: fixed reverse speed (steering rate only), route: predefined entry path, reward: service_center_gymnasium_v1, training_obstacles: none, scenario: configs/scenarios/yard_maneuver_train_b0_v1.yaml}
+  b0r: {change: redesigned reward task service_center_maneuver_p_v1, scenario: configs/scenarios/yard_maneuver_train_b0r_v1.yaml}
+  b1: {change: two-action interface (steering rate and forward/reverse speed), scenario: configs/scenarios/yard_maneuver_train_b1_v1.yaml}
+  b2: {change: hybrid A* planned routes, scenario: configs/scenarios/yard_maneuver_train_b2_v1.yaml}
+  b3: {change: obstacle layouts in training, scenario: configs/scenarios/yard_maneuver_train_q_v1.yaml, policy: earlier variant-Q run}
+  b4: {change: hard layouts and wide starts by low-rate fine-tune of b3, scenario: configs/scenarios/yard_maneuver_train_s_v1.yaml, policy: D-035}
+classical_controllers:
+  b0: fixed-speed NMPC and LQR on the entry path
+  b1: maneuver NMPC and LQR on the entry path
+  b2: maneuver NMPC and LQR on planned routes (also stands for b3 and b4, which change training only)
+training: {timesteps: 2000000, learning_rate: 0.0003, gamma: 0.995, n_steps: 2048, batch_size: 256, entropy_coefficient: 0.0, max_episode_steps: 1500, seeds: [0, 1, 2]}
+selection:
+  rule: per rung, final checkpoint of the seed with the highest validation success on its own rung configuration in the open yard; ties by lowest seed
+  validation_seed: 890000
+  selected: {b0: 0, b0r: 2, b1: 1, b2: 0}
+pilot: {seed: 880000, episodes: 20, purpose: choose the predefined path (entry over curve_gentle) with classical controllers only}
+test:
+  seed: 900000
+  conditions:
+    open: {scenario: configs/scenarios/yard_maneuver_heldout_p_v1.yaml with obstacles removed, max_episode_steps: 1500}
+    obst: {scenario: configs/scenarios/yard_maneuver_heldout_p_v1.yaml, max_episode_steps: 1500}
+    hard: {scenario: configs/scenarios/yard_maneuver_test2_s_v1.yaml, max_episode_steps: 2500}
+  reward_task_at_test: b0 uses service_center_gymnasium_v1; other rungs use maneuver_p (open, obst) or maneuver_s (hard)
+status: complete; test seed 900000 is spent

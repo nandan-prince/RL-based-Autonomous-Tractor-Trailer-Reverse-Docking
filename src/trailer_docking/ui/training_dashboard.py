@@ -102,7 +102,8 @@ def main() -> None:
                     status.set(
                         f"{path.parent.name}  ·  {len(history)} completed episodes"
                     )
-            except (OSError, ValueError):
+            except (OSError, ValueError, KeyError):
+                # Not a training metrics file (yet): keep what is shown.
                 pass
         view.refresh(history)
         root.after(1000, refresh)

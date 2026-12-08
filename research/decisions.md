@@ -1146,3 +1146,30 @@ the ignored `runs/improve1/scripts/`; the scenario files are the record.
   (hard layouts, fine-tune)*, records the stage that produced it, and the
   UI's portable-model dialog opens in `models/`. The first-stage preset is
   kept because the second stage starts from its result.
+
+## D-036 — Feature ladder as a second track in the same branch
+
+**Date:** 2026-12-08
+**Status:** decided; evidence `20261208-1410_comparison_maneuver-feature-ladder`
+
+- **Why.** The maneuver work departs from the proposal's control setup in
+  several ways at once. To show what each departure is worth, the additions
+  are removed and restored one at a time on the same full-size yard, in the
+  same branch, with a policy and results for every step and every method.
+- **Rungs.** B0 fixed reverse speed, predefined `entry` path, original yard
+  reward, no obstacles; B0r redesigned reward; B1 speed action; B2 planned
+  routes; B3 obstacle layouts in training (earlier variant-Q policy); B4
+  hard layouts by low-rate fine-tune (policy of D-035). B0r was added after
+  B0 failed to learn, to separate the reward from the speed action; this
+  was decided before any test run.
+- **Selection.** Three seeds per trained rung; the final checkpoint of the
+  seed with the highest validation success (seed 890000, own configuration,
+  open yard), ties by lowest seed. Choices and checksums were frozen before
+  the single test run (seed 900000, now spent).
+- **Predefined path.** `entry`, chosen over `curve_gentle` on a 20-episode
+  pilot with classical controllers only.
+- **Shipped.** One bundle per rung in `models/`, each holding its scenario,
+  training settings and test results, and one preset per trained rung. The
+  UI lists the bundles and shows the stored results.
+- **Not changed.** The compact-vehicle baseline of the proposal is still a
+  separate, unfinished comparison; the ladder does not replace it.

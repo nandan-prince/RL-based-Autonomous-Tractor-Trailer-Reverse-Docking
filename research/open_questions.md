@@ -292,3 +292,19 @@ Evidence: `20261205-1837_comparison_maneuver-final-test`.
   problems common to both (the planner's path) rather than controller
   problems has not been examined.
 - No matched-speed NMPC run exists on hard layouts.
+
+## Q-020 — Raised by the feature ladder
+
+- **Why does the original yard reward fail completely?** All three B0 seeds
+  end every episode in a jackknife. Which reward term is responsible was not
+  isolated; B0r changes the whole task file at once.
+- **Does PPO benefit from the speed action at all?** The selected
+  fixed-speed policy scored 39 on hard layouts against 30 with the speed
+  action (discordant 11 / 2), but each is one selected seed and neither saw
+  obstacles in training. A fixed-speed policy trained on obstacle and hard
+  layouts would answer it.
+- **Why does LQR get worse on planned routes in the open yard (55 to 43)?**
+  Not investigated.
+- **Seed spread.** Validation ranged 63-98 for B2 and 85-100 for B0r at
+  identical settings; ladder steps need more seeds before small differences
+  are claimed.

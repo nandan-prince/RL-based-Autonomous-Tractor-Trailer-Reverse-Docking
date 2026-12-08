@@ -50,6 +50,7 @@ simulated time, which keeps rendering a small share of a training step."""
 
 StateCallback = Callable[[VehicleState], None]
 RouteCallback = Callable[[ReferencePath], None]
+ObstacleCallback = Callable[[tuple[Any, ...]], None]
 FrameCallback = Callable[[NDArray[np.uint8]], None]
 Observation = NDArray[np.float32]
 
@@ -67,8 +68,10 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
     given; callers that override it must record the value with their results,
     because the task fingerprint describes the unmodified configuration.
     ``backend`` is ``"2d"`` (kinematic) or ``"3d"`` (MuJoCo).
-    ``on_state`` receives every new vehicle state and ``on_route`` each
-    episode's reference path, so a UI can watch episodes live.  With the 3D
+    ``on_state`` receives every new vehicle state, ``on_route`` each
+    episode's reference path, and ``on_obstacles`` the obstacles of each
+    episode (they differ per episode when the scenario has obstacle layouts),
+    so a UI can watch episodes live.  With the 3D
     backend, ``on_frame`` receives a rendered RGB image of the MuJoCo scene
     every few steps; it is ignored in 2D, which has no 3D scene.
 
@@ -88,6 +91,7 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
         on_state: StateCallback | None = None,
         on_route: RouteCallback | None = None,
         on_frame: FrameCallback | None = None,
+        on_obstacles: ObstacleCallback | None = None,
     ) -> None:
         super().__init__()
         if max_episode_steps is not None and max_episode_steps < 1:
@@ -97,6 +101,7 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
         self.max_episode_steps = max_episode_steps
         self.on_state = on_state
         self.on_route = on_route
+        self.on_obstacles = on_obstacles
         self.on_frame = on_frame if self.backend == "3d" else None
         self._start_rng = random.Random(0)
         self._noise_rng = np.random.default_rng(0)
@@ -277,6 +282,10 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
             )
         if self._obstacle_layout is not None:
             layout = self.scenario.obstacle_layouts[self._obstacle_layout]
+            if tuple(layout) != tuple(self.built.obstacles):
+                # New obstacles rebuild the simulator's model; a renderer made
+                # for the previous model must not draw the new one.
+                self._close_renderer()
             self.built = replace(self.built, obstacles=layout)
             chosen["obstacles"] = layout
         if "tractor_pose" not in chosen:
@@ -326,6 +335,8 @@ class ScenarioDockingEnv(gym.Env[Observation, Observation]):
         elif self._reference_planner == "centerline":
             straight_length = self.reference_path.length
         self._metrics = EpisodeMetrics(straight_length, arc=arc)
+        if self.on_obstacles is not None:
+            self.on_obstacles(tuple(self.built.obstacles))
         if self.on_route is not None:
             self.on_route(self.task_env.path)
         self._publish(force_frame=True)

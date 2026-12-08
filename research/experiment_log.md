@@ -455,3 +455,33 @@ Interpretation: the selected policy is level with NMPC on new hard layouts
 and on the easy ones; the two sibling seeds are 5-6 points below NMPC, so
 this is a selected policy and not the expected outcome of one training run.
 The Q policy drops to 82 on the hard layouts, as on validation (80).
+
+## 2026-12-08 — Feature ladder (adc09dc plus uncommitted scenario files and UI changes)
+
+Package `20261208-1410_comparison_maneuver-feature-ladder`. Twelve PPO runs (rungs B0, B0r, B1, B2; seeds 0-2;
+2,000,000 steps each, about 25-29 minutes per run), then validation and one
+test. Successes of 100, 2D, deterministic.
+
+- **Validation (seed 890000, seeds 0 / 1 / 2):** B0 0 / 0 / 0; B0r
+  85 / 87 / 100; B1 90 / 98 / 87; B2 98 / 98 / 63.
+- **Test (seed 900000; open yard / obstacle layouts / hard layouts):**
+  NMPC B0 70 / 70 / 13, B1 99 / 92 / 48, B2 97 / 96 / 94; LQR B0
+  62 / 54 / 6, B1 55 / 50 / 6, B2 43 / 40 / 40; PPO B0 0 / 0 / 0, B0r
+  100 / 94 / 39, B1 98 / 92 / 30, B2 98 / 96 / 61, B3 100 / 99 / 84, B4
+  100 / 99 / 94.
+
+Interpretation: the original yard reward did not train at all (every
+episode a jackknife); the redesigned reward alone makes fixed-speed PPO work
+in the open yard. The speed action raises NMPC from 70 to 99 but not PPO's
+success, only its speed. Planned routes matter on hard layouts, and PPO
+needs obstacle and hard-layout training to reach NMPC there. One selected
+seed per rung, so adjacent PPO rungs that differ by a few points are not
+separated; see the package notes.
+
+### Software checks
+
+UI audit fixes (obstacles and exact routes shown during tests, building
+drawn behind the rear wall, one step limit for every tested method, clearer
+refusals for mismatched models) and bundle titles with stored results.
+650 tests pass (window test excluded); lint, format and type checks clean.
+The 3D renderer change for per-episode layouts was not exercised.

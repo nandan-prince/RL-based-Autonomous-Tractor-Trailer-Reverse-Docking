@@ -105,6 +105,57 @@ class PolicyBundle:
         )
         return f"{self.path.name} ({label}, {where})"
 
+    @property
+    def title(self) -> str:
+        """Short display name: the recorded title, else the file name."""
+
+        source = self.metadata.get("source")
+        title = source.get("title") if isinstance(source, dict) else None
+        if isinstance(title, str) and title.strip():
+            return title.strip()
+        return self.path.name.removesuffix(BUNDLE_SUFFIX)
+
+    def summary(self) -> str:
+        """Recorded results and main training settings, one item per line.
+
+        Only what the bundle itself stores is shown; nothing is recomputed.
+        """
+
+        lines: list[str] = []
+        results: list[str] = []
+        stored = self.metadata.get("evaluation")
+        for item in stored if isinstance(stored, list) else ():
+            if not isinstance(item, dict):
+                continue
+            label = str(item.get("label") or item.get("backend") or "test")
+            successes, episodes = item.get("successes"), item.get("episodes")
+            rate = item.get("success_rate")
+            if isinstance(successes, int) and isinstance(episodes, int):
+                results.append(f"{label} {successes}/{episodes}")
+            elif isinstance(rate, int | float):
+                results.append(f"{label} {100.0 * rate:.0f} %")
+        lines.append(
+            "Recorded results: " + ("; ".join(results) if results else "none stored")
+        )
+        scenario = self.scenario
+        lines.append(
+            f"Task: {scenario.action_mode} action, {scenario.planner} route,"
+            f" {len(scenario.obstacle_layouts)} obstacle layouts"
+        )
+        if self.training is None:
+            lines.append("Training settings: unknown")
+        else:
+            training = self.training
+            lines.append(
+                f"Training: {training.total_timesteps} steps, seed {training.seed},"
+                f" learning rate {training.learning_rate:g},"
+                f" step limit {training.max_episode_steps}"
+            )
+        source = self.metadata.get("source")
+        if isinstance(source, dict) and source.get("initial_policy"):
+            lines.append(f"Started from: {source['initial_policy']}")
+        return "\n".join(lines)
+
 
 def _observation_size(scenario: Scenario) -> int:
     """Observation length of the scenario's task (see ``TrailerDockingEnv``)."""

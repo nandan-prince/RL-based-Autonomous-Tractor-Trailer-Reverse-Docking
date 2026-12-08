@@ -226,6 +226,8 @@ def run_docking_test(
     controller_factory: ControllerFactory | None = None,
     resolved_episodes: Sequence[ResolvedEpisode] | None = None,
     tracking_csv: Path | None = None,
+    on_route: Callable[[Any], None] | None = None,
+    on_obstacles: Callable[[tuple[Any, ...]], None] | None = None,
 ) -> list[EpisodeResult]:
     """Run ``episodes`` episodes of ``policy`` and return their results.
 
@@ -234,7 +236,9 @@ def run_docking_test(
     ``max_episode_steps=None`` uses the task configuration's own step limit.
     ``backend`` chooses the simulator: ``"2d"`` (kinematic) or ``"3d"``
     (MuJoCo); each call builds a fresh one.  ``on_frame`` receives rendered
-    images of 3D episodes. A ``controller_factory`` replaces ``policy`` with
+    images of 3D episodes; ``on_route`` and ``on_obstacles`` receive each
+    episode's reference path and obstacles. A ``controller_factory``
+    replaces ``policy`` with
     a shared ``Controller`` built from the environment at the start of every
     episode. Policies are wrapped by ``PPOController``, so every method uses
     the same context, action validation, timing, and metric path. If
@@ -260,12 +264,20 @@ def run_docking_test(
         return should_stop is not None and should_stop()
 
     factory = environment_factory or ScenarioDockingEnv
+    # The episode feeds are passed only when asked for, so a replacement
+    # factory needs to accept them only when a caller uses them.
+    feeds: dict[str, Any] = {}
+    if on_route is not None:
+        feeds["on_route"] = on_route
+    if on_obstacles is not None:
+        feeds["on_obstacles"] = on_obstacles
     env = factory(
         scenario,
         max_episode_steps=max_episode_steps,
         backend=validate_backend(backend),
         on_state=on_state,
         on_frame=on_frame,
+        **feeds,
     )
     results: list[EpisodeResult] = []
     action_size = int(np.prod(env.action_space.shape or (1,)))

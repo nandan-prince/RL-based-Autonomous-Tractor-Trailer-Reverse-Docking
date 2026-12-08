@@ -1,0 +1,14 @@
+Frozen 2026-12-08T20:19:21Z, before any run with seed 900000. HEAD adc09dc plus uncommitted UI fixes and ladder scenario files.
+Rule: per rung, the final checkpoint of the seed with the highest validation success (own rung configuration,
+open yard, seed 890000, 100 episodes); ties by lowest seed. Only final checkpoints were scored.
+Validation (seeds 0 / 1 / 2): b0 0/0/0 -> s0 (kept as a record of failure); b0r 85/87/100 -> s2;
+b1 90/98/87 -> s1; b2 98/98/63 -> s0. b3 = variant-Q policy, b4 = policy of D-035 (chosen earlier).
+Predefined path of b0, b0r, b1: 'entry', chosen over 'curve_gentle' on a 20-episode classical pilot (seed 880000).
+Test: seed 900000, 100 episodes, conditions open / obst / hard, run once.
+sha256:
+0a712cc724dbfd691de1047975b89f0ff4b32c002d2dea558847a92edb09d8c6 *runs/improve1/ladder/train/artifacts/20261208-1410_ppo_yardman14-b0-s0-run-1-of-1/checkpoints/policy_final.zip
+07c1e00c1d4bcb72060e36a07b4fb2b5fcad118e9d1793be654c0a01b34d1079 *runs/improve1/ladder/train/artifacts/20261208-1458_ppo_yardman14-b0r-s2-run-1-of-1/checkpoints/policy_final.zip
+a5cac4630d7ad98399b3f38adba4622d780523ee9fc6b28886f8d811e69f47e9 *runs/improve1/ladder/train/artifacts/20261208-1410_ppo_yardman14-b1-s1-run-1-of-1/checkpoints/policy_final.zip
+a1decb51bd6e5a3507ad712513d33401e210c771fc460ba4f9c0678e2aedc1fd *runs/improve1/ladder/train/artifacts/20261208-1410_ppo_yardman14-b2-s0-run-1-of-1/checkpoints/policy_final.zip
+82debec4f193af3328db57998b7bffc1566ef60bcf9de4d66d29a12662225695 *artifacts/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/checkpoints/policy_final.zip
+4ea4fa5459d10583365ee6f1b9e511d72debae2459e39c896104fb7cf58365b2 *artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints/ppo-s-low-rate-s0_final.zip

@@ -179,5 +179,12 @@ def test_large_yard_rgb_render() -> None:
     assert env.figure is not None
     axes = env.figure.axes[0]
     assert axes.get_xlim() == pytest.approx((0.0, 200.0))
-    assert axes.get_ylim() == pytest.approx((0.0, 100.0))
+    # The view reaches 6 m behind the rear wall so the building is in the picture.
+    assert axes.get_ylim() == pytest.approx((-6.0, 100.0))
+    # The building patch lies behind the rear wall line, not in the yard.
+    (building,) = [
+        patch for patch in axes.patches if patch.get_label() == "service center"
+    ]
+    assert building.get_y() + building.get_height() == pytest.approx(0.0)
+    assert building.get_y() < 0.0
     env.close()

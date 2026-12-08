@@ -87,6 +87,45 @@ class SavedPolicy:
 
 
 @dataclass(frozen=True, slots=True)
+class ShippedBundle:
+    """One portable policy bundle shipped in the repository's model folder."""
+
+    title: str
+    path: Path
+    backend: str | None
+    summary: str
+
+
+def shipped_bundles(directory: str | Path) -> tuple[ShippedBundle, ...]:
+    """Return the readable policy bundles in *directory*, sorted by file name.
+
+    A file that is not a valid bundle is skipped, so one damaged file does
+    not hide the others.
+    """
+
+    from trailer_docking.training.bundle import BUNDLE_SUFFIX, load_bundle
+
+    root = Path(directory)
+    if not root.is_dir():
+        return ()
+    found: list[ShippedBundle] = []
+    for path in sorted(root.glob(f"*{BUNDLE_SUFFIX}")):
+        try:
+            bundle = load_bundle(path)
+        except (OSError, ValueError):
+            continue
+        found.append(
+            ShippedBundle(
+                title=bundle.title,
+                path=path,
+                backend=None if bundle.training is None else bundle.training.backend,
+                summary=bundle.summary(),
+            )
+        )
+    return tuple(found)
+
+
+@dataclass(frozen=True, slots=True)
 class ParameterSpec:
     """Describes one editable scenario parameter for the view."""
 
@@ -533,6 +572,35 @@ def _checkpoint_mismatch(path: Path, scenario: Scenario) -> str | None:
     )
 
 
+def _bundle_mismatch(bundle: Any, scenario: Scenario) -> str | None:
+    """Explain why a loaded portable model cannot drive *scenario*, if so.
+
+    Loading a bundle adopts its scenario, but the scenario can be edited or
+    replaced afterwards while the bundle stays the test target.
+    """
+
+    try:
+        from trailer_docking.training.bundle import _action_size, _observation_size
+
+        expected = (
+            int(bundle.observation_size),
+            int(bundle.metadata.get("action_size", 1)),
+        )
+        provided = (_observation_size(scenario), _action_size(scenario))
+    except (ImportError, KeyError, TypeError, ValueError, AttributeError):
+        return None
+    if expected == provided:
+        return None
+    return (
+        f"The loaded portable model was trained for a different task than the"
+        f" current scenario: it expects {expected[0]} observation values and"
+        f" produces {expected[1]} action value(s), but the current scenario"
+        f" (action mode '{scenario.action_mode}') provides {provided[0]} and"
+        f" takes {provided[1]}. Open the portable model again to restore its"
+        " scenario, then run the test."
+    )
+
+
 DEFAULT_PLANNER = "entry"
 
 
@@ -592,6 +660,9 @@ class AppController:
         self._test_policy = ""
         self._test_state: VehicleState | None = None
         self._test_frame: Any = None
+        # Obstacles of the test episode being shown, when the runner reports
+        # them (they change per episode with obstacle layouts).
+        self._test_obstacles: tuple[Any, ...] | None = None
         self._test_stop_requested = False
         # Policy bundle loaded from disk, if any, and where it came from.
         self._bundle: Any = None
@@ -635,6 +706,8 @@ class AppController:
             return ()
         for path in root.glob("*/checkpoints/*.zip"):
             try:
+                if not path.is_file():
+                    continue
                 modified = path.stat().st_mtime
             except OSError:
                 continue
@@ -917,6 +990,9 @@ class AppController:
             self._require_idle("start training", BusyError)
             options: dict[str, Any] = {"output_root": self._output_root}
             if self.initial_policy is not None:
+                mismatch = _checkpoint_mismatch(self.initial_policy, self._scenario)
+                if mismatch is not None:
+                    raise ParameterError(f"Warm start refused. {mismatch}")
                 options["initial_policy"] = self.initial_policy
             if show_3d:
                 options["live_3d"] = True
@@ -1030,6 +1106,15 @@ class AppController:
                 source = Path(policy_path)
             else:
                 source = self.latest_checkpoint
+            if source is None and self._scenario.action_mode != "fixed_reverse":
+                raise ParameterError(
+                    "The no-steering baseline only reverses at fixed speed and"
+                    f" cannot drive a '{self._scenario.action_mode}' scenario."
+                    " Choose a trained model, NMPC or LQR."
+                    if baseline
+                    else "There is no trained model yet. Train one, select a"
+                    " saved model, or choose NMPC or LQR."
+                )
             stop = threading.Event()
             self._test_stop = stop
             self._test_status = "running"
@@ -1084,11 +1169,26 @@ class AppController:
         backend: str = "2d",
         show_3d: bool = False,
     ) -> None:
+        # The built-in runner reports each episode's own route and
+        # obstacles; replanning here would ignore per-episode layouts.
+        exact_feed = self._test_runner is _default_test_runner
+
         def on_state(state: VehicleState) -> None:
             with self._lock:
                 if self._test_stop is stop:
                     self._test_state = state
-                    self._observe(state)
+                    if not exact_feed:
+                        self._observe(state)
+
+        def on_route(route: Any) -> None:
+            with self._lock:
+                if self._test_stop is stop:
+                    self._route = tuple(route.points)
+
+        def on_obstacles(obstacles: tuple[Any, ...]) -> None:
+            with self._lock:
+                if self._test_stop is stop:
+                    self._test_obstacles = obstacles
 
         def on_frame(frame: Any) -> None:
             with self._lock:
@@ -1097,7 +1197,10 @@ class AppController:
 
         status, message, results = "finished", None, ()
         try:
-            options: dict[str, Any] = {}
+            # Every method runs to the task's own step limit, so PPO, NMPC
+            # and LQR are compared over the same episode length; a portable
+            # model that records its training limit uses that instead.
+            options: dict[str, Any] = {"max_episode_steps": None}
             policy: Any = None
             if source is _NMPC:
                 from trailer_docking.training.methods import nmpc_controller_factory
@@ -1113,8 +1216,12 @@ class AppController:
                     raise ParameterError(mismatch)
                 policy = self._policy_loader(source)
             elif source is not None:
+                mismatch = _bundle_mismatch(source, scenario)
+                if mismatch is not None:
+                    raise ParameterError(mismatch)
                 policy = source.load_policy()
-                options["max_episode_steps"] = source.max_episode_steps
+                if source.max_episode_steps is not None:
+                    options["max_episode_steps"] = source.max_episode_steps
             elif self._baseline_policy is not None:
                 policy = self._baseline_policy
             else:
@@ -1125,6 +1232,9 @@ class AppController:
                 options["backend"] = backend
             if show_3d:
                 options["on_frame"] = on_frame
+            if exact_feed:
+                options["on_route"] = on_route
+                options["on_obstacles"] = on_obstacles
             results = tuple(
                 self._test_runner(
                     scenario,
@@ -1224,6 +1334,23 @@ class AppController:
             )
         except Exception as error:
             raise ControllerError(f"3D preview unavailable: {error}") from error
+
+    @property
+    def spectator_obstacles(self) -> tuple[Any, ...] | None:
+        """Obstacles of the episode being shown, or ``None`` when the active
+        feed does not report them (the scenario's fixed obstacles then apply)."""
+
+        with self._lock:
+            source = self._spectator_source
+            session = self._session
+            if source == "test":
+                return self._test_obstacles
+        if source != "training" or session is None:
+            return None
+        try:
+            return getattr(session, "spectator_obstacles", None)
+        except Exception:
+            return None
 
     @property
     def spectator_frame(self) -> Any:
@@ -1355,6 +1482,7 @@ class AppController:
         self._spectator_source = None
         self._test_state = None
         self._test_frame = None
+        self._test_obstacles = None
         self._route = None
         self._route_state = None
         self._route_marker = None

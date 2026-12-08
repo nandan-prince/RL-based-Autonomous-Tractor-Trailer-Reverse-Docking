@@ -23,6 +23,7 @@ TRACTOR_COLOR = "#2a5cb8"
 TRAILER_COLOR = "#c9c9cf"
 WALL_COLOR = "#8c8c80"
 SERVICE_YARD_LENGTH = 200.0
+SERVICE_BUILDING_DEPTH = 5.0
 SERVICE_YARD_WIDTH = 100.0
 SERVICE_DOCK_X = SERVICE_YARD_LENGTH / 2.0
 SERVICE_DOOR_CENTERS = tuple(
@@ -80,11 +81,13 @@ class TopDownView:
             thickness = bay.wall_thickness
             if self._service_center:
                 self.axes.set_facecolor("#d8dde1")
+                # The building stands behind the rear wall line (dock x <= 0),
+                # where the collision geometry has it; the yard side is free.
                 self.axes.add_patch(
                     Rectangle(
-                        (0.0, 0.0),
+                        (0.0, -SERVICE_BUILDING_DEPTH),
                         SERVICE_YARD_LENGTH,
-                        4.0,
+                        SERVICE_BUILDING_DEPTH,
                         facecolor="#666a70",
                         edgecolor="#242629",
                         linewidth=1.2,
@@ -97,7 +100,7 @@ class TopDownView:
                     active = center == SERVICE_DOCK_X
                     self.axes.add_patch(
                         Rectangle(
-                            (center - half_width, 0.0),
+                            (center - half_width, -1.2),
                             bay.interior_width,
                             1.2,
                             facecolor="#65a765" if active else "#202328",
@@ -109,7 +112,7 @@ class TopDownView:
                     if not active:
                         self.axes.plot(
                             [center - half_width, center - half_width],
-                            [4.0, bay.interior_depth],
+                            [0.0, bay.interior_depth],
                             linestyle="--",
                             color="#f3f0a2",
                             linewidth=0.8,
@@ -117,7 +120,7 @@ class TopDownView:
                         )
                         self.axes.plot(
                             [center + half_width, center + half_width],
-                            [4.0, bay.interior_depth],
+                            [0.0, bay.interior_depth],
                             linestyle="--",
                             color="#f3f0a2",
                             linewidth=0.8,
@@ -125,7 +128,7 @@ class TopDownView:
                         )
                 self.axes.text(
                     3.0,
-                    2.0,
+                    -SERVICE_BUILDING_DEPTH / 2.0 - 0.6,
                     "SERVICE CENTER",
                     color="white",
                     fontsize=9,
@@ -165,7 +168,7 @@ class TopDownView:
                 walls = (
                     (
                         SERVICE_DOCK_X - half_width - thickness,
-                        0.0,
+                        -thickness,
                         2 * half_width + 2 * thickness,
                         thickness,
                     ),
@@ -305,7 +308,10 @@ class TopDownView:
                 SERVICE_DOCK_X - y_bounds.maximum,
                 SERVICE_DOCK_X - y_bounds.minimum,
             )
-            self.axes.set_ylim(x_bounds.minimum, x_bounds.maximum)
+            # Keep the building behind the rear wall in the picture.
+            self.axes.set_ylim(
+                min(x_bounds.minimum, -SERVICE_BUILDING_DEPTH - 1.0), x_bounds.maximum
+            )
         else:
             self.axes.set_xlim(x_bounds.minimum, x_bounds.maximum)
             self.axes.set_ylim(y_bounds.minimum, y_bounds.maximum)

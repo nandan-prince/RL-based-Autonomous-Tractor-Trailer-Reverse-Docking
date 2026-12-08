@@ -755,3 +755,79 @@ def test_controller_import_is_headless() -> None:
         check=False,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_shipped_bundles_list_titles_and_recorded_results(tmp_path: Path) -> None:
+    """The repository's model folder is readable, and a bundle's title and
+    stored results appear in its summary; a damaged file is skipped."""
+
+    import zipfile
+
+    import yaml
+
+    from trailer_docking.ui.controller import shipped_bundles
+    from trailer_docking.ui.presets import MODEL_DIRECTORY
+
+    shipped = shipped_bundles(MODEL_DIRECTORY)
+    assert shipped, "the repository ships at least one policy bundle"
+    assert all(item.path.is_file() and item.summary for item in shipped)
+
+    source = shipped[0].path
+    target = tmp_path / source.name
+    with zipfile.ZipFile(source) as archive, zipfile.ZipFile(target, "w") as copy:
+        metadata = yaml.safe_load(archive.read("bundle.yaml"))
+        metadata["source"] = {**metadata.get("source", {}), "title": "Rung X"}
+        metadata["evaluation"] = [
+            {"label": "open yard", "successes": 7, "episodes": 10},
+            {"backend": "2d", "success_rate": 0.5},
+        ]
+        copy.writestr("bundle.yaml", yaml.safe_dump(metadata))
+        copy.writestr("policy.zip", archive.read("policy.zip"))
+    (tmp_path / "broken.dockpolicy.zip").write_bytes(b"not a zip")
+    (found,) = shipped_bundles(tmp_path)
+    assert found.title == "Rung X"
+    assert "open yard 7/10" in found.summary and "2d 50 %" in found.summary
+    assert "Training:" in found.summary
+    assert shipped_bundles(tmp_path / "missing") == ()
+
+
+def test_warm_start_for_another_task_is_refused_before_training(
+    tmp_path: Path,
+) -> None:
+    factory = SessionFactory()
+    maneuver = _write_checkpoint(tmp_path / "maneuver.zip", 23, 2)
+    controller = make_controller(session_factory=factory, initial_policy=maneuver)
+    with pytest.raises(ParameterError, match="Warm start refused"):
+        controller.start_training()
+    assert factory.sessions == []
+
+
+def test_baseline_and_missing_model_are_refused_in_maneuver_scenarios() -> None:
+    runner = FakeRunner()
+    controller = make_controller(
+        scenario=replace(Scenario(), action_mode="maneuver"), test_runner=runner
+    )
+    with pytest.raises(ParameterError, match="no-steering baseline"):
+        controller.start_test(baseline=True)
+    with pytest.raises(ParameterError, match="no trained model"):
+        controller.start_test()
+    assert runner.calls == [] and controller.test_status == "idle"
+
+
+def test_every_tested_method_runs_to_the_task_step_limit() -> None:
+    """A test never falls back to the test runner's own shorter default."""
+
+    seen: list[dict[str, Any]] = []
+
+    def runner(scenario: Scenario, policy: Any, **options: Any) -> list[Any]:
+        seen.append(options)
+        return []
+
+    controller = make_controller(test_runner=runner)
+    for method in ("nmpc", "lqr"):
+        controller.start_test(method=method)
+        wait_until(lambda: controller.test_status != "running")
+    controller.start_test(baseline=True)
+    wait_until(lambda: controller.test_status != "running")
+    assert len(seen) == 3
+    assert all(options["max_episode_steps"] is None for options in seen)

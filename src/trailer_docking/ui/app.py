@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import sys
 import tkinter as tk
 from collections.abc import Callable, Sequence
 from math import degrees, isfinite, radians
@@ -43,6 +44,7 @@ from trailer_docking.ui.controller import (
     ParameterSpec,
     format_obstacles,
     parse_obstacles,
+    shipped_bundles,
 )
 from trailer_docking.ui.presets import (
     MODEL_DIRECTORY,
@@ -71,6 +73,14 @@ from trailer_docking.ui.theme import (
 )
 
 REFRESH_MILLISECONDS = 66  # about 15 Hz
+
+
+def _same_file(first: str | Path, second: str | Path) -> bool:
+    """Whether two paths name the same file, however they are written."""
+
+    return Path(first).resolve() == Path(second).resolve()
+
+
 POLICY_LATEST, POLICY_BASELINE, POLICY_FILE = "latest", "baseline", "file"
 POLICY_BUNDLE, POLICY_NMPC, POLICY_LQR = "bundle", "nmpc", "lqr"
 BUNDLE_FILETYPES = (
@@ -342,6 +352,12 @@ class DockingApp:
         self._canvas: Any = None
         self._shown_state: VehicleState | None = None
         self._shown_route: object = ()
+        self._idle_obstacles: tuple[Any, ...] = ()
+        self._trail_route: object = None
+        self._shown_obstacles: object = ()
+        # File of the model last chosen in the model list or a dialog, so a
+        # refresh can keep it selected without choosing again.
+        self._chosen_model: Path | None = None
         self._idle_route: tuple[Any, ...] = ()
         self._shown_frame: object = None
         self._photo: Any = None
@@ -352,6 +368,8 @@ class DockingApp:
         self._shown_training_status = ""
         self._parameter_vars: dict[str, tk.StringVar] = {}
         self._saved_policy_paths: dict[str, Path] = {}
+        self._status_shows_activity = False
+        self._shipped_bundle_paths: dict[str, Path] = {}
         self._last_model_refresh_checkpoint: str | None = None
 
         root.title("Tractor-trailer docking \N{EM DASH} training control")
@@ -456,11 +474,17 @@ class DockingApp:
     def _refresh_header(self) -> None:
         built = self.controller.built
         boxes = len(built.obstacles)
+        layouts = len(self.controller.scenario.obstacle_layouts)
+        obstacles = (
+            f"{layouts} obstacle layouts (one per episode)"
+            if layouts
+            else f"{boxes} obstacle{'' if boxes == 1 else 's'}"
+        )
         self._subtitle.set(
             f"{built.vehicle.specification_id} \N{MIDDLE DOT} "
             f"{built.vehicle.trailer.variant} trailer \N{MIDDLE DOT} "
             f"{self.controller.scenario.planner} planner \N{MIDDLE DOT} "
-            f"{boxes} obstacle{'' if boxes == 1 else 's'}"
+            f"{obstacles}"
         )
         self._theme_button.configure(
             text=f"{other_mode(self._colors.mode).capitalize()} theme"
@@ -669,9 +693,18 @@ class DockingApp:
         layout = self._layouts.get(self._layout_choice.get())
         if layout is None:
             return
+        replaced = len(self.controller.scenario.obstacle_layouts)
         self._set_obstacles(layout.obstacles)
         if tuple(self.controller.scenario.obstacles) == layout.obstacles:
-            self._status_bar.set(f"Showing obstacle layout: {layout.name}")
+            self._status_bar.set(
+                f"Showing obstacle layout: {layout.name}"
+                + (
+                    f" (replaced the scenario's {replaced} per-episode layouts;"
+                    " reload the scenario or preset to get them back)"
+                    if replaced
+                    else ""
+                )
+            )
 
     def _refresh_obstacle_list(self) -> None:
         """Show one readable line per box in the obstacle text."""
@@ -714,9 +747,16 @@ class DockingApp:
         """Apply a new list of boxes; a refused list changes nothing."""
 
         def apply() -> None:
+            replaced = len(self.controller.scenario.obstacle_layouts)
             self.controller.set_obstacles(boxes)
             self._obstacle_text.set(format_obstacles(boxes))
             self._rebuild_view()
+            if replaced:
+                self._status_bar.set(
+                    f"The scenario's {replaced} per-episode obstacle layouts were"
+                    f" replaced by this one fixed set of {len(boxes)} obstacle(s)."
+                    " Reload the scenario or preset to get them back."
+                )
 
         self._guard(apply)()
 
@@ -1179,7 +1219,9 @@ class DockingApp:
             plt.close(self._view.figure)
         built = self.controller.built
         self._view = TopDownView(built.vehicle, built.dock)
-        self._view.set_obstacles(built.obstacles)
+        self._idle_obstacles = tuple(built.obstacles)
+        self._view.set_obstacles(self._idle_obstacles)
+        self._shown_obstacles = self._idle_obstacles
         self._view.figure.set_layout_engine("tight")
         style_figure(self._view, self._colors)
         self._refresh_header()
@@ -1276,10 +1318,27 @@ class DockingApp:
         state = self.controller.spectator_state
         if state is not None and state is not self._shown_state:
             previous = self._shown_state
-            if previous is None or state.simulation_time < previous.simulation_time:
+            # Training is only polled, so a new episode can show a later time
+            # than the last one seen; its new route marks it as well.
+            episode_route = self.controller.spectator_route
+            if (
+                previous is None
+                or state.simulation_time < previous.simulation_time
+                or episode_route != self._trail_route
+            ):
                 self._view.clear_trail()
+            self._trail_route = episode_route
             self._view.update(state)
             self._shown_state = state
+            changed = True
+        # With obstacle layouts every episode has its own obstacles; draw
+        # the ones of the episode being shown.
+        obstacles = self.controller.spectator_obstacles
+        if obstacles is None:
+            obstacles = self._idle_obstacles
+        if obstacles is not self._shown_obstacles:
+            self._view.set_obstacles(obstacles)
+            self._shown_obstacles = obstacles
             changed = True
         route = None
         if self._show_route.get():
@@ -1368,6 +1427,8 @@ class DockingApp:
             parent=self.root, title="Choose a saved policy", filetypes=POLICY_FILETYPES
         )
         if path:
+            self._chosen_model = Path(path)
+            self._model_tree.selection_remove(*self._model_tree.selection())
             self._policy_file.set(path)
             self._policy_choice.set(POLICY_FILE)
             self._evaluation_target.set("Saved PPO model")
@@ -1376,12 +1437,27 @@ class DockingApp:
     def _refresh_saved_models(self) -> None:
         """Rebuild the model browser from checkpoints already on disk."""
 
-        selected_path = (
-            self._policy_file.get().strip() if hasattr(self, "_policy_file") else ""
-        )
+        # A refresh only redraws the list.  The model chosen before stays
+        # chosen, and the Controller selector is never changed here: it may
+        # be set to NMPC, LQR, or a model opened from a file.
+        chosen = self._chosen_model
         self._model_tree.delete(*self._model_tree.get_children())
         self._saved_policy_paths.clear()
+        self._shipped_bundle_paths.clear()
         selected_item = ""
+        # Bundles shipped with the repository come first; selecting one loads
+        # it together with its scenario.
+        for index, shipped in enumerate(shipped_bundles(MODEL_DIRECTORY)):
+            item = f"bundle-{index}"
+            self._shipped_bundle_paths[item] = shipped.path
+            if chosen is not None and _same_file(shipped.path, chosen):
+                selected_item = item
+            self._model_tree.insert(
+                "",
+                tk.END,
+                iid=item,
+                values=(shipped.title, "bundle", shipped.backend or "?", "shipped"),
+            )
         for index, policy in enumerate(self.controller.saved_policies()):
             item = f"policy-{index}"
             self._saved_policy_paths[item] = policy.path
@@ -1396,23 +1472,47 @@ class DockingApp:
                     policy.status or "?",
                 ),
             )
-            if policy.path.as_posix() == selected_path:
+            if chosen is not None and _same_file(policy.path, chosen):
                 selected_item = item
         if selected_item:
+            # Marks the row; the selection handler sees the same model and
+            # changes nothing.
             self._model_tree.selection_set(selected_item)
             self._model_tree.see(selected_item)
+        elif chosen is not None:
+            pass  # chosen from a file that is not in the list
         elif self._saved_policy_paths:
+            # Nothing chosen yet: offer the newest checkpoint.
             first = next(iter(self._saved_policy_paths))
             self._model_tree.selection_set(first)
             self._on_model_selected()
-        else:
+        elif not self._shipped_bundle_paths:
             self._bundle_text.set(
                 "No checkpoints found. Complete a training run or open a checkpoint."
             )
+        else:
+            self._bundle_text.set("Select a shipped model or open a checkpoint.")
 
     def _on_model_selected(self, _event: object = None) -> None:
         selected = self._model_tree.selection()
         if not selected:
+            return
+        shipped = self._shipped_bundle_paths.get(selected[0])
+        item_path = shipped or self._saved_policy_paths.get(selected[0])
+        if (
+            item_path is not None
+            and self._chosen_model is not None
+            and _same_file(item_path, self._chosen_model)
+        ):
+            return  # a refresh re-marked the model that is already chosen
+        self._chosen_model = item_path
+        if shipped is not None:
+            loaded = self.controller.loaded_bundle
+            if loaded is not None and _same_file(loaded.path, shipped):
+                # Already loaded: only make it the test target again.
+                self._show_loaded_bundle(loaded)
+            else:
+                self._load_bundle_file(shipped)
             return
         path = self._saved_policy_paths.get(selected[0])
         if path is None:
@@ -1545,7 +1645,13 @@ class DockingApp:
     def save_preset(self, name: str, *, confirm: bool = False) -> Path | None:
         """Write the current form as the named preset; returns its file."""
 
-        preset = self.form_preset(name)
+        note = ""
+        existing_path = list_presets(self._preset_directory).get(name)
+        if existing_path is not None:
+            # The form has no note field, so replacing a preset keeps its note.
+            with contextlib.suppress(PresetError):
+                note = load_preset(existing_path).note
+        preset = self.form_preset(name, note)
         try:
             try:
                 path = save_preset(preset, self._preset_directory)
@@ -1563,6 +1669,23 @@ class DockingApp:
         self._refresh_presets(select=preset.name)
         self._status_bar.set(f"Saved preset to {path}")
         return path
+
+    def prefill(
+        self,
+        *,
+        timesteps: int | None = None,
+        learning_rate: float | None = None,
+        purpose: str | None = None,
+    ) -> None:
+        """Set training fields that were given explicitly at start-up."""
+
+        run = self._run_variables()
+        if timesteps is not None:
+            run["timesteps"].set(str(timesteps))
+        if purpose is not None:
+            run["purpose"].set(purpose)
+        if learning_rate is not None:
+            self._ppo_vars["learning_rate"].set(f"{learning_rate:g}")
 
     def _remember_session(self) -> None:
         """Write the form to the session file so a restart restores it."""
@@ -1702,14 +1825,28 @@ class DockingApp:
             filetypes=BUNDLE_FILETYPES,
             **options,
         )
-        if not path:
-            return
+        if path:
+            self._load_bundle_file(path)
+
+    def _show_loaded_bundle(self, bundle: Any) -> None:
+        """Make the loaded portable model the test target and describe it."""
+
+        self._bundle_text.set(f"Loaded: {bundle.description()}\n{bundle.summary()}")
+        self._policy_choice.set(POLICY_BUNDLE)
+        self._evaluation_target.set("Loaded portable model")
+
+    def _load_bundle_file(self, path: str | Path) -> None:
+        """Load a policy bundle, adopt its scenario, and show what it records."""
 
         def load() -> None:
             bundle = self.controller.load_result(path)
-            self._bundle_text.set(f"Loaded: {bundle.description()}")
-            self._policy_choice.set(POLICY_BUNDLE)
-            self._evaluation_target.set("Loaded portable model")
+            self._chosen_model = Path(path)
+            if not any(
+                _same_file(path, shipped)
+                for shipped in self._shipped_bundle_paths.values()
+            ):
+                self._model_tree.selection_remove(*self._model_tree.selection())
+            self._show_loaded_bundle(bundle)
             self._sync_parameter_fields()
             self._rebuild_view()
             self._status_bar.set(
@@ -1784,7 +1921,8 @@ class DockingApp:
             )
             self._metrics_view.refresh(controller.episode_history)
 
-        training = "\n".join(controller.training_status_lines())
+        training_lines = controller.training_status_lines()
+        training = "\n".join(training_lines)
         if training != self._shown_training_status:
             scroll_top = self._training_status.yview()[0]
             self._training_status.configure(state=tk.NORMAL)
@@ -1845,7 +1983,11 @@ class DockingApp:
             self._test_render_button,
         )
         for controlled_widget in controlled_widgets:
-            controlled_widget.configure(state=idle_state)
+            # A selector offers fixed choices: it is read-only, never free text.
+            selector = isinstance(controlled_widget, ttk.Combobox)
+            controlled_widget.configure(
+                state="readonly" if selector and not busy else idle_state
+            )
         weights = controller.built.task.gaussian_tracking_weights
         for key, entry in self._reward_entries.items():
             entry.configure(
@@ -1887,10 +2029,14 @@ class DockingApp:
             self._set_activity("Working", "Busy")
         else:
             self._set_activity("Idle", "Idle")
+        training_head = training_lines[0] if training_lines else "Training: idle"
+        testing_head = testing[0] if testing else "Test: idle"
         if busy:
-            self._status_bar.set(f"{training[0]}  |  {testing[0]}")
-        elif self._status_bar.get().startswith(("Training:", "Test:")):
-            self._status_bar.set(f"Ready  ({training[0]}; {testing[0]})")
+            self._status_bar.set(f"{training_head}  |  {testing_head}")
+            self._status_shows_activity = True
+        elif self._status_shows_activity:
+            self._status_bar.set(f"Ready  ({training_head}; {testing_head})")
+            self._status_shows_activity = False
 
     def close(self) -> None:
         """Stop background work and destroy the window."""
@@ -1961,6 +2107,12 @@ def _arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     return arguments
 
 
+def _given(arguments: Sequence[str], flag: str) -> bool:
+    """Whether *flag* was written on the command line."""
+
+    return any(item == flag or item.startswith(flag + "=") for item in arguments)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Run the control window; returns a process exit status."""
 
@@ -1992,6 +2144,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         session_file=last_session_path(),
         # An explicitly requested scenario wins over the remembered one.
         restore_session=arguments.scenario is None and arguments.smoke_test is None,
+    )
+    # Values given on the command line win over the remembered session.
+    given = [str(item) for item in (sys.argv[1:] if argv is None else argv)]
+    app.prefill(
+        timesteps=arguments.timesteps if _given(given, "--timesteps") else None,
+        learning_rate=(
+            arguments.learning_rate if _given(given, "--learning-rate") else None
+        ),
+        purpose=arguments.purpose if _given(given, "--purpose") else None,
     )
     if arguments.smoke_test is not None:
         root.after(int(max(arguments.smoke_test, 0.0) * 1000), app.close)

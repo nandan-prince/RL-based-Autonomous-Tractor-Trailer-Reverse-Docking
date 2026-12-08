@@ -1,0 +1,55 @@
+# Feature ladder, rung B1 (training): the variant-Q yard and start distribution with
+# rung B0 plus the two-action maneuver interface (steering rate and forward/reverse speed)
+# with its variant-P reward task; still the predefined `entry` path and no obstacles.
+name: yard-maneuver-train-b1-v1
+vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+dock_path: configs/environments/service_center_dock_v1.yaml
+task_path: configs/environments/service_center_maneuver_p_v1.yaml
+overrides:
+  trailer_variant: null
+  dock_interior_width: null
+  dock_interior_depth: null
+  tractor_wheelbase: null
+  tractor_body_width: null
+  trailer_hitch_to_axle: null
+  trailer_rear_overhang: null
+  trailer_body_width: null
+  steering_angle_max: null
+  steering_rate_max: null
+  reverse_speed: null
+  path_lateral_weight: null
+  path_heading_weight: null
+  reward_progress: null
+  reward_time: null
+  reward_lateral_improvement: null
+  reward_lateral_deviation_multiplier: null
+  reward_heading_improvement: null
+  reward_articulation: null
+  reward_steering_rate: null
+  reward_success: null
+  reward_collision: null
+  reward_jackknife: null
+  reward_out_of_bounds: null
+  tractor_chassis_mass: null
+  trailer_body_mass: null
+  ground_friction: null
+start:
+  standoff:
+  - 12.0
+  - 25.0
+  lateral:
+  - -6.0
+  - 6.0
+  trailer_yaw:
+  - -0.3
+  - 0.3
+  articulation:
+  - -0.05
+  - 0.05
+randomization:
+  trailer_hitch_to_axle: null
+  observation_noise_std: 0.0
+  reference_planners: null
+planner: entry
+obstacles: []
+action_mode: maneuver

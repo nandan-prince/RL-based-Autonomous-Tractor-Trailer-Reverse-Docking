@@ -245,6 +245,7 @@ class TrainingSession:
         self._checkpoint_path: Path | None = None
         self._spectator_state: VehicleState | None = None
         self._spectator_route: tuple[Point2D, ...] | None = None
+        self._spectator_obstacles: tuple[Any, ...] | None = None
         self._history: list[EpisodeRecord] = []
         self._recent: deque[EpisodeRecord] = deque(maxlen=RECENT_EPISODES)
         self._stopped_early = False
@@ -317,6 +318,13 @@ class TrainingSession:
             return self._spectator_route
 
     @property
+    def spectator_obstacles(self) -> tuple[Any, ...] | None:
+        """Obstacles of the training episode in progress, if reported."""
+
+        with self._lock:
+            return self._spectator_obstacles
+
+    @property
     def spectator_state(self) -> VehicleState | None:
         """Latest vehicle state seen by the training environment."""
 
@@ -346,6 +354,10 @@ class TrainingSession:
     def _on_route(self, route: Any) -> None:
         with self._lock:
             self._spectator_route = tuple(route.points)
+
+    def _on_obstacles(self, obstacles: tuple[Any, ...]) -> None:
+        with self._lock:
+            self._spectator_obstacles = obstacles
 
     def _on_frame(self, frame: Any) -> None:
         with self._lock:
@@ -553,6 +565,13 @@ class TrainingSession:
                     on_state=self._on_state if first else None,
                     on_route=self._on_route if first else None,
                     on_frame=self._on_frame if first and self._live_3d else None,
+                    # Only the built-in environment is known to report the
+                    # obstacles of each episode.
+                    **(
+                        {"on_obstacles": self._on_obstacles}
+                        if first and factory is ScenarioDockingEnv
+                        else {}
+                    ),
                 )
 
             if self.config.n_envs == 1 and not self.config.normalize_reward:
