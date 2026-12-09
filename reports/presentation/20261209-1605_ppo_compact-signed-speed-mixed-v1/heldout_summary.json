@@ -1,0 +1,43 @@
+{
+  "arc30": {
+    "arms": {
+      "signed_speed": {
+        "seeds": {
+          "0": {
+            "episodes": 100,
+            "docks": 0,
+            "success_rate": 0.0,
+            "outcomes": {
+              "time_limit": 100
+            },
+            "mean_success_time_s": null,
+            "trials_with_forward_motion": 100
+          }
+        },
+        "mean_seed_success_rate": 0.0,
+        "sample_sd_seed_success_rate": null
+      }
+    }
+  },
+  "straight": {
+    "arms": {
+      "signed_speed": {
+        "seeds": {
+          "0": {
+            "episodes": 100,
+            "docks": 10,
+            "success_rate": 0.1,
+            "outcomes": {
+              "success": 10,
+              "time_limit": 90
+            },
+            "mean_success_time_s": 84.11,
+            "trials_with_forward_motion": 90
+          }
+        },
+        "mean_seed_success_rate": 0.1,
+        "sample_sd_seed_success_rate": null
+      }
+    }
+  }
+}
