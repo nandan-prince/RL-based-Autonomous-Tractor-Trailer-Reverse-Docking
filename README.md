@@ -154,6 +154,117 @@ These systems reinforce the project’s modular design: perception and localizat
 - Living IEEE-format LaTeX report updated through the combined controller and
   learning-pipeline milestone
 
+## Reproducing the reported results
+
+This section gives the exact commands behind the report's feature-ladder
+table and figure (`paper/sections/08a_feature_ladder.tex`, decision D-036,
+package `results/20261208-1410_comparison_maneuver-feature-ladder`). Run
+everything from the repository root. Commands are written for macOS/Linux;
+on Windows replace `.venv/bin/python` with `.venv\Scripts\python.exe`.
+
+### 1. Set up
+
+Python 3.12 was used. [`requirements.txt`](requirements.txt) pins every
+package version of the environment that produced the results.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python -m pip install --no-deps -e .
+.venv/bin/python -m pytest -q --ignore=tests/unit/ui/test_ui_window.py
+```
+
+The last command runs the test suite without opening a window (650 tests at
+the time of writing). No dataset or external file is needed: every scenario,
+configuration and policy used below is in the repository.
+
+### 2. Policies used for the reported results
+
+The PPO weights are tracked in [`models/`](models/README.md), one portable
+bundle per ladder rung. Each bundle holds the policy, the scenario it was
+trained on, its training settings and its recorded test results.
+
+| Rung | Bundle | Training scenario | Seed |
+|---|---|---|---|
+| B0 | `ladder_b0_fixed_speed_original_reward.dockpolicy.zip` | `yard_maneuver_train_b0_v1.yaml` | 0 |
+| B0r | `ladder_b0r_fixed_speed_new_reward.dockpolicy.zip` | `yard_maneuver_train_b0r_v1.yaml` | 2 |
+| B1 | `ladder_b1_speed_action.dockpolicy.zip` | `yard_maneuver_train_b1_v1.yaml` | 1 |
+| B2 | `ladder_b2_planned_routes.dockpolicy.zip` | `yard_maneuver_train_b2_v1.yaml` | 0 |
+| B3 | `ladder_b3_obstacle_training.dockpolicy.zip` | `yard_maneuver_train_q_v1.yaml` | 0 |
+| B4 | `yard_maneuver_ppo_selected.dockpolicy.zip` | `yard_maneuver_train_s_v1.yaml` | 0 |
+
+### 3. Evaluate (reproduces the table)
+
+```bash
+.venv/bin/python scripts/evaluate_ladder.py --all --output runs/ladder-repro --workers 4
+```
+
+This replays all twelve systems (PPO, NMPC and LQR at each rung) on the
+same 100 resolved episodes in each of the three conditions, with episode
+seed 900000, and writes `episodes.csv` and `summary.json` to the output
+directory. The NMPC rows dominate the run time (roughly an hour on eight
+cores). To score one system only, name it instead of `--all`, for example:
+
+```bash
+.venv/bin/python scripts/evaluate_ladder.py \
+    b4:ppo=models/yard_maneuver_ppo_selected.dockpolicy.zip b2:nmpc \
+    --output runs/ladder-b4
+```
+
+The simulator and the policies are deterministic. On the machine used for
+the report a rerun reproduced the outcome and step count of every episode
+checked; small floating-point differences on other platforms could change
+individual borderline episodes.
+
+### 4. Train (reproduces the policies)
+
+Rungs B0, B0r, B1 and B2 were each trained three times (seeds 0, 1, 2) with
+this command, changing only the scenario file and `--seed`:
+
+```bash
+.venv/bin/python -m trailer_docking.training.cli train \
+    --scenario configs/scenarios/yard_maneuver_train_b1_v1.yaml \
+    --timesteps 2000000 --max-episode-steps 1500 --seed 1 \
+    --learning-rate 0.0003 --gamma 0.995 --n-steps 2048 --batch-size 256 \
+    --entropy-coefficient 0.0 --eval-episodes 50 --purpose ladder-b1-s1
+```
+
+B3 is the same command with `yard_maneuver_train_q_v1.yaml` and seed 0. B4
+continues B3 on the hard layouts at a ten times lower learning rate:
+
+```bash
+.venv/bin/python -m trailer_docking.training.cli train \
+    --scenario configs/scenarios/yard_maneuver_train_s_v1.yaml \
+    --initial-policy PATH/TO/B3/policy_final.zip \
+    --timesteps 2000000 --max-episode-steps 2500 --seed 0 \
+    --learning-rate 0.00003 --gamma 0.995 --n-steps 2048 --batch-size 256 \
+    --entropy-coefficient 0.0 --eval-episodes 50 --purpose ladder-b4-s0
+```
+
+Each run takes about 25 minutes on CPU and writes checkpoints under
+`artifacts/` and a run record under `results/`. The same settings are
+available in the control UI as the *Ladder* and *Yard maneuver PPO* presets.
+Retraining is seeded but not bit-reproducible across machines, and seed
+spread is large (see the report), so retrained policies will not match the
+shipped ones exactly. The selection rule and the per-seed validation scores
+are in `configs/experiments/20261208-1410_comparison_maneuver-feature-ladder.yaml`.
+
+### 5. Figures and tables
+
+```bash
+.venv/bin/python scripts/make_report_figures.py
+```
+
+regenerates `paper/figures/feature_ladder.pdf` from the tracked result
+package. Every table in the report names the experiment package under
+`results/` that holds its numbers; each package has a `manifest.yaml` with
+seeds, scenarios and software versions and a `notes.md` with caveats.
+
+### 6. Submitted version
+
+The version submitted for grading is identified by a release tag, recorded
+in the report's "Code Availability and Reproduction" section.
+
 ## Teammate handoff: install and test
 
 Pull this branch, enter the repository root, and create a clean environment:

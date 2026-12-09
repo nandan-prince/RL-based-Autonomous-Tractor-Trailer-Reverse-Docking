@@ -1,0 +1,35 @@
+\section{Code Availability and Reproduction}
+\label{sec:reproduction}
+
+\noindent\textbf{Public GitHub repository:}
+\url{https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking}
+
+\noindent\textbf{Final commit hash or release tag:} \submissiontag
+
+\noindent\textbf{Setup and reproduction instructions:} the repository's
+\path{README.md}, section ``Reproducing the reported results'', gives the
+exact commands. In summary, with Python~3.12:
+
+\begin{enumerate}
+  \item \emph{Setup.} Create a virtual environment, install the pinned
+        versions with \texttt{pip install -r requirements.txt}, then the
+        project itself with \texttt{pip install --no-deps -e .}.
+  \item \emph{Policies.} The PPO weights behind
+        Table~\ref{tab:ladder} are tracked in \path{models/} as one bundle
+        per rung, each with its training scenario, settings, and recorded
+        results; \path{models/README.md} lists their checksums.
+  \item \emph{Evaluate.} \texttt{python scripts/evaluate\_ladder.py --all --output <new directory>} replays every row of
+        Table~\ref{tab:ladder} on the same resolved episodes (seed 900000).
+        The simulator and the policies are deterministic; on the machine
+        used here a rerun reproduced the outcome and step count of every
+        episode checked.
+  \item \emph{Train.} Rungs B0--B2 are retrained with
+        \texttt{python -m trailer\_docking.training.cli train} using the
+        scenario files and settings recorded in
+        \path{configs/experiments/} (seeds 0, 1, 2; two million steps).
+        Retraining is not bit-reproducible across machines.
+  \item \emph{Figures and tables.} \texttt{python scripts/make\_report\_figures.py} regenerates
+        Fig.~\ref{fig:ladder} from the tracked result package. Every table
+        names the experiment package under \path{results/} that holds its
+        numbers, with seeds and parameters in the package manifest.
+\end{enumerate}

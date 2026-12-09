@@ -12,6 +12,8 @@
 \newcommand{\implemented}{\textcolor{implementedgreen}{\textbf{Implemented}}}
 \newcommand{\planned}{\textcolor{plannedblue}{\textbf{Planned}}}
 \newcommand{\openitem}{\textcolor{openorange}{\textbf{Open}}}
+% Set to the release tag or final commit hash at submission.
+\newcommand{\submissiontag}{\textcolor{openorange}{\textbf{TODO: set at submission}}}
 
 \title{Trajectory-Aware Control for Autonomous\\
 Tractor--Semitrailer Reverse Docking}
@@ -28,32 +30,29 @@ Tractor--Semitrailer Reverse Docking}
 \maketitle
 
 \begin{abstract}
-This report documents the staged development of a simulation-based autonomous
-reverse-docking system for a tractor connected to one conventional
-semitrailer. The core study will compare a trajectory-relative Proximal Policy
-Optimization (PPO) controller with a nonlinear model predictive controller
-(NMPC) under a shared vehicle, task, safety, and evaluation definition. A fast
-two-dimensional kinematic implementation is the required experimental
-platform. The shared vehicle core, canonical two-dimensional kinematic backend,
-and a configuration-generated MuJoCo vehicle, dock, and adapter are implemented
-and covered by engineering validation. Direct low-speed plant trajectories are
-compared across the two backends. The two-dimensional Gymnasium docking task,
-path-relative observation, safety events, reward decomposition, and interactive
-renderer are also implemented. A separately configured full-size interactive
-case demonstrates the same 2D stack in a $200\times100\,\mathrm{m}$ service
-yard. A deterministic trajectory-error LQR and a basic fixed-speed NMPC now
-complete straight-path closed-loop acceptance maneuvers through a shared
-controller interface. A PPO training framework runs the task on either plant,
-repeats and tests training runs, and exports reloadable policies. Its optimizer
-and reward settings are explicit, and a fingerprinted episode resolver supports
-paired controller/backend evaluation. Classical-controller settings and
-train/validation/test split ownership are versioned, formal comparisons can
-write immutable evidence packages, and a gated three-stage PPO curriculum is
-implemented. Three smooth predefined curve templates, deterministic
-per-episode template sampling, a curved-path curriculum, and a controlled
-multi-seed reward-study runner are also implemented. The framework is
-software-tested. Exploratory 2D PPO runs evaluate aligned-start reversing and
-small-perturbation recovery in an open bay. A separately named maneuver variant with speed authority, planned forward/reverse routes, and obstacle layouts has exploratory multi-seed PPO runs, development-level comparisons with two-action NMPC and LQR, one validation-selected comparison with a single test run, and development-level measurement-noise and model-mismatch sweeps. Tuned PPO on the primary task, curved-path validation, MuJoCo task-event parity, and held-out comparative results on the primary task remain planned.
+Reversing a tractor--semitrailer into a loading dock is an unstable,
+nonholonomic control task with tight final-pose and articulation limits.
+This report describes a simulation system for that task and an empirical
+comparison of a trajectory-relative Proximal Policy Optimization (PPO)
+policy with nonlinear model predictive control (NMPC) and an LQR tracker
+under one vehicle, task, safety, and evaluation definition. The system
+comprises a validated two-dimensional kinematic simulator, a Gymnasium
+docking task, a MuJoCo model checked against the same kinematics, a
+forward/reverse route planner, and a harness that replays identical
+episodes for every method. On a full-size yard with planned routes,
+obstacle layouts, and a speed action, a PPO policy selected on validation
+layouts docked in 93 of 100 held-out hard-layout episodes, against 92 for
+NMPC and 30 for LQR; its two sibling training seeds scored 86 and 87. A
+feature ladder that removes these additions and restores them one at a time
+shows that PPO did not learn with the original reward, that the speed
+action helped NMPC (70 to 99 of 100 in an open yard) but not PPO's success,
+that planned routes mattered on hard layouts for every method, and that PPO
+needed obstacle and hard-layout training to match NMPC there (94 of 100
+each). PPO training was unreliable, with about one from-scratch seed in
+three learning nothing, whereas NMPC needed one tuned weight. All results
+are from the two-dimensional simulator with ground-truth state; the planned
+PPO comparison on the compact fixed-speed task and quantitative MuJoCo
+evaluation are not complete.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -63,14 +62,18 @@ optimization, nonlinear model predictive control, MuJoCo
 
 \input{sections/01_introduction}
 \input{sections/02_related_work}
+\input{sections/02a_algorithm_selection}
 \input{sections/03_problem_formulation}
 \input{sections/04_system_design}
 \input{sections/05_methods}
 \input{sections/06_experimental_protocol}
-\input{sections/07_development_status}
+\input{sections/07a_contribution}
 \input{sections/08_results}
+\input{sections/08a_feature_ladder}
 \input{sections/09_discussion}
 \input{sections/10_conclusion}
+\input{sections/11_reproduction}
+\input{sections/07_development_status}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

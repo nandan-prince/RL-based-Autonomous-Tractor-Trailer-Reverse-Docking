@@ -485,3 +485,18 @@ drawn behind the rear wall, one step limit for every tested method, clearer
 refusals for mismatched models) and bundle titles with stored results.
 650 tests pass (window test excluded); lint, format and type checks clean.
 The 3D renderer change for per-episode layouts was not exercised.
+
+## 2026-12-09 — Submission packaging (no new experiment)
+
+- Tracked `scripts/evaluate_ladder.py` replaces the untracked harness used
+  for package `20261208-1410_comparison_maneuver-feature-ladder`. A rerun
+  from the shipped bundles (three systems, three conditions, 20 episodes
+  each, 180 episodes) matched the package on outcome, step count and
+  episode fingerprint for all 180.
+- `requirements.txt` pins the environment that produced the results.
+  `scripts/make_report_figures.py` generates the report's ladder figure
+  from the package's `metrics.csv`.
+- Report: added algorithm selection, Contribution, the feature ladder with
+  a figure, and code availability; rewrote the abstract; repaired the row
+  endings of the second-test-set table, which would not have compiled.
+  LaTeX was not compiled (no compiler on this machine).

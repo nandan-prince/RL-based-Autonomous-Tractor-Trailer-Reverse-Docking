@@ -1,8 +1,16 @@
 # Scripts
 
-No scripts live here yet; training and evaluation are run through package
-entry points listed below. This directory is
-reserved for thin command-line entry points such as:
+Two scripts reproduce the report's feature-ladder results (see
+"Reproducing the reported results" in the top-level README):
+
+- `evaluate_ladder.py` scores PPO, NMPC and LQR at each ladder rung on the
+  three common test conditions, from the policy bundles in `models/`.
+- `make_report_figures.py` regenerates `paper/figures/feature_ladder.pdf`
+  from the tracked result package.
+
+Other training and evaluation runs go through the package entry points
+listed below. This directory is reserved for thin command-line entry points
+such as:
 
 - training PPO
 - evaluating one or more controllers

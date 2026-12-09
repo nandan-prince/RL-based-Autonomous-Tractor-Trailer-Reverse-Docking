@@ -21,5 +21,18 @@ a controlled path from straight stabilization to curved tracking and reward
 tuning. Only tiny software runs of these additions have been executed. The
 next milestone is running and diagnosing the curved 2D curriculum and reward
 study before a frozen paired PPO--NMPC evaluation.
-Conclusions about controller performance, robustness, or transfer are deferred
-until reproducible experiments exist.
+A feature ladder on the full-size yard attributes these results to their
+parts: PPO did not learn at all with the original reward, the speed action
+raised NMPC's success from 70 to 99 of 100 in an open yard without raising
+PPO's, planned routes mattered on hard layouts for every method, and PPO
+reached NMPC on hard layouts (94 of 100 each) only after obstacle and
+hard-layout training. Each PPO rung is one selected seed.
+
+The main limitations are that every result comes from the two-dimensional
+kinematic simulator with ground-truth state, that reported PPO policies are
+selected seeds rather than typical training outcomes, that the compact
+fixed-speed comparison of the proposal is incomplete, and that the maneuver
+task has not been evaluated in MuJoCo. Future work is, in order: make PPO
+training reliable across seeds; complete the compact comparison; evaluate
+the maneuver task in MuJoCo; and repeat the noise and model-mismatch sweeps
+with a tuned observer. No claim is made about real vehicles.

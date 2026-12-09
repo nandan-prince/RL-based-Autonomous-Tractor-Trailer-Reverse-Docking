@@ -1,0 +1,88 @@
+\subsection{Feature ladder: what each addition changes}
+\label{sec:ladder}
+
+The maneuver variant differs from the proposal's control setup in several
+ways at once. Experiment
+\texttt{20261208-1410\_comparison\_maneuver-feature-ladder} holds the
+full-size yard fixed, removes those additions, and restores them one at a
+time. Rung B0 has a fixed reverse speed, a steering-rate action, a
+predefined straight-in path, the original yard reward, and no obstacles in
+training. B0r replaces the reward with the redesigned one; B1 adds the
+signed speed action; B2 adds planned forward/reverse routes; B3 adds
+obstacle layouts in PPO training; B4 continues B3 on hard layouts at a low
+learning rate. B3 and B4 are the policies of the preceding subsections and
+were not retrained. The classical controllers have three configurations
+(B0, B1, B2), because B0r, B3, and B4 change only PPO's reward or training.
+
+For rungs B0, B0r, B1, and B2, three PPO seeds were trained from scratch
+for two million steps each, and the final checkpoint of the seed with the
+highest validation success was selected (seed 890000; ties to the lowest
+seed). Validation successes of 100 for seeds 0, 1, and 2 were 0, 0, 0 for
+B0; 85, 87, 100 for B0r; 90, 98, 87 for B1; and 98, 98, 63 for B2. The
+choices were recorded with checksums before the test, which was run once
+(seed 900000). Every row of Table~\ref{tab:ladder} replays the same 100
+resolved start poses and obstacle layouts in each of three conditions: the
+held-out starts with obstacles removed, the held-out obstacle layouts, and
+the hard layouts of the second test set with new start poses.
+Fig.~\ref{fig:ladder} shows the same numbers with Wilson $95\,\%$
+intervals.
+
+\begin{table}[ht]
+  \centering
+  \caption{Feature ladder: test successes of 100, run once.}
+  \label{tab:ladder}
+  \begin{tabular}{p{0.44\columnwidth}ccc}
+    \toprule
+    System & Open & Obstacles & Hard \\
+    \midrule
+    NMPC B0 (fixed speed) & 70 & 70 & 13 \\
+    NMPC B1 (+ speed action) & 99 & 92 & 48 \\
+    NMPC B2 (+ planned routes) & 97 & 96 & 94 \\
+    LQR B0 & 62 & 54 & 6 \\
+    LQR B1 & 55 & 50 & 6 \\
+    LQR B2 & 43 & 40 & 40 \\
+    PPO B0 (original reward) & 0 & 0 & 0 \\
+    PPO B0r (redesigned reward) & 100 & 94 & 39 \\
+    PPO B1 (+ speed action) & 98 & 92 & 30 \\
+    PPO B2 (+ planned routes) & 98 & 96 & 61 \\
+    PPO B3 (+ obstacle training) & 100 & 99 & 84 \\
+    PPO B4 (+ hard-layout training) & 100 & 99 & 94 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/feature_ladder}
+  \caption{Feature ladder: successes of 100 test episodes per rung and
+  condition, with Wilson $95\,\%$ intervals. The classical controllers
+  have no separate B0r, B3, or B4 configuration.}
+  \label{fig:ladder}
+\end{figure*}
+
+Four observations follow. First, with the original yard reward no seed
+learned to dock, and every open-yard test episode ended in a jackknife;
+with the redesigned reward and nothing else changed, fixed-speed PPO
+succeeded on all 100 open-yard episodes. Second, the speed action raised
+NMPC from 70 to 99 in the open yard (29 episodes gained, none lost) but did
+not raise PPO's success: 100 against 98 in the open yard, and 39 against 30
+on the hard layouts (11 episodes lost, 2 gained). PPO with the speed action
+was faster, $37\,\mathrm{s}$ against $73\,\mathrm{s}$ among open-yard
+successes. Third, planned routes changed little where the straight-in path
+is free and much on the hard layouts (NMPC 48 to 94, PPO 30 to 61); LQR
+rose on the hard layouts but fell in the open yard (55 to 43), which was
+not investigated. Fourth, PPO needed obstacle and hard-layout training to
+reach NMPC on the hard layouts: 61, 84, then 94, against 94 for NMPC, with
+two discordant episodes each way.
+
+These steps are not equally well supported. Each PPO rung is one selected
+seed, and the validation spread across seeds is large, so adjacent PPO
+rungs that differ by a few points are not separated; the comparison of B0r
+with B1 in particular compares two selected seeds, neither trained with
+obstacles. B4 has two million more training steps than B3, so that step
+mixes harder layouts with more training. The hard condition reuses the
+layouts of the second test set with new starts; no policy was chosen using
+that set, but it is not a fresh draw. The failure of B0 is three seeds at
+one hyperparameter setting, and which reward term is responsible was not
+isolated. Step limits follow the condition (1500, 1500, and 2500 steps)
+for every row.

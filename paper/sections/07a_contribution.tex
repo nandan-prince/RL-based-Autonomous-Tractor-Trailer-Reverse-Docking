@@ -1,0 +1,76 @@
+\section{Contribution}
+\label{sec:contribution}
+
+\subsection{Repositories and libraries used}
+
+All project code is in one public repository, written for this project
+(Section~\ref{sec:reproduction} gives its address). No external project
+repository was forked or copied into it. The public example accompanying
+Yan et al.\ \cite{yanTrajectoryCode} was read to identify that paper's
+default settings; its code, observation, action, and reward are not used
+here.
+
+The project depends on the following open-source libraries, used unmodified
+through their public interfaces and pinned in \path{requirements.txt}:
+Gymnasium (environment interface), Stable-Baselines3 \cite{raffin2021sb3}
+with PyTorch (the PPO algorithm \cite{schulman2017ppo}), CasADi
+\cite{andersson2019casadi} with its bundled IPOPT (the NMPC solver), MuJoCo
+\cite{todorov2012mujoco} (rigid-body simulation), NumPy, Matplotlib, and
+PyYAML. The PPO optimizer, the nonlinear-programming solver, and the physics
+engine are therefore not contributions of this project.
+
+\subsection{What was built}
+
+The following were written for this project on top of those libraries.
+
+\begin{itemize}
+  \item A versioned vehicle and dock specification with typed state,
+        command, geometry, and limit objects shared by every component.
+  \item A two-dimensional kinematic tractor--semitrailer simulator with
+        RK4 integration, validated against closed-form cases, and a
+        configuration-generated MuJoCo vehicle and dock checked against the
+        same kinematics at low speed.
+  \item A Gymnasium docking task: reference paths and previews, collision,
+        jackknife, and docking events, a decomposed reward with every term
+        configurable, and deterministic resets.
+  \item Controllers behind one interface: an error-state LQR tracker, a
+        fixed-speed NMPC and a two-action maneuver NMPC formulated in
+        CasADi, and PPO policies trained with trajectory-relative
+        observations.
+  \item A forward/reverse kinematic route planner (lattice search with
+        whole-body clearance), static obstacles, and randomized obstacle
+        layouts with disjoint training, validation, and test sets.
+  \item An experiment harness: resolved episodes that replay identical
+        starts, geometry, and routes for every method; repeated-seed
+        training; immutable result packages; and portable policy bundles
+        that carry their scenario, settings, and recorded results.
+  \item A desktop control interface for training, testing, and inspecting
+        policies in either simulator.
+\end{itemize}
+
+\subsection{Changes made to obtain the reported results}
+
+The maneuver results of Section~\ref{sec:results} required changes beyond
+the control setup of the project proposal (fixed reverse speed, steering-rate
+action, predefined path). Each is a separately named configuration, and
+Section~\ref{sec:ladder} measures what each one changes:
+\begin{enumerate}
+  \item a redesigned reward task, without which PPO did not learn on the
+        full-size yard;
+  \item a second action for signed target speed, with two-action NMPC and
+        LQR counterparts;
+  \item planned forward/reverse routes in place of a predefined path;
+  \item obstacle layouts sampled per episode during PPO training;
+  \item continued PPO training on harder layouts at a learning rate ten
+        times lower, with the policy selected on validation layouts.
+\end{enumerate}
+One NMPC cost weight (speed tracking) was raised from 2 to 600 after tracing
+stalls, tuned on 40 episodes separate from every reported test set.
+
+\subsection{Division of work and assistance}
+
+By repository history, N.~Prince led the vehicle-core specification, the 2D
+kinematic model, the Gymnasium task, the LQR and NMPC controllers, and the
+compact-vehicle PPO experiments; C.~Pedretti led the MuJoCo environment, the
+training framework and control interface, and the maneuver variant with its
+experiments. AI coding assistants were used in writing code and text.

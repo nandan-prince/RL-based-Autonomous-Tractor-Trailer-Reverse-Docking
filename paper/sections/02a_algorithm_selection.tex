@@ -1,0 +1,40 @@
+\subsection{Algorithms considered and selection}
+\label{sec:selection}
+
+\emph{Learned controller.} PPO \cite{schulman2017ppo} was selected in the
+project proposal for three stated reasons: the steering command is
+continuous, the clipped policy update is comparatively stable, and mature
+implementations exist \cite{raffin2021sb3}. It is also the algorithm of the
+closest prior work \cite{yan2024trajectory}, which makes that work a usable
+reference point. Two alternatives from the surveyed literature were
+considered and not adopted. Behavioral cloning and offline reinforcement
+learning \cite{menz2026imitation} need a demonstration data set, which here
+would have to come from one of the controllers under comparison. Constrained
+reinforcement learning for trajectory generation inside a graph search
+\cite{ma2025hierarchical} addresses multi-lane yard routing, which is
+outside this study. Off-policy actor--critic algorithms were not evaluated,
+so this report makes no claim that PPO is the best learning algorithm for
+the task. An end-to-end policy from sensors to steering was rejected in
+favor of a policy that tracks an explicit reference, so that path
+generation and safety checks stay inspectable and failures can be
+attributed.
+
+\emph{Model-based baseline.} NMPC \cite{moradi2022nmpc} was the preferred
+baseline because it enforces steering, steering-rate, and articulation
+limits explicitly and uses the same kinematic model as the simulator, which
+gives a strong reference under matched conditions. The proposal named a
+geometric or LQR tracker as the fallback if NMPC could not be made
+reliable. NMPC was made reliable, and the LQR tracker was kept as a second,
+weaker baseline with negligible computation. Tube NMPC with moving-horizon
+estimation \cite{kayacan2015tube} and neural approximation of NMPC
+\cite{park2024nmpcapprox} were reviewed and not implemented: the first
+targets model uncertainty and estimation, which the core study excludes by
+using ground-truth state, and the second targets online cost, which was not
+limiting here.
+
+\emph{Path generation.} The proposal started from predefined straight and
+curved paths and named Reeds--Shepp curves and Hybrid~A* as optional
+extensions. Predefined paths are used on the compact task. For the yard
+with obstacles a forward/reverse lattice search in the Hybrid~A* family was
+implemented, because Reeds--Shepp curves do not account for obstacles or
+for the trailer.
