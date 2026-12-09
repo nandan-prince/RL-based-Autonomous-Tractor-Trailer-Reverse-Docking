@@ -129,9 +129,10 @@ def test_reward_study_runs_every_condition_on_the_same_inputs(tmp_path) -> None:
         (result.results_directory / "manifest.yaml").read_text(encoding="utf-8")
     )
     first, second = manifest["cells"]
-    assert first["physical_episode_fingerprints"] == second[
-        "physical_episode_fingerprints"
-    ]
+    assert (
+        first["physical_episode_fingerprints"]
+        == second["physical_episode_fingerprints"]
+    )
     assert first["episode_fingerprints"] != second["episode_fingerprints"]
     assert (result.results_directory / "cells.csv").is_file()
     assert (result.results_directory / "summary.json").is_file()
@@ -158,15 +159,18 @@ def test_reward_study_cli_runs_a_tiny_real_study(tmp_path, capsys) -> None:
     path = tmp_path / "study.yaml"
     path.write_text(yaml.safe_dump(tiny.to_dict(), sort_keys=False), encoding="utf-8")
 
-    assert cli.main(
-        [
-            "reward-study",
-            "--config",
-            str(path),
-            "--output-root",
-            str(tmp_path),
-        ]
-    ) == 0
+    assert (
+        cli.main(
+            [
+                "reward-study",
+                "--config",
+                str(path),
+                "--output-root",
+                str(tmp_path),
+            ]
+        )
+        == 0
+    )
     output = capsys.readouterr().out
     assert "status: complete" in output
     assert "completed cells: 2" in output

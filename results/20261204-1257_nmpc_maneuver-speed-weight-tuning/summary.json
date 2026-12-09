@@ -1,0 +1,54 @@
+{
+  "experiment_id": "20261204-1257_nmpc_maneuver-speed-weight-tuning",
+  "by_speed_weight": {
+    "2": {
+      "episodes": 40,
+      "successes": 27,
+      "outcomes": {
+        "success": 27,
+        "time_limit": 13
+      }
+    },
+    "30": {
+      "episodes": 40,
+      "successes": 29,
+      "outcomes": {
+        "success": 29,
+        "time_limit": 10,
+        "collision": 1
+      }
+    },
+    "100": {
+      "episodes": 40,
+      "successes": 31,
+      "outcomes": {
+        "success": 31,
+        "time_limit": 8,
+        "jackknife": 1
+      }
+    },
+    "300": {
+      "episodes": 40,
+      "successes": 35,
+      "outcomes": {
+        "success": 35,
+        "time_limit": 4,
+        "collision": 1
+      }
+    },
+    "600": {
+      "episodes": 40,
+      "successes": 40,
+      "outcomes": {
+        "success": 40
+      }
+    },
+    "1000": {
+      "episodes": 40,
+      "successes": 40,
+      "outcomes": {
+        "success": 40
+      }
+    }
+  }
+}

@@ -95,6 +95,10 @@ def resolve_config_path(path: Path) -> Path:
     return candidate if candidate.exists() else path
 
 
+ACTION_MODES = ("fixed_reverse", "maneuver")
+"""Control interfaces a scenario can select for training and tests."""
+
+
 @dataclass(frozen=True, slots=True)
 class StartDistribution:
     """Ranges from which an episode's start pose is sampled.
@@ -141,14 +145,55 @@ class DomainRandomization:
     episode. ``observation_noise_std`` is the standard deviation of zero-mean
     Gaussian noise added to every normalized observation element. The noise
     is in normalized observation units; it is not a sensor model.
+    ``measurement_noise`` is ``(position, heading, articulation)``: standard
+    deviations in metres and radians of zero-mean Gaussian noise added every
+    step to the measured tractor position, tractor heading, and articulation
+    angle.  Every control method receives the same noisy state; task events
+    and metrics still use the true state.  ``measurement_filter_gain``
+    between 0 and 1 passes the noisy measurement through a fixed-gain
+    observer before any method sees it: the previous estimate is advanced
+    with the kinematic model and the measured speed and steering angle,
+    then moved this fraction of the way to the new measurement.  Zero
+    (the default) and one both give the raw measurement.  Speed, rates,
+    the steering angle, and which leg of a route with direction changes is
+    being driven are passed to the methods without noise.
     """
 
     trailer_hitch_to_axle: tuple[float, float] | None = None
     observation_noise_std: float = 0.0
     reference_planners: tuple[str, ...] | None = None
     mirror_starts: bool = False
+    measurement_noise: tuple[float, float, float] | None = None
+    measurement_filter_gain: float = 0.0
 
     def __post_init__(self) -> None:
+        gain = self.measurement_filter_gain
+        if (
+            isinstance(gain, bool)
+            or not isinstance(gain, Real)
+            or not isfinite(gain)
+            or not 0.0 <= gain <= 1.0
+        ):
+            raise ConfigurationError("measurement_filter_gain must be between 0 and 1")
+        object.__setattr__(self, "measurement_filter_gain", float(gain))
+        noise = self.measurement_noise
+        if noise is not None:
+            try:
+                levels = (
+                    () if isinstance(noise, str) else tuple(float(v) for v in noise)
+                )
+            except (TypeError, ValueError):
+                levels = ()
+            if len(levels) != 3 or not all(
+                isfinite(level) and level >= 0.0 for level in levels
+            ):
+                raise ConfigurationError(
+                    "measurement_noise must be three finite, non-negative"
+                    " standard deviations (position, heading, articulation)"
+                )
+            object.__setattr__(
+                self, "measurement_noise", levels if any(levels) else None
+            )
         if not isinstance(self.mirror_starts, bool):
             raise ConfigurationError("mirror_starts must be boolean")
         bounds = self.trailer_hitch_to_axle
@@ -207,6 +252,17 @@ class DomainRandomization:
                 else list(self.reference_planners)
             ),
             **({"mirror_starts": True} if self.mirror_starts else {}),
+            **(
+                {}
+                if self.measurement_noise is None
+                else {"measurement_noise": list(self.measurement_noise)}
+            ),
+            **(
+                {"measurement_filter_gain": self.measurement_filter_gain}
+                if self.measurement_noise is not None
+                and self.measurement_filter_gain not in (0.0, 1.0)
+                else {}
+            ),
         }
 
 
@@ -289,8 +345,32 @@ class Scenario:
     planner: str = DEFAULT_PLANNER
     obstacles: tuple[Obstacle, ...] = ()
     observation_mode: str = "legacy"
+    action_mode: str = "fixed_reverse"
+    """``fixed_reverse`` (steering rate only, the primary comparison's
+    interface) or ``maneuver`` (steering rate and forward/reverse speed)."""
+    obstacle_layouts: tuple[tuple[Obstacle, ...], ...] = ()
+    """Alternative sets of obstacles; each episode draws one.  Use this or
+    ``obstacles``, not both."""
 
     def __post_init__(self) -> None:
+        if self.action_mode not in ACTION_MODES:
+            raise ConfigurationError(
+                f"action_mode must be one of {', '.join(ACTION_MODES)}"
+            )
+        try:
+            raw_layouts: Any = self.obstacle_layouts
+            layouts = tuple(tuple(layout) for layout in raw_layouts)
+        except TypeError:
+            raise ConfigurationError(
+                "obstacle_layouts must be a sequence of obstacle lists"
+            ) from None
+        if not all(isinstance(item, Obstacle) for layout in layouts for item in layout):
+            raise ConfigurationError("obstacle_layouts must contain Obstacle objects")
+        if layouts and len(self.obstacles) > 0:
+            raise ConfigurationError(
+                "set either obstacles or obstacle_layouts, not both"
+            )
+        object.__setattr__(self, "obstacle_layouts", layouts)
         if self.observation_mode not in ("legacy", "path_guided", "goal_only"):
             raise ConfigurationError(
                 "observation_mode must be legacy, path_guided, or goal_only"
@@ -381,6 +461,12 @@ class Scenario:
         built = BuiltScenario(
             vehicle=vehicle, dock=dock, task=task, obstacles=self.obstacles
         )
+        # Every layout an episode can draw must leave the dock target and
+        # the extremes of the start ranges clear.
+        for layout in self.obstacle_layouts:
+            arranged = replace(built, obstacles=layout)
+            _check_target_clear(arranged)
+            _check_starts(self, arranged)
         _check_target_clear(built)
         _check_trailer_fits(vehicle, dock)
         lengths = self.randomization.trailer_hitch_to_axle
@@ -420,6 +506,23 @@ class Scenario:
                 if self.observation_mode != "legacy"
                 else {}
             ),
+            # Written only when used, so existing scenarios keep their
+            # serialized form and fingerprint.
+            **(
+                {"action_mode": self.action_mode}
+                if self.action_mode != "fixed_reverse"
+                else {}
+            ),
+            **(
+                {
+                    "obstacle_layouts": [
+                        [item.to_dict() for item in layout]
+                        for layout in self.obstacle_layouts
+                    ]
+                }
+                if self.obstacle_layouts
+                else {}
+            ),
         }
 
     @classmethod
@@ -437,6 +540,8 @@ class Scenario:
             "planner",
             "obstacles",
             "observation_mode",
+            "action_mode",
+            "obstacle_layouts",
         }
         unknown = sorted(set(data) - allowed)
         if unknown:
@@ -452,6 +557,11 @@ class Scenario:
                 randomization=DomainRandomization(**(data.get("randomization") or {})),
                 planner=data.get("planner", DEFAULT_PLANNER),
                 observation_mode=data.get("observation_mode", "legacy"),
+                action_mode=data.get("action_mode", "fixed_reverse"),
+                obstacle_layouts=tuple(
+                    tuple(Obstacle.from_dict(item) for item in layout)
+                    for layout in data.get("obstacle_layouts") or ()
+                ),
                 obstacles=tuple(
                     Obstacle.from_dict(item) for item in data.get("obstacles") or ()
                 ),
@@ -779,6 +889,18 @@ def sample_start(
         target_yaw + heading,
         articulation,
     )
+
+
+def sample_obstacle_layout(scenario: Scenario, rng: random.Random) -> int | None:
+    """Draw which obstacle layout an episode uses; ``None`` without layouts.
+
+    Nothing is drawn when the scenario has no layouts, so the random sequence
+    of every existing scenario is unchanged.
+    """
+
+    if not scenario.obstacle_layouts:
+        return None
+    return rng.randrange(len(scenario.obstacle_layouts))
 
 
 def sample_reference_planner(scenario: Scenario, rng: random.Random) -> str:

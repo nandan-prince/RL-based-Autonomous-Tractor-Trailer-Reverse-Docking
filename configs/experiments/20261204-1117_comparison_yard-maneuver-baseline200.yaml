@@ -1,0 +1,10 @@
+# Record of a completed exploratory evaluation; see research/experiment_log.md.
+experiment_id: 20261204-1117_comparison_yard-maneuver-baseline200
+kind: paired-controller-comparison
+episodes_per_split: 200
+episode_seeds: {train: 400000, heldout: 500000}
+scenarios: yard_maneuver_{train,heldout}_{l,p,r}_v1 (task file matches each policy's training variant)
+backend: 2d
+deterministic: true
+methods: PPO policies of the 2026-12-04 improvement campaign, maneuver NMPC, maneuver LQR
+status: development evidence; not a held-out comparison

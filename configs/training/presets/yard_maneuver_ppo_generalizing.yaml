@@ -1,0 +1,373 @@
+format: trailer-docking-training-preset
+format_version: 1
+name: Yard maneuver PPO (generalizing)
+note: 'Variant Q: service-center yard, full-size vehicle, hybrid A* routes, twenty
+  training obstacle layouts, no range readings and no clearance penalty (the policy
+  follows the planned route). Three from-scratch runs with seeds 0, 1, 2; the campaign
+  keeps the run with the best validation test. Recorded results (research/experiment_log.md,
+  experiments 20261204-1235_ppo_yardman8-q-*): on 200 fresh episodes per split seed
+  0 reached 98.5 % on training layouts and 98.5 % on held-out layouts, seed 1 73 %
+  / 75.5 %, seed 2 did not learn. Seed 0 also held 89-100 % on five zero-shot tests
+  (new layouts, shorter and longer trailer, narrower bay, wider starts). Across the
+  from-scratch setups tried, about one seed in three (6 of 19) learns nothing, so
+  keep several runs. About 70-90 min per run on one CPU core. On harder layouts with
+  wide starts (variant S) this policy reaches 80-82 of 100; the policy selected for
+  the report is its fine-tuned successor, see the preset ''Yard maneuver PPO (hard
+  layouts, fine-tune)'' and models/README.md. Inputs only, not a guarantee.'
+scenario:
+  name: yard-maneuver-train-q-v1
+  vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+  dock_path: configs/environments/service_center_dock_v1.yaml
+  task_path: configs/environments/service_center_maneuver_p_v1.yaml
+  overrides:
+    trailer_variant: null
+    dock_interior_width: null
+    dock_interior_depth: null
+    tractor_wheelbase: null
+    tractor_body_width: null
+    trailer_hitch_to_axle: null
+    trailer_rear_overhang: null
+    trailer_body_width: null
+    steering_angle_max: null
+    steering_rate_max: null
+    reverse_speed: null
+    path_lateral_weight: null
+    path_heading_weight: null
+    reward_progress: null
+    reward_time: null
+    reward_lateral_improvement: null
+    reward_lateral_deviation_multiplier: null
+    reward_heading_improvement: null
+    reward_articulation: null
+    reward_steering_rate: null
+    reward_success: null
+    reward_collision: null
+    reward_jackknife: null
+    reward_out_of_bounds: null
+    tractor_chassis_mass: null
+    trailer_body_mass: null
+    ground_friction: null
+  start:
+    standoff:
+    - 12.0
+    - 25.0
+    lateral:
+    - -6.0
+    - 6.0
+    trailer_yaw:
+    - -0.3
+    - 0.3
+    articulation:
+    - -0.05
+    - 0.05
+  randomization:
+    trailer_hitch_to_axle: null
+    observation_noise_std: 0.0
+    reference_planners: null
+  planner: hybrid_astar
+  obstacles: []
+  action_mode: maneuver
+  obstacle_layouts:
+  - []
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 24.0
+      y: -6.5
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+  - - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 26.0
+      y: 7.0
+      length: 2.4
+      width: 1.2
+      yaw: 0.4
+      height: 2.0
+  - - x: 22.0
+      y: 7.5
+      length: 6.0
+      width: 2.5
+      yaw: 0.0
+      height: 3.0
+    - x: 27.0
+      y: -8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 25.0
+      y: 8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+    - x: 25.0
+      y: -8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+  - - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 20.1
+      y: 7.8
+      length: 2.4
+      width: 1.2
+      yaw: 0.05
+      height: 2.0
+  - - x: 7.75
+      y: 13.5
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 19.4
+      y: 7.8
+      length: 1.5
+      width: 1.5
+      yaw: 0.17
+      height: 2.0
+  - - x: 24.2
+      y: 6.6
+      length: 1.5
+      width: 1.5
+      yaw: 0.32
+      height: 2.0
+  - - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 21.7
+      y: 6.7
+      length: 6.0
+      width: 2.5
+      yaw: -0.39
+      height: 3.0
+    - x: 22.8
+      y: -8.1
+      length: 3.0
+      width: 2.0
+      yaw: 0.44
+      height: 2.5
+  - - x: 27.9
+      y: 8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.22
+      height: 2.0
+  - - x: 22.7
+      y: 7.9
+      length: 1.5
+      width: 1.5
+      yaw: 0.35
+      height: 2.0
+    - x: 25.3
+      y: -8.9
+      length: 6.0
+      width: 2.5
+      yaw: 0.03
+      height: 3.0
+  - - x: 21.2
+      y: 9.2
+      length: 1.5
+      width: 1.5
+      yaw: 0.11
+      height: 2.0
+    - x: 27.9
+      y: 9.5
+      length: 2.4
+      width: 1.2
+      yaw: -0.37
+      height: 2.0
+  - - x: 7.75
+      y: -13.5
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 23.0
+      y: 8.1
+      length: 6.0
+      width: 2.5
+      yaw: -0.12
+      height: 3.0
+  - - x: 26.4
+      y: -7.3
+      length: 6.0
+      width: 2.5
+      yaw: -0.05
+      height: 3.0
+  - - x: 7.75
+      y: 13.5
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 23.3
+      y: 8.5
+      length: 6.0
+      width: 2.5
+      yaw: -0.19
+      height: 3.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 22.1
+      y: -6.8
+      length: 3.0
+      width: 2.0
+      yaw: 0.46
+      height: 2.5
+    - x: 22.6
+      y: 9.5
+      length: 2.4
+      width: 1.2
+      yaw: -0.16
+      height: 2.0
+  - - x: 28.7
+      y: -9.2
+      length: 3.0
+      width: 2.0
+      yaw: 0.12
+      height: 2.5
+    - x: 23.8
+      y: 6.9
+      length: 6.0
+      width: 2.5
+      yaw: -0.34
+      height: 3.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -13.5
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 24.6
+      y: 7.8
+      length: 3.0
+      width: 2.0
+      yaw: -0.4
+      height: 2.5
+    - x: 19.4
+      y: 9.3
+      length: 1.5
+      width: 1.5
+      yaw: -0.2
+      height: 2.0
+    - x: 28.6
+      y: 8.8
+      length: 2.4
+      width: 1.2
+      yaw: -0.01
+      height: 2.0
+  - - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 28.4
+      y: -8.4
+      length: 2.4
+      width: 1.2
+      yaw: -0.32
+      height: 2.0
+run:
+  purpose: yard-maneuver-q
+  timesteps: '2000000'
+  seed: '0'
+  runs: '3'
+  max_episode_steps: '1500'
+  checkpoint_interval: '20000'
+  device: cpu
+  backend: 2d
+  evaluation_episodes: '50'
+  evaluate_2d: 'true'
+  evaluate_3d: 'false'
+  normalize_advantage: 'true'
+ppo:
+  learning_rate: '0.0003'
+  n_steps: '2048'
+  batch_size: '256'
+  n_epochs: '10'
+  gamma: '0.995'
+  gae_lambda: '0.95'
+  clip_range: '0.2'
+  clip_range_vf: ''
+  entropy_coefficient: '0.0'
+  value_coefficient: '0.5'
+  max_grad_norm: '0.5'
+  target_kl: ''
+rewards:
+  path_lateral_weight: '3'
+  path_heading_weight: '0.5'
+  reward_progress: '4'
+  reward_time: '0.05'
+  reward_lateral_improvement: '0'
+  reward_lateral_deviation_multiplier: '2'
+  reward_heading_improvement: '0'
+  reward_articulation: '0.02'
+  reward_steering_rate: '0.02'
+  reward_success: '150'
+  reward_collision: '50'
+  reward_jackknife: '50'
+  reward_out_of_bounds: '50'
+evaluation:
+  episodes: '200'
+  seed: '500000'
+  backend: 2d

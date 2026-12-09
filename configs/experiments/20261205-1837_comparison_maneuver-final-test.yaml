@@ -1,0 +1,25 @@
+# Record of a completed study; see research/experiment_log.md and D-035.
+experiment_id: 20261205-1837_comparison_maneuver-final-test
+kind: policy-selection-and-second-test-set
+backend: 2d
+deterministic: true
+episodes_per_case: 100
+selection:
+  rule: highest variant-S validation success (seed 810000); ties by held-out P success (seed 820000); then a final checkpoint over an intermediate one
+  candidates:
+    q_final: artifacts/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/checkpoints/policy_final.zip
+    warm_s1_1200000: runs/improve1/hard/warm/artifacts/20261204-1852_ppo_yardman9w-s-s1-run-1-of-1/checkpoints/policy_1200000.zip
+    low_rate_s0_final: artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints/ppo-s-low-rate-s0_final.zip
+    low_rate_s1_final: artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints/ppo-s-low-rate-s1_final.zip
+    low_rate_s2_final: artifacts/20261205-1135_ppo_maneuver-finetune-stability/checkpoints/ppo-s-low-rate-s2_final.zip
+  selected: low_rate_s0_final
+test:
+  primary:
+    scenario: configs/scenarios/yard_maneuver_test2_s_v1.yaml
+    episode_seed: 860000
+    methods: maneuver NMPC (speed weight 600), maneuver LQR, the five PPO candidates
+  secondary:
+    scenario: configs/scenarios/yard_maneuver_heldout_p_v1.yaml (PPO), yard_maneuver_heldout_l_v1.yaml (NMPC, LQR; same resolved starts, layouts and routes)
+    episode_seed: 870000
+test_layout_generator: {seed: 31004, layouts: 12, rule: same as the first variant-S test set (D-030)}
+status: complete; the second test set is spent

@@ -1,0 +1,39 @@
+# Record of a completed study; see research/experiment_log.md and D-030, D-031.
+experiment_id: 20261204-1905_comparison_yard-maneuver-hard-layouts
+kind: validation-selected-comparison-with-one-time-test
+backend: 2d
+deterministic: true
+episodes_per_case: 100
+validation: {scenario: configs/scenarios/yard_maneuver_val_s_v1.yaml, episode_seed: 810000}
+test: {scenario: configs/scenarios/yard_maneuver_test_s_v1.yaml, episode_seed: 850000, runs: 1}
+methods: [maneuver NMPC (speed weight 600), maneuver LQR, PPO]
+ppo_training_arms:
+  scratch_old_settings:
+    scenario: configs/scenarios/yard_maneuver_train_s_v1.yaml
+    seeds: [0, 1, 2, 3, 4]
+    timesteps: 3000000
+    settings: {n_envs: 1, learning_rate: 3.0e-4, learning_rate_final_fraction: 1.0, normalize_reward: false, max_episode_steps: 2500}
+  warm_old_settings:
+    scenario: configs/scenarios/yard_maneuver_train_s_v1.yaml
+    seeds: [0, 1, 2]
+    timesteps: 2000000
+    initial_policy: artifacts/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/checkpoints/policy_final.zip
+  scratch_new_settings:
+    scenario: configs/scenarios/yard_maneuver_train_t_v1.yaml
+    seeds: [0, 1, 2]
+    timesteps: 3000000
+  warm_new_settings:
+    scenario: configs/scenarios/yard_maneuver_train_t_v1.yaml
+    seeds: [0, 1, 2]
+    timesteps: 2000000
+    initial_policy: artifacts/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/checkpoints/policy_final.zip
+  curriculum_new_settings:
+    seeds: [0, 1, 2]
+    stages:
+      - {scenario: configs/scenarios/yard_maneuver_train_t1_v1.yaml, timesteps: 1000000}
+      - {scenario: configs/scenarios/yard_maneuver_train_t2_v1.yaml, timesteps: 1000000}
+      - {scenario: configs/scenarios/yard_maneuver_train_t_v1.yaml, timesteps: 1500000}
+new_settings: {n_envs: 8, n_steps: 256, batch_size: 256, learning_rate: 3.0e-4, learning_rate_final_fraction: 0.1, target_kl: 0.03, normalize_reward: true, gamma: 0.995, max_episode_steps: 2500, eval_episodes: 50}
+selection: highest validation success over every scored checkpoint, frozen before the test run
+exact_per_run_settings: results/20261204-1905_comparison_yard-maneuver-hard-layouts/training_runs.csv
+status: complete; test split spent

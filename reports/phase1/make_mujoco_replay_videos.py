@@ -1,9 +1,10 @@
-"""Record the verified compact MuJoCo replays without the training UI."""
+"""Record Gymnasium or MuJoCo policy replays without the training UI."""
 
 from __future__ import annotations
 
 import argparse
 from collections.abc import Sequence
+from dataclasses import replace
 from math import degrees
 from pathlib import Path
 
@@ -145,17 +146,96 @@ def record(
         )
 
 
+def record_gymnasium(
+    path: Path,
+    title: str,
+    scenario: Scenario,
+    policy: Policy,
+    episode: ResolvedEpisode,
+    max_steps: int | None,
+) -> None:
+    if path.exists():
+        raise FileExistsError(f"refusing to overwrite {path}")
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_agg import FigureCanvasAgg
+
+    from trailer_docking.visualization.topdown import TopDownView
+
+    states: list[VehicleState] = []
+    (result,) = run_docking_test(
+        scenario,
+        policy,
+        seed=episode.seed,
+        max_episode_steps=max_steps,
+        backend="2d",
+        on_state=states.append,
+        resolved_episodes=(episode,),
+    )
+    built = scenario.build()
+    if built.vehicle.trailer.hitch_to_axle != episode.trailer_hitch_to_axle:
+        built = replace(
+            scenario,
+            overrides=replace(
+                scenario.overrides, trailer_hitch_to_axle=episode.trailer_hitch_to_axle
+            ),
+        ).build()
+    vehicle, dock = built.vehicle, built.dock
+    view = TopDownView(vehicle, dock, title=f"{title} | Seed {episode.seed} | 3x")
+    canvas = FigureCanvasAgg(view.figure)
+    view.set_route(episode.reference_path.points)
+    view.set_obstacles(built.obstacles)
+    dt = vehicle.timing.controller_period
+    try:
+        with MP4Recorder(path, fps=3.0 / (FRAME_INTERVAL * dt)) as recorder:
+            for state in states[:-1:FRAME_INTERVAL]:
+                view.update(state, note="PPO reversing")
+                canvas.draw()
+                recorder.append(np.asarray(canvas.buffer_rgba())[:, :, :3])
+            view.update(states[-1], note="Docked" if result.success else result.outcome)
+            canvas.draw()
+            recorder.append(np.asarray(canvas.buffer_rgba())[:, :, :3])
+            recorder.hold_last(2.0)
+            print(
+                f"{path}: {result.outcome}, {result.steps} steps,"
+                f" {recorder.frame_count} frames"
+            )
+    finally:
+        plt.close(view.figure)
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--output-dir", type=Path, default=Path("artifacts/mujoco_replays")
     )
+    parser.add_argument("--bundle", type=Path, help="replay a portable PPO model")
+    parser.add_argument("--backend", choices=("2d", "3d"), default="3d")
+    parser.add_argument("--seed", type=int, default=100000, help="bundle replay start")
+    parser.add_argument("--output", type=Path, help="bundle replay MP4 destination")
     parser.add_argument(
         "--report-montage",
         type=Path,
         help="extract a report figure from the existing perturbed replay",
     )
     arguments = parser.parse_args(argv)
+    if arguments.bundle is not None:
+        if arguments.output is None:
+            parser.error("--bundle requires --output")
+        bundle = load_bundle(arguments.bundle)
+        record_bundle = record_gymnasium if arguments.backend == "2d" else record
+        simulator = "Gymnasium 2D" if arguments.backend == "2d" else "MuJoCo"
+        record_bundle(
+            arguments.output,
+            f"{simulator} | PPO | {bundle.path.name.removesuffix('.dockpolicy.zip')}",
+            bundle.scenario,
+            bundle.load_policy(),
+            resolve_episode(bundle.scenario, arguments.seed),
+            bundle.max_episode_steps,
+        )
+        return
     output = arguments.output_dir
     if arguments.report_montage is not None:
         save_report_montage(output / PERTURBED_VIDEO, arguments.report_montage)

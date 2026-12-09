@@ -25,13 +25,38 @@ threshold in future controller comparisons.
 
 The implemented LQR and NMPC results are intentionally narrow. The LQR gain is
 a local straight-motion design. NMPC currently omits collision constraints and
-has only been accepted on one straight path. Their successful rollouts should
+has only been accepted on one straight path in the compact task; the maneuver-variant NMPC and LQR have been run on development episodes only. Their successful rollouts should
 not be interpreted as evidence that either controller solves arbitrary service
 yard starts or as a comparison with PPO. Controller configuration, paired
-scenario sets, and immutable evidence output are implemented, but the
-configured study has not been run. Controller tuning, representative runtime
+scenario sets, and immutable evidence output are implemented, but the configured held-out study on the compact primary task has not been run. Controller tuning, representative runtime
 measurement, and failure categorization remain required before quantitative
 claims.
+
+On the maneuver variant, the evidence so far supports three restrained
+statements. First, with exact state and a matched model, NMPC and the best
+PPO checkpoint are not separated in success, and NMPC needed one weight
+tuned on 40 episodes rather than training, while PPO training is unreliable: most seeds fail, and further training repeatedly
+destroyed working policies. A control arm attributes that destruction to
+continued training at the original learning rate: it occurs on an unchanged
+task and not at a ten times lower rate, with which warm starts on the harder
+layouts ended at 81--91 of 100 instead of 18--58, from one starting policy
+and one lower rate. Second, many of those failures occur at the final
+alignment. Success is credited at any speed, the one policy traced crosses
+the tolerance region at the speed limit with $6\,\mathrm{cm}$ mean lateral
+error against a $20\,\mathrm{cm}$ tolerance, and a miss becomes a rear-wall
+collision; a stopped-at-dock success
+condition and a smoother terminal reward are untested hypotheses for this.
+Third, the one PPO policy tested degrades more slowly than this NMPC under
+large measurement noise, the pattern reported on
+other systems \cite{koryakovskiy2017benchmarking,lin2020comparison}. The
+apparent advantage under a wrong trailer length was NMPC's wrong model: given
+the true length, NMPC matched the PPO policy at every length tested. The
+noise statement is not yet a controlled finding: the observer and NMPC weights were not
+tuned for noise, one PPO policy and one episode seed were used, the largest
+noise levels are beyond the sourced sensor accuracy, and everything is in
+the 2D kinematic plant. On the one episode set where cruise speeds were
+matched, maneuver time did not separate the methods, and NMPC's mean solve
+time was about a third of the control period; no per-step tail was recorded.
 
 Potentially publishable observations may emerge from geometry generalization,
 controller sensitivity, or 2D-to-3D transfer, but these remain open research

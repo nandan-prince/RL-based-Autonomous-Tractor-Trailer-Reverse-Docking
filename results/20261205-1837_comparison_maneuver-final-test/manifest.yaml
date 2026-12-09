@@ -1,0 +1,31 @@
+experiment_id: 20261205-1837_comparison_maneuver-final-test
+kind: policy-selection-and-second-test-set
+status: complete
+date: '2026-12-05'
+configuration_path: configs/experiments/20261205-1837_comparison_maneuver-final-test.yaml
+backends: [2d]
+episodes_per_case: 100
+episode_seeds: {candidates_heldout_p: 820000, test2_s: 860000, heldout_p_new_seed: 870000}
+scenarios:
+  evaluation: [yard_maneuver_heldout_p_v1, yard_maneuver_heldout_l_v1, yard_maneuver_test2_s_v1]
+controller_configuration: configs/controllers/maneuver_controllers_v1.yaml
+nmpc_speed_weight: 600
+software: {python: 3.12.0, torch: 2.15.0+cpu, stable_baselines3: 2.9.2, casadi: 3.8.2, numpy: 2.5.4, gymnasium: 1.4.0}
+git:
+  commit: 03172bc29895a7cf1e9c25b307eb0b5dcbdfa487
+  branch: chris/maneuver-obstacle-reward
+  dirty: true
+  note: >-
+    The only difference from that commit is the new scenario file
+    configs/scenarios/yard_maneuver_test2_s_v1.yaml (checksum in
+    frozen_choice.txt). No source file was changed.
+metrics_path: metrics.csv
+metrics_sha256: 7ecedd2f20d9fe2e18833adebafa99ae729576455cf3327cd14124e6825f3b39
+per_episode_files: episodes_<source>.csv for every source in metrics.csv
+summary_path: summary.json
+notes_path: notes.md
+frozen_choice: frozen_choice.txt (written before the test runs; policy checksums inside)
+policies: ignored local files, paths and SHA-256 in frozen_choice.txt
+raw_data: runs/improve1/final (ignored; checksums in summary.json)
+harness: runs/improve1/scripts/geneval3.py, queue10.sh, make_test2.py (ignored)
+packaging_script: runs/improve1/scripts/package4.py (ignored)

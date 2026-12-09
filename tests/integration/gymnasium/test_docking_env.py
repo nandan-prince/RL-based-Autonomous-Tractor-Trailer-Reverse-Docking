@@ -1,5 +1,8 @@
 """Gymnasium API, episode-event, action, rendering, and stability tests."""
 
+from dataclasses import replace
+from math import exp
+
 import gymnasium as gym
 import numpy as np
 import pytest
@@ -11,7 +14,9 @@ from trailer_docking.environments import (  # registers TrailerDocking-v0
     TrailerDockingEnv,
 )
 from trailer_docking.environments.task import aligned_pose_for_docking_point
+from trailer_docking.evaluation.scenarios import Scenario
 from trailer_docking.paths import straight_reference
+from trailer_docking.training.environment import ScenarioDockingEnv
 
 
 def test_gymnasium_checker_and_registration() -> None:
@@ -165,6 +170,269 @@ def test_arc_progress_gate_only_discounts_positive_off_path_progress(
     finally:
         baseline.close()
         gated.close()
+
+
+@pytest.mark.parametrize(
+    ("error", "previous_error_delta", "progress", "expected"),
+    [
+        (0.0, 0.0, 0.02, (0.20, 0.0, 0.0)),
+        (0.30, 0.0, 0.02, (0.10, -0.10, 0.0)),
+        (0.30, 0.02, 0.02, (0.10, -0.10, 0.10)),
+        (0.30, -0.02, 0.02, (0.10, -0.10, -0.10)),
+        (0.60, 0.10, 5.0, (0.04, -0.16, 0.10)),
+        (0.60, 0.0, -0.02, (-0.20, -0.16, 0.0)),
+    ],
+)
+def test_balanced_tracking_reward_step_scales(
+    error: float,
+    previous_error_delta: float,
+    progress: float,
+    expected: tuple[float, float, float],
+) -> None:
+    scenario = Scenario.load(
+        "configs/scenarios/open_dock_arc_30_balanced_reward_v1.yaml"
+    )
+    env = ScenarioDockingEnv(scenario)
+    try:
+        env.reset(seed=0)
+        task = env.task_env
+        task.tracking = replace(task.tracking, lateral_error=error)
+        task._previous_distance = task.tracking.distance_to_goal + progress
+        width = task.dock.geometry.interior_width
+        task._previous_lateral_distance = (error + previous_error_delta) / width
+        task._reward(task.state)
+        assert tuple(
+            task._reward_terms[key]
+            for key in ("progress", "lateral", "lateral_improvement")
+        ) == pytest.approx(expected)
+    finally:
+        env.close()
+
+
+@pytest.mark.parametrize(
+    ("angle", "movement", "expected"),
+    [
+        (0, 0.02, 0.20),
+        (10, 0.02, 0.20),
+        (15, 0.02, 0.10),
+        (20, 0.02, 0.0),
+        (-25, 0.02, 0.0),
+        (25, -0.02, -0.20),
+    ],
+)
+def test_heading_gate_preserves_negative_progress(angle, movement, expected):
+    scenario = Scenario.load("configs/scenarios/open_dock_arc_30_heading_v1.yaml")
+    env = ScenarioDockingEnv(scenario)
+    try:
+        task = env.task_env
+        task.tracking = replace(
+            task.tracking, lateral_error=0.0, trailer_heading_error=np.deg2rad(angle)
+        )
+        task._previous_distance = task.tracking.distance_to_goal + movement
+        task._reward(task.state)
+        assert task._reward_terms["progress"] == pytest.approx(expected)
+    finally:
+        env.close()
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [(0.0, 0.0), (0.30, -0.20), (-0.60, -0.80), (0.90, -1.60)],
+)
+def test_convex_drift_preset_costs(error: float, expected: float) -> None:
+    scenario = Scenario.load("configs/scenarios/open_dock_arc_30_convex_drift_v1.yaml")
+    env = ScenarioDockingEnv(scenario)
+    try:
+        env.reset(seed=0)
+        task = env.task_env
+        task.tracking = replace(task.tracking, lateral_error=error)
+        task.status = replace(
+            task.status,
+            errors=replace(task.status.errors, longitudinal=4.0, lateral=3.0),
+        )
+        task._reward(task.state)
+        assert task._reward_terms["lateral"] == pytest.approx(expected)
+        assert task._reward_terms["dock_position"] == pytest.approx(-0.005)
+    finally:
+        env.close()
+
+
+def test_paper_gaussian_reward_preserves_ungated_progress_and_events() -> None:
+    env = ScenarioDockingEnv(
+        Scenario.load("configs/scenarios/open_dock_arc_30_paper_gaussian_v1.yaml")
+    )
+    try:
+        env.reset(seed=0)
+        task = env.task_env
+        task.tracking = replace(
+            task.tracking,
+            tractor_heading_error=-0.2,
+            trailer_heading_error=0.4,
+            lateral_error=0.6,
+        )
+        task._previous_distance = task.tracking.distance_to_goal + 0.02
+        task.status = replace(task.status, out_of_bounds=True)
+        total = task._reward(task.state)
+        tracking = exp(-(0.2**2 + 0.4**2 + 0.6**2))
+        assert task._reward_terms == pytest.approx(
+            {
+                "tracking_gaussian": tracking,
+                "progress": 0.2,
+                "success": 0.0,
+                "collision": 0.0,
+                "jackknife": 0.0,
+                "out_of_bounds": -50.0,
+            }
+        )
+        assert total == pytest.approx(tracking + 0.2 - 50.0)
+    finally:
+        env.close()
+
+
+@pytest.mark.parametrize(
+    ("progress", "heading", "credit", "cost"),
+    [
+        (0.02, 0.0, 0.2, 0.0),
+        (0.0, 0.0, 0.0, 0.0),
+        (0.02, 20.0, 0.2 * exp(-2), -0.2 * (1 - exp(-2))),
+        (0.0, -20.0, 0.0, -0.2 * (1 - exp(-2))),
+        (-0.02, 20.0, -0.2, -0.2 * (1 - exp(-2))),
+    ],
+)
+def test_aligned_progress_reward(progress, heading, credit, cost) -> None:
+    env = ScenarioDockingEnv(
+        Scenario.load("configs/scenarios/open_dock_arc_30_alignment_progress_v1.yaml")
+    )
+    try:
+        env.reset(seed=0)
+        task = env.task_env
+        task.tracking = replace(
+            task.tracking,
+            tractor_heading_error=0.0,
+            trailer_heading_error=np.deg2rad(heading),
+            lateral_error=0.0,
+        )
+        task._previous_distance = task.tracking.distance_to_goal + progress
+        task._reward(task.state)
+        assert task._reward_terms["progress"] == pytest.approx(credit)
+        assert task._reward_terms["misalignment"] == pytest.approx(cost)
+        assert "tracking_gaussian" not in task._reward_terms
+    finally:
+        env.close()
+
+
+def test_dock_proximity_credits_side_approach_and_reverses_on_failure() -> None:
+    env = ScenarioDockingEnv(
+        Scenario.load("configs/scenarios/open_dock_arc_30_alignment_proximity_v1.yaml")
+    )
+    try:
+        env.reset(seed=0)
+        task = env.task_env
+        errors = replace(
+            task.status.errors,
+            longitudinal=0.0,
+            lateral=1.5,
+            trailer_yaw=np.deg2rad(70),
+        )
+        task.status = replace(task.status, errors=errors)
+        task._reward(task.state)
+        assert task._reward_terms["dock_proximity"] == pytest.approx(7.5)
+        task._reward(task.state)
+        assert task._reward_terms["dock_proximity"] == 0.0
+
+        task.status = replace(task.status, errors=replace(errors, lateral=1.0))
+        task._reward(task.state)
+        assert task._reward_terms["dock_proximity"] == pytest.approx(7.5)
+        task.status = replace(task.status, errors=errors)
+        task._reward(task.state)
+        assert task._reward_terms["dock_proximity"] == pytest.approx(-7.5)
+        task.status = replace(task.status, out_of_bounds=True)
+        task._reward(task.state)
+        assert task._reward_terms["dock_proximity"] == pytest.approx(-7.5)
+        assert task._reward_terms["out_of_bounds"] == -50.0
+        assert task._reward_terms["success"] == 0.0
+
+        task.status = replace(task.status, out_of_bounds=False)
+        task._reward(task.state)
+        task._steps = task.settings.max_episode_steps
+        task._reward(task.state)
+        assert task._reward_terms["dock_proximity"] == pytest.approx(-7.5)
+
+        task.status = replace(
+            task.status,
+            success=True,
+            errors=replace(errors, lateral=0.0, trailer_yaw=0.0),
+        )
+        task._reward(task.state)
+        assert task._reward_terms["dock_proximity"] == pytest.approx(30.0)
+        assert task._reward_terms["success"] == 100.0
+    finally:
+        env.close()
+
+
+@pytest.mark.parametrize(("depth", "full_park"), [(8.0, True), (6.0, False)])
+def test_full_rig_finish_keeps_the_trailer_dock_event(depth, full_park) -> None:
+    scenario = Scenario.load(
+        "configs/scenarios/open_dock_arc_30_full_rig_finish_v1.yaml"
+    )
+    built = scenario.build()
+    assert built.task.full_rig_finish is not None
+    settings = replace(
+        built.task,
+        full_rig_finish=replace(built.task.full_rig_finish, envelope_depth_m=depth),
+    )
+    env = TrailerDockingEnv(
+        vehicle=built.vehicle,
+        dock=built.dock,
+        task_settings=settings,
+        planner="centerline",
+    )
+    try:
+        goal = built.dock.geometry.target_position
+        initial_rear = Point2D(goal.x + 2.1, goal.y)
+        pose = aligned_pose_for_docking_point(built.vehicle, initial_rear)
+        env.reset(options={"tractor_pose": pose, "trailer_yaw": 0.0})
+        alignment_paid = 0.0
+        for _ in range(200):
+            _, _, terminated, truncated, info = env.step(np.zeros(1, dtype=np.float32))
+            alignment_paid += info["reward_terms"]["rig_alignment"]
+            if terminated or truncated:
+                break
+        assert terminated and info["is_success"]
+        assert info["full_rig_success"] is full_park
+        assert 23.0 < alignment_paid <= 25.0
+        assert info["reward_terms"]["success"] == 100.0
+        assert info["reward_terms"]["full_rig_bonus"] == 25.0 * full_park
+    finally:
+        env.close()
+
+
+def test_near_dock_credit_is_reversible_and_requires_alignment():
+    scenario = Scenario.load("configs/scenarios/open_dock_arc_30_near_dock_v1.yaml")
+    env = ScenarioDockingEnv(scenario)
+    try:
+        task = env.task_env
+        errors = replace(
+            task.status.errors, longitudinal=0.25, lateral=0.0, trailer_yaw=0.0
+        )
+        task.status = replace(task.status, errors=errors)
+        task._reward(task.state)
+        assert task._reward_terms["near_dock"] == pytest.approx(30.0)
+        task._reward(task.state)
+        assert task._reward_terms["near_dock"] == 0.0
+        task.status = replace(
+            task.status, errors=replace(errors, trailer_yaw=np.deg2rad(20))
+        )
+        task._reward(task.state)
+        assert task._reward_terms["near_dock"] == pytest.approx(-30.0)
+        task.status = replace(task.status, errors=errors)
+        task._reward(task.state)
+        assert task._reward_terms["near_dock"] == pytest.approx(30.0)
+        task.status = replace(task.status, out_of_bounds=True)
+        task._reward(task.state)
+        assert task._reward_terms["near_dock"] == pytest.approx(-30.0)
+    finally:
+        env.close()
 
 
 def test_success_collision_jackknife_and_timeout_events(

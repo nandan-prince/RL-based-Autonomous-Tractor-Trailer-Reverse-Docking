@@ -1,0 +1,11 @@
+scenario: configs/scenarios/open_dock_arc_30_alignment_progress_v1.yaml
+training:
+  purpose: arc30-alignment-progress
+  backend: 2d
+  seed: 0
+  total_timesteps: 120000
+  max_episode_steps: 2000
+  learning_rate: 0.0001
+  checkpoint_interval: 20000
+  evaluation_episodes: 20
+  evaluation_backends: [2d]

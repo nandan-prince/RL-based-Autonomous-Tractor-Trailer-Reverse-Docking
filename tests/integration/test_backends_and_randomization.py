@@ -169,9 +169,7 @@ def test_resolved_episode_has_identical_start_and_path_in_both_backends() -> Non
             )
             assert env.state.tractor_pose.x == pytest.approx(episode.tractor_pose.x)
             assert env.state.tractor_pose.y == pytest.approx(episode.tractor_pose.y)
-            assert env.state.tractor_pose.yaw == pytest.approx(
-                episode.tractor_pose.yaw
-            )
+            assert env.state.tractor_pose.yaw == pytest.approx(episode.tractor_pose.yaw)
             assert env.state.trailer_pose.yaw == pytest.approx(episode.trailer_yaw)
     finally:
         for env in environments:

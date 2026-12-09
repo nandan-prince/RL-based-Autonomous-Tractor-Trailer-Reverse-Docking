@@ -1,0 +1,13 @@
+rung,seed,experiment_id,scenario,timesteps,training_episodes,last_100_training_success_percent,validation_successes_of_100,policy_final_sha256,git_commit,git_dirty
+b0,0,20261208-1410_ppo_yardman14-b0-s0-run-1-of-1,configs/scenarios/yard_maneuver_train_b0_v1.yaml,2000000,13337,0,0,0a712cc724dbfd691de1047975b89f0ff4b32c002d2dea558847a92edb09d8c6,adc09dc,True
+b0,1,20261208-1410_ppo_yardman14-b0-s1-run-1-of-1,configs/scenarios/yard_maneuver_train_b0_v1.yaml,2000000,12632,0,0,6900bf53325bfbfa769cc0eb8dee45d1cc7a2853a2a2487beb4b61dd8c40dbad,adc09dc,True
+b0,2,20261208-1410_ppo_yardman14-b0-s2-run-1-of-1,configs/scenarios/yard_maneuver_train_b0_v1.yaml,2000000,11163,0,0,a2836a227dd7f7cd6c8d1c3c55826dfd3ccf84c71e9dfad3c75be85a6162ed0b,adc09dc,True
+b1,0,20261208-1410_ppo_yardman14-b1-s0-run-1-of-1,configs/scenarios/yard_maneuver_train_b1_v1.yaml,2000000,4879,86,90,06d2fd4f557163b92f261639a30bc5359ebf01b1096f760b1ba2c8f6fa334368,adc09dc,True
+b1,1,20261208-1410_ppo_yardman14-b1-s1-run-1-of-1,configs/scenarios/yard_maneuver_train_b1_v1.yaml,2000000,5133,91,98,a5cac4630d7ad98399b3f38adba4622d780523ee9fc6b28886f8d811e69f47e9,adc09dc,True
+b1,2,20261208-1410_ppo_yardman14-b1-s2-run-1-of-1,configs/scenarios/yard_maneuver_train_b1_v1.yaml,2000000,5050,84,87,10e6c927e5ea35787f397200f456305b4bdaff7982df73d744b20685243e5964,adc09dc,True
+b2,0,20261208-1410_ppo_yardman14-b2-s0-run-1-of-1,configs/scenarios/yard_maneuver_train_b2_v1.yaml,2000000,3881,93,98,a1decb51bd6e5a3507ad712513d33401e210c771fc460ba4f9c0678e2aedc1fd,adc09dc,True
+b2,1,20261208-1410_ppo_yardman14-b2-s1-run-1-of-1,configs/scenarios/yard_maneuver_train_b2_v1.yaml,2000000,4106,93,98,1f85fe75fec19092a88f9b5b97f3385b2af4072f2f60716d70555f4b7a7cdead,adc09dc,True
+b2,2,20261208-1434_ppo_yardman14-b2-s2-run-1-of-1,configs/scenarios/yard_maneuver_train_b2_v1.yaml,2000000,3748,62,63,b88a1074a310dd6ee820b21011e55613454549855bcd29b0b205072dc50d08af,adc09dc,True
+b0r,0,20261208-1458_ppo_yardman14-b0r-s0-run-1-of-1,configs/scenarios/yard_maneuver_train_b0r_v1.yaml,2000000,4083,38,85,104dfc816ba5722acf1178eb7406ba6b9809296d9ce71574625d7abccb1d4088,adc09dc,True
+b0r,1,20261208-1458_ppo_yardman14-b0r-s1-run-1-of-1,configs/scenarios/yard_maneuver_train_b0r_v1.yaml,2000000,4151,91,87,736ae0602ff56270dd768fc8632ac79d75dedbb9c9220d645863a8adbcdfa6ca,adc09dc,True
+b0r,2,20261208-1458_ppo_yardman14-b0r-s2-run-1-of-1,configs/scenarios/yard_maneuver_train_b0r_v1.yaml,2000000,3954,100,100,07c1e00c1d4bcb72060e36a07b4fb2b5fcad118e9d1793be654c0a01b34d1079,adc09dc,True

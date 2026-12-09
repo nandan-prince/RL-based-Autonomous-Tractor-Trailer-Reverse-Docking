@@ -1,0 +1,6 @@
+q-start successes 30 of 30 | speed at success m/s: mean 1.00 min 1.00 max 1.00 | mean |lat| 0.063 m
+w-s0-final successes 30 of 30 | speed at success m/s: mean 1.00 min 1.00 max 1.00 | mean |lat| 0.088 m
+w-s1-500k successes 27 of 30 | speed at success m/s: mean 0.82 min 0.77 max 0.89 | mean |lat| 0.077 m
+c-s0-final successes 27 of 30 | speed at success m/s: mean 1.00 min 1.00 max 1.00 | mean |lat| 0.085 m
+lr-s0-final successes 30 of 30 | speed at success m/s: mean 1.00 min 1.00 max 1.00 | mean |lat| 0.094 m
+lr-s1-final successes 29 of 30 | speed at success m/s: mean 1.00 min 1.00 max 1.00 | mean |lat| 0.008 m

@@ -1,0 +1,235 @@
+experiment_id: 20261204-0941_ppo_yardman7-l-s2-run-1-of-1
+campaign_id: 20261204-0941_ppo_yardman7-l-s2-campaign
+purpose: yardman7-l-s2 run 1 of 1
+method: ppo
+status: finished
+error: null
+started: '2026-12-04T09:41:38-05:00'
+finished: '2026-12-04T10:54:37-05:00'
+scenario:
+  name: yard-maneuver-train-l-v1
+  vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+  dock_path: configs/environments/service_center_dock_v1.yaml
+  task_path: configs/environments/service_center_maneuver_l_v1.yaml
+  overrides:
+    trailer_variant: null
+    dock_interior_width: null
+    dock_interior_depth: null
+    tractor_wheelbase: null
+    tractor_body_width: null
+    trailer_hitch_to_axle: null
+    trailer_rear_overhang: null
+    trailer_body_width: null
+    steering_angle_max: null
+    steering_rate_max: null
+    reverse_speed: null
+    path_lateral_weight: null
+    path_heading_weight: null
+    reward_progress: null
+    reward_time: null
+    reward_lateral_improvement: null
+    reward_lateral_deviation_multiplier: null
+    reward_heading_improvement: null
+    reward_articulation: null
+    reward_steering_rate: null
+    reward_success: null
+    reward_collision: null
+    reward_jackknife: null
+    reward_out_of_bounds: null
+    tractor_chassis_mass: null
+    trailer_body_mass: null
+    ground_friction: null
+  start:
+    standoff:
+    - 12.0
+    - 25.0
+    lateral:
+    - -6.0
+    - 6.0
+    trailer_yaw:
+    - -0.3
+    - 0.3
+    articulation:
+    - -0.05
+    - 0.05
+  randomization:
+    trailer_hitch_to_axle: null
+    observation_noise_std: 0.0
+    reference_planners: null
+  planner: hybrid_astar
+  obstacles: []
+  action_mode: maneuver
+  obstacle_layouts:
+  - []
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 24.0
+      y: -6.5
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+  - - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 26.0
+      y: 7.0
+      length: 2.4
+      width: 1.2
+      yaw: 0.4
+      height: 2.0
+  - - x: 22.0
+      y: 7.5
+      length: 6.0
+      width: 2.5
+      yaw: 0.0
+      height: 3.0
+    - x: 27.0
+      y: -8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+  - - x: 7.75
+      y: 10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 7.75
+      y: -10.0
+      length: 14.0
+      width: 2.6
+      yaw: 0.0
+      height: 4.0
+    - x: 25.0
+      y: 8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+    - x: 25.0
+      y: -8.0
+      length: 1.5
+      width: 1.5
+      yaw: 0.0
+      height: 2.0
+scenario_fingerprint: 5a140a01bb10e123d3a9b2831414cf1a8dee6779fa5c20ea92df00d3a8e6220b
+simulator_backend: 2d
+mujoco_tuning: null
+config:
+  total_timesteps: 2000000
+  seed: 2
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.995
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: null
+  normalize_advantage: true
+  entropy_coefficient: 0.0
+  value_coefficient: 0.5
+  max_grad_norm: 0.5
+  target_kl: null
+  device: cpu
+  max_episode_steps: 1500
+  checkpoint_interval: 20000
+  purpose: yardman7-l-s2 run 1 of 1
+  runs: 1
+  backend: 2d
+  evaluation_episodes: 50
+  evaluation_backends:
+  - 2d
+  evaluation_seed: 100000
+  method: ppo
+timesteps: 2000896
+episodes: 7358
+ppo_hyperparameters:
+  policy: MlpPolicy
+  learning_rate: 0.0003
+  n_steps: 2048
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.995
+  gae_lambda: 0.95
+  clip_range: 0.2
+  ent_coef: 0.0
+  vf_coef: 0.5
+  max_grad_norm: 0.5
+  clip_range_vf: null
+  normalize_advantage: true
+  target_kl: null
+  device: cpu
+versions:
+  stable_baselines3: 2.9.2
+  gymnasium: 1.4.0
+  torch: 2.15.0
+  numpy: 2.5.4
+  mujoco: 3.17.0
+runtime:
+  python: 3.12.0
+  platform: Windows-11-10.0.26300-SP0
+  machine: AMD64
+  command:
+  - <repo>/src/trailer_docking/training/cli.py
+  - train
+  - --scenario
+  - configs/scenarios/yard_maneuver_train_l_v1.yaml
+  - --timesteps
+  - '2000000'
+  - --max-episode-steps
+  - '1500'
+  - --purpose
+  - yardman7-l-s2
+  - --seed
+  - '2'
+  - --eval-episodes
+  - '50'
+  - --output-root
+  - <local-scratch>/study7
+  - --n-steps
+  - '2048'
+  - --batch-size
+  - '256'
+  - --gamma
+  - '0.995'
+  - --entropy-coefficient
+  - '0.0'
+  - --learning-rate
+  - 3e-4
+git:
+  commit: 1e1b8e970ce697b64748cbbd0847e7bee80170f1
+  dirty: true
+  diff_sha256: 7348c84d4672801aea75f8818ab4559d155fd261ab2f7b4df43a9a95b545d5a9
+checkpoint_path: artifacts/20261204-0941_ppo_yardman7-l-s2-run-1-of-1/checkpoints/policy_final.zip
+checkpoint_sha256: a96b0d877d1a6db54c21a562dd615a0f444cf05a70a0da4cb3b134f1f421a974
+checkpoint_dir: artifacts/20261204-0941_ppo_yardman7-l-s2-run-1-of-1/checkpoints
+initial_policy_path: null
+initial_policy_sha256: null
+warm_start_resets_optimizer_and_schedules: false
+metrics_path: metrics.csv
+note: Pipeline run on the Gymnasium docking task. The reward weights and start distribution
+  are untuned, config.max_episode_steps overrides the task step limit, and 3D episode
+  events are not validated against 2D. Do not interpret returns or success rates from
+  this run as research results unless it is registered as an experiment.

@@ -1,0 +1,38 @@
+name: demo-30-14-two
+vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+dock_path: configs/environments/service_center_dock_v1.yaml
+task_path: configs/environments/service_center_maneuver_p_v1.yaml
+overrides: {}
+start:
+  standoff:
+  - 30.0
+  - 30.01
+  lateral:
+  - 14.0
+  - 14.01
+  trailer_yaw:
+  - 1.57
+  - 1.5708
+  articulation:
+  - -0.001
+  - 0.001
+randomization:
+  trailer_hitch_to_axle: null
+  observation_noise_std: 0.0
+  reference_planners: null
+planner: hybrid_astar
+action_mode: maneuver
+obstacles: []
+obstacle_layouts:
+- - x: 26.0
+    y: 6.0
+    length: 6.0
+    width: 2.5
+    yaw: 1.2
+    height: 3.0
+  - x: 16.0
+    y: -6.0
+    length: 2.4
+    width: 1.2
+    yaw: 0.0
+    height: 2.0

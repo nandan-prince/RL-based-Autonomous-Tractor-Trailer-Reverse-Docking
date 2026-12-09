@@ -262,9 +262,7 @@ class CurriculumRunner:
                 None if self.initial_policy is None else self.initial_policy.as_posix()
             ),
             "initial_policy_sha256": file_sha256(self.initial_policy),
-            "final_checkpoint": (
-                None if checkpoint is None else checkpoint.as_posix()
-            ),
+            "final_checkpoint": (None if checkpoint is None else checkpoint.as_posix()),
             "final_checkpoint_sha256": file_sha256(checkpoint),
             "stage_runs": stages,
             "versions": _package_versions(),
@@ -282,9 +280,7 @@ class CurriculumRunner:
         summary = {
             "experiment_id": experiment_id,
             "status": status,
-            "completed_stages": sum(
-                item.get("gate_passed", False) for item in stages
-            ),
+            "completed_stages": sum(item.get("gate_passed", False) for item in stages),
             "stages": stages,
         }
         (directory / "summary.json").write_text(

@@ -27,6 +27,7 @@ a bundle in a freshly built simulator using the scenario stored inside it.
 from __future__ import annotations
 
 import argparse
+import subprocess
 import sys
 import time
 from collections.abc import Sequence
@@ -36,8 +37,8 @@ from typing import Any
 import yaml
 
 from trailer_docking.controllers.configuration import (
-    DEFAULT_CONTROLLER_CONFIG_PATH,
     ControllerConfigurations,
+    default_controller_config_path,
 )
 from trailer_docking.core.config import ConfigurationError
 from trailer_docking.evaluation.episodes import resolve_episodes
@@ -93,9 +94,7 @@ def _controller_list(text: str) -> tuple[str, ...]:
     values = tuple(part.strip().lower() for part in text.split(",") if part.strip())
     unknown = sorted(set(values) - {"lqr", "nmpc", "ppo"})
     if unknown:
-        raise argparse.ArgumentTypeError(
-            f"unknown controller(s): {', '.join(unknown)}"
-        )
+        raise argparse.ArgumentTypeError(f"unknown controller(s): {', '.join(unknown)}")
     return values
 
 
@@ -107,12 +106,21 @@ def _parser() -> argparse.ArgumentParser:
     commands = parser.add_subparsers(dest="command", required=True)
 
     train = commands.add_parser("train", help="run a training campaign")
+    train.add_argument(
+        "--config", type=Path, help="YAML scenario and training settings"
+    )
+    train.add_argument(
+        "--metrics-window", action="store_true", help="open a separate metrics window"
+    )
     train.add_argument("--scenario", type=Path, help="scenario YAML file")
     train.add_argument("--timesteps", type=int, help="training budget per run")
     train.add_argument("--max-episode-steps", type=int, help="step limit per episode")
+    train.add_argument(
+        "--initial-policy", type=Path, help="PPO weights-only warm start"
+    )
     train.add_argument("--purpose", help="experiment name for saved outputs")
     train.add_argument("--runs", type=int, help="number of training runs")
-    train.add_argument("--seed", type=int, default=0, help="seed of the first run")
+    train.add_argument("--seed", type=int, help="seed of the first run (default 0)")
     train.add_argument("--backend", choices=BACKENDS, help="training simulator")
     train.add_argument(
         "--method",
@@ -131,8 +139,9 @@ def _parser() -> argparse.ArgumentParser:
     train.add_argument(
         "--controller-config",
         type=Path,
-        default=DEFAULT_CONTROLLER_CONFIG_PATH,
-        help="versioned LQR/NMPC settings YAML",
+        default=None,
+        help="versioned LQR/NMPC settings YAML (default: the file for the"
+        " scenario's task)",
     )
     train.add_argument("--learning-rate", type=float)
     train.add_argument("--n-steps", type=int)
@@ -149,6 +158,17 @@ def _parser() -> argparse.ArgumentParser:
     train.add_argument("--value-coefficient", type=float)
     train.add_argument("--max-grad-norm", type=float)
     train.add_argument("--target-kl", type=float)
+    train.add_argument(
+        "--learning-rate-final-fraction",
+        type=float,
+        help="decay the learning rate linearly to this fraction of its start",
+    )
+    train.add_argument(
+        "--n-envs", type=int, help="task copies each rollout is collected from"
+    )
+    train.add_argument(
+        "--normalize-reward", action=argparse.BooleanOptionalAction, default=None
+    )
     train.add_argument("--device", choices=DEVICES)
 
     test = commands.add_parser("test", help="run a docking test")
@@ -168,8 +188,9 @@ def _parser() -> argparse.ArgumentParser:
     test.add_argument(
         "--controller-config",
         type=Path,
-        default=DEFAULT_CONTROLLER_CONFIG_PATH,
-        help="versioned LQR/NMPC settings YAML",
+        default=None,
+        help="versioned LQR/NMPC settings YAML (default: the file for the"
+        " scenario's task)",
     )
 
     compare = commands.add_parser(
@@ -196,8 +217,9 @@ def _parser() -> argparse.ArgumentParser:
     compare.add_argument(
         "--controller-config",
         type=Path,
-        default=DEFAULT_CONTROLLER_CONFIG_PATH,
-        help="versioned LQR/NMPC settings YAML",
+        default=None,
+        help="versioned LQR/NMPC settings YAML (default: the file for the"
+        " scenario's task)",
     )
     compare.add_argument("--suite", type=Path, help="experiment-suite YAML")
     compare.add_argument("--split", choices=SPLIT_NAMES, default="validation")
@@ -212,9 +234,7 @@ def _parser() -> argparse.ArgumentParser:
     curriculum = commands.add_parser(
         "curriculum", help="run a gated, warm-started PPO curriculum"
     )
-    curriculum.add_argument(
-        "--config", type=Path, default=DEFAULT_CURRICULUM_PATH
-    )
+    curriculum.add_argument("--config", type=Path, default=DEFAULT_CURRICULUM_PATH)
     curriculum.add_argument("--initial-policy", type=Path)
     curriculum.add_argument("--start-stage", type=int, default=0)
     curriculum.add_argument("--output-root", type=Path, default=Path("."))
@@ -255,13 +275,18 @@ def _progress_line(progress: TrainingProgress) -> str:
     )
 
 
-def _training_config(arguments: argparse.Namespace) -> TrainingConfig:
-    chosen: dict[str, Any] = {"seed": arguments.seed}
+def _training_config(
+    arguments: argparse.Namespace, defaults: Any = None
+) -> TrainingConfig:
+    if defaults is not None and not isinstance(defaults, dict):
+        raise ValueError("training settings must be a mapping")
+    chosen = dict(defaults or {})
     for option, field in (
         ("timesteps", "total_timesteps"),
         ("max_episode_steps", "max_episode_steps"),
         ("purpose", "purpose"),
         ("runs", "runs"),
+        ("seed", "seed"),
         ("backend", "backend"),
         ("method", "method"),
         ("eval_episodes", "evaluation_episodes"),
@@ -279,25 +304,60 @@ def _training_config(arguments: argparse.Namespace) -> TrainingConfig:
         ("value_coefficient", "value_coefficient"),
         ("max_grad_norm", "max_grad_norm"),
         ("target_kl", "target_kl"),
+        ("learning_rate_final_fraction", "learning_rate_final_fraction"),
+        ("n_envs", "n_envs"),
+        ("normalize_reward", "normalize_reward"),
         ("device", "device"),
     ):
         value = getattr(arguments, option)
         if value is not None:
             chosen[field] = value
-    return TrainingConfig(**chosen)
+    return TrainingConfig.from_dict(chosen)
+
+
+def _show_metrics(campaign_dir: Path) -> None:
+    try:
+        subprocess.Popen(
+            [
+                sys.executable,
+                "-m",
+                "trailer_docking.ui.training_dashboard",
+                str(campaign_dir.resolve()),
+                "--campaign",
+            ],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except OSError as error:
+        print(f"could not launch the metrics window: {error}", file=sys.stderr)
 
 
 def _train(arguments: argparse.Namespace) -> int:
-    scenario = _load_scenario(arguments.scenario)
+    defaults = {}
+    if arguments.config is not None:
+        defaults = yaml.safe_load(arguments.config.read_text(encoding="utf-8"))
+        if not isinstance(defaults, dict) or defaults.keys() - {
+            "scenario",
+            "initial_policy",
+            "training",
+        }:
+            raise ValueError(
+                "train config accepts scenario, initial_policy, and training"
+            )
+    scenario_path = arguments.scenario or defaults.get("scenario")
+    initial_policy = arguments.initial_policy or defaults.get("initial_policy")
+    scenario = _load_scenario(Path(scenario_path) if scenario_path else None)
     scenario.build()  # reject an invalid scenario before starting the thread
-    config = _training_config(arguments)
+    config = _training_config(arguments, defaults.get("training"))
     controller_configurations = ControllerConfigurations.load(
-        arguments.controller_config
+        arguments.controller_config or default_controller_config_path(scenario)
     )
     campaign = TrainingCampaign(
         scenario,
         config,
         output_root=arguments.output_root,
+        initial_policy=initial_policy,
         controller_loader=lambda: nmpc_controller_factory(
             controller_configurations.nmpc
         ),
@@ -305,8 +365,13 @@ def _train(arguments: argparse.Namespace) -> int:
     )
     campaign.start()
     last_report = time.monotonic()
+    metrics_pending = arguments.metrics_window
     while campaign.progress.status in ("running", "stopping"):
         try:
+            experiment_id = campaign.progress.experiment_id
+            if metrics_pending and experiment_id:
+                _show_metrics(arguments.output_root / "results" / experiment_id)
+                metrics_pending = False
             campaign.join(POLL_PERIOD)
             if time.monotonic() - last_report >= PROGRESS_PERIOD:
                 last_report = time.monotonic()
@@ -316,6 +381,8 @@ def _train(arguments: argparse.Namespace) -> int:
             campaign.stop()
     campaign.join()
     progress = campaign.progress
+    if metrics_pending and progress.experiment_id:
+        _show_metrics(arguments.output_root / "results" / progress.experiment_id)
     print(_progress_line(progress))
     if config.method == "nmpc" and (arguments.runs or arguments.timesteps):
         print("note: --runs and --timesteps are ignored for nmpc (nothing is trained)")
@@ -381,7 +448,7 @@ def _test(arguments: argparse.Namespace) -> int:
         return EXIT_OK
     scenario = _load_scenario(arguments.scenario)
     controller_configurations = ControllerConfigurations.load(
-        arguments.controller_config
+        arguments.controller_config or default_controller_config_path(scenario)
     )
     if arguments.nmpc:
         results = run_docking_test(
@@ -390,9 +457,7 @@ def _test(arguments: argparse.Namespace) -> int:
             episodes=arguments.episodes,
             seed=arguments.seed,
             backend=arguments.backend,
-            controller_factory=nmpc_controller_factory(
-                controller_configurations.nmpc
-            ),
+            controller_factory=nmpc_controller_factory(controller_configurations.nmpc),
         )
         _print_results(results)
         return EXIT_OK
@@ -434,7 +499,7 @@ def _compare(arguments: argparse.Namespace) -> int:
         raise ValueError("--policy is required when ppo is selected")
     scenario = _load_scenario(arguments.scenario)
     controller_configurations = ControllerConfigurations.load(
-        arguments.controller_config
+        arguments.controller_config or default_controller_config_path(scenario)
     )
     suite = None if arguments.suite is None else ExperimentSuite.load(arguments.suite)
     if arguments.save_results and suite is None:
@@ -620,7 +685,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         if arguments.command == "reward-study":
             return _reward_study(arguments)
         return _test(arguments)
-    except (ConfigurationError, FileNotFoundError, FileExistsError) as error:
+    except (
+        ConfigurationError,
+        FileNotFoundError,
+        FileExistsError,
+        yaml.YAMLError,
+    ) as error:
         print(f"error: {error}", file=sys.stderr)
         return EXIT_USAGE
     except MethodUnavailableError as error:

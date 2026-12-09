@@ -364,6 +364,18 @@ unchanged and $q_t=2$ if it grows. This adds immediate feedback for
 correcting cross-track error. Both variants preserve the docking bonus
 and event rules.
 
+The balanced-tracking pilot compares the gated reward with a version
+whose dense terms have comparable per-step scales. At the nominal
+$0.02\,\mathrm{m}$ travel per step, on-reference progress pays $0.20$.
+Write $g=[1+(e_y/0.30\,\mathrm{m})^2]^{-1}$. Positive progress is
+capped at $0.20$ before multiplication by $g$, and cross-track error
+costs $0.20(1-g)$. Steady progress and lateral cost therefore cancel
+at a $0.30\,\mathrm{m}$ offset before the other costs. A symmetric
+correction term pays or charges up to $0.10$ per step, proportional
+to the reduction in absolute lateral error over a nominal step distance.
+We kept the remaining reward terms, fixed reverse speed, and steering
+authority unchanged.
+
 \section{Phase 2 Results: Tracking and Docking}
 
 \subsection{Aligned and perturbed straight starts}
@@ -565,6 +577,51 @@ the control had lower mean error ($3.72$ versus $5.78\,\mathrm{m}$).
 Neither arm recovered into the specified lateral band or docked at
 any checked checkpoint. This single-seed comparison shows transient
 differences in tracking and no reliable recovery.
+
+The balanced-tracking pilot and its gated-only control each completed
+60,416 additional training steps. On the same 20 validation starts,
+the final balanced policy completed the arc within the $0.5\,\mathrm{m}$
+corridor on every start, but its mean straight-approach lateral error
+was $10.92\,\mathrm{m}$ versus $3.72\,\mathrm{m}$ for the control and
+$0.95\,\mathrm{m}$ for the initialization. Neither arm docked or
+recovered within $0.3\,\mathrm{m}$ after drifting beyond $0.5\,\mathrm{m}$
+at any of the four checked checkpoints. This single-seed pilot gives
+no evidence that balancing the reward improved final-approach recovery.
+
+\subsection{Heading gate and near-dock shaping}
+
+We crossed two reward changes in a $2\times 2$ pilot on the same
+one-sided $30^\circ$ route. The heading gate scaled positive progress
+from full credit at up to $10^\circ$ trailer-heading error relative to
+the local path to zero at $20^\circ$ and above, with linear
+interpolation. The near-dock term rewarded changes in a dock-relative
+pose score. The score was the product of three linear factors that
+fell to zero at $1\,\mathrm{m}$ rear-point distance, $15^\circ$ dock
+heading error, and $20^\circ$ articulation. We multiplied the
+step-to-step score change by 40 and cleared the score at terminal
+success or failure. Leaving the scoring region reversed previously
+accrued shaping in the undiscounted return. Docking retained its
+separate reward of 100. The four arms shared the initial PPO weights,
+training seed, optimizer settings, and 20 validation poses and paths.
+
+Each arm completed 60,416 training steps. Across final policies, the
+baseline and near-dock-only arms covered the full arc within the
+$0.5\,\mathrm{m}$ corridor on all starts. Average corridor coverage
+fell to 37\% with the gate alone and 39\% with both changes. The final
+gate-only policy did not reach the straight approach on any start.
+No arm docked or reached within $1\,\mathrm{m}$ of the dock with
+heading and articulation inside the scoring limits at any evaluated
+checkpoint. The results do not establish whether the near-dock
+shaping improves the finish when the policy reaches that region.
+
+A separate, longer run with both changes reached 120,832 additional
+steps. Across the same 20 validation starts, median terminal
+rear-point distance to the dock decreased from $28.17\,\mathrm{m}$
+at 60,000 steps to $9.06\,\mathrm{m}$ at 100,000 and
+$2.26\,\mathrm{m}$ at the final checkpoint. Six final replays entered
+the near-dock scoring region while aligned. All 20 exited the workspace.
+Only the combined condition was evaluated at the longer budget, so
+this replay does not isolate the effect of either reward term.
 
 \subsection{MuJoCo transfer pilot}
 

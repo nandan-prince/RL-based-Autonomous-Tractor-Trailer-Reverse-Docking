@@ -60,10 +60,7 @@ class DockingRenderer:
         self._controller_label = cleaned or None
         title = self._base_title
         if self._controller_label is not None:
-            title += (
-                "\nAUTONOMOUS CONTROLLER: "
-                f"{self._controller_label}  |  fixed reverse / steering rate"
-            )
+            title += f"\nAUTONOMOUS CONTROLLER: {self._controller_label}"
         self.view.axes.set_title(title, fontweight="bold")
 
     def reset_path(self, path: ReferencePath) -> None:

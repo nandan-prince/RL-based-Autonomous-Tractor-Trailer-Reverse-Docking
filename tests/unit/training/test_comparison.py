@@ -43,8 +43,7 @@ def test_comparison_reuses_exact_episode_set(aligned_scenario: Scenario) -> None
         for run in runs
     )
     assert all(
-        tuple(result.episode_seed for result in run.results) == (21, 22)
-        for run in runs
+        tuple(result.episode_seed for result in run.results) == (21, 22) for run in runs
     )
 
 

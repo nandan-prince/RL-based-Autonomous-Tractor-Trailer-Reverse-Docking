@@ -1,0 +1,413 @@
+{
+ "experiment_id": "20261208-1410_comparison_maneuver-feature-ladder",
+ "episodes_per_cell": 100,
+ "test_seed": 900000,
+ "test_successes_with_wilson95_percent": {
+  "open/b0/nmpc": [
+   70,
+   60.4,
+   78.1
+  ],
+  "obst/b0/nmpc": [
+   70,
+   60.4,
+   78.1
+  ],
+  "hard/b0/nmpc": [
+   13,
+   7.8,
+   21.0
+  ],
+  "open/b0/lqr": [
+   62,
+   52.2,
+   70.9
+  ],
+  "obst/b0/lqr": [
+   54,
+   44.3,
+   63.4
+  ],
+  "hard/b0/lqr": [
+   6,
+   2.8,
+   12.5
+  ],
+  "open/b1/nmpc": [
+   99,
+   94.6,
+   99.8
+  ],
+  "obst/b1/nmpc": [
+   92,
+   85.0,
+   95.9
+  ],
+  "hard/b1/nmpc": [
+   48,
+   38.5,
+   57.7
+  ],
+  "open/b1/lqr": [
+   55,
+   45.2,
+   64.4
+  ],
+  "obst/b1/lqr": [
+   50,
+   40.4,
+   59.6
+  ],
+  "hard/b1/lqr": [
+   6,
+   2.8,
+   12.5
+  ],
+  "open/b2/nmpc": [
+   97,
+   91.5,
+   99.0
+  ],
+  "obst/b2/nmpc": [
+   96,
+   90.2,
+   98.4
+  ],
+  "hard/b2/nmpc": [
+   94,
+   87.5,
+   97.2
+  ],
+  "open/b2/lqr": [
+   43,
+   33.7,
+   52.8
+  ],
+  "obst/b2/lqr": [
+   40,
+   30.9,
+   49.8
+  ],
+  "hard/b2/lqr": [
+   40,
+   30.9,
+   49.8
+  ],
+  "open/b0/ppo": [
+   0,
+   0.0,
+   3.7
+  ],
+  "obst/b0/ppo": [
+   0,
+   0.0,
+   3.7
+  ],
+  "hard/b0/ppo": [
+   0,
+   0.0,
+   3.7
+  ],
+  "open/b0r/ppo": [
+   100,
+   96.3,
+   100.0
+  ],
+  "obst/b0r/ppo": [
+   94,
+   87.5,
+   97.2
+  ],
+  "hard/b0r/ppo": [
+   39,
+   30.0,
+   48.8
+  ],
+  "open/b1/ppo": [
+   98,
+   93.0,
+   99.4
+  ],
+  "obst/b1/ppo": [
+   92,
+   85.0,
+   95.9
+  ],
+  "hard/b1/ppo": [
+   30,
+   21.9,
+   39.6
+  ],
+  "open/b2/ppo": [
+   98,
+   93.0,
+   99.4
+  ],
+  "obst/b2/ppo": [
+   96,
+   90.2,
+   98.4
+  ],
+  "hard/b2/ppo": [
+   61,
+   51.2,
+   70.0
+  ],
+  "open/b3/ppo": [
+   100,
+   96.3,
+   100.0
+  ],
+  "obst/b3/ppo": [
+   99,
+   94.6,
+   99.8
+  ],
+  "hard/b3/ppo": [
+   84,
+   75.6,
+   89.9
+  ],
+  "open/b4/ppo": [
+   100,
+   96.3,
+   100.0
+  ],
+  "obst/b4/ppo": [
+   99,
+   94.6,
+   99.8
+  ],
+  "hard/b4/ppo": [
+   94,
+   87.5,
+   97.2
+  ]
+ },
+ "validation_successes": {
+  "b0-s0": 0,
+  "b0-s1": 0,
+  "b0-s2": 0,
+  "b1-s0": 90,
+  "b1-s1": 98,
+  "b1-s2": 87,
+  "b2-s0": 98,
+  "b2-s1": 98,
+  "b2-s2": 63,
+  "b0r-s0": 85,
+  "b0r-s1": 87,
+  "b0r-s2": 100
+ },
+ "paired_test": [
+  {
+   "condition": "open",
+   "first": "b0r:ppo",
+   "second": "b1:ppo",
+   "only_first_succeeds": 2,
+   "only_second_succeeds": 0
+  },
+  {
+   "condition": "open",
+   "first": "b1:ppo",
+   "second": "b2:ppo",
+   "only_first_succeeds": 2,
+   "only_second_succeeds": 2
+  },
+  {
+   "condition": "open",
+   "first": "b2:ppo",
+   "second": "b3:ppo",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 2
+  },
+  {
+   "condition": "open",
+   "first": "b3:ppo",
+   "second": "b4:ppo",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 0
+  },
+  {
+   "condition": "open",
+   "first": "b2:nmpc",
+   "second": "b4:ppo",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 3
+  },
+  {
+   "condition": "open",
+   "first": "b2:nmpc",
+   "second": "b2:ppo",
+   "only_first_succeeds": 2,
+   "only_second_succeeds": 3
+  },
+  {
+   "condition": "open",
+   "first": "b1:nmpc",
+   "second": "b1:ppo",
+   "only_first_succeeds": 1,
+   "only_second_succeeds": 0
+  },
+  {
+   "condition": "open",
+   "first": "b0:nmpc",
+   "second": "b0r:ppo",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 30
+  },
+  {
+   "condition": "open",
+   "first": "b0:nmpc",
+   "second": "b1:nmpc",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 29
+  },
+  {
+   "condition": "open",
+   "first": "b1:nmpc",
+   "second": "b2:nmpc",
+   "only_first_succeeds": 3,
+   "only_second_succeeds": 1
+  },
+  {
+   "condition": "obst",
+   "first": "b0r:ppo",
+   "second": "b1:ppo",
+   "only_first_succeeds": 2,
+   "only_second_succeeds": 0
+  },
+  {
+   "condition": "obst",
+   "first": "b1:ppo",
+   "second": "b2:ppo",
+   "only_first_succeeds": 1,
+   "only_second_succeeds": 5
+  },
+  {
+   "condition": "obst",
+   "first": "b2:ppo",
+   "second": "b3:ppo",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 3
+  },
+  {
+   "condition": "obst",
+   "first": "b3:ppo",
+   "second": "b4:ppo",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 0
+  },
+  {
+   "condition": "obst",
+   "first": "b2:nmpc",
+   "second": "b4:ppo",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 3
+  },
+  {
+   "condition": "obst",
+   "first": "b2:nmpc",
+   "second": "b2:ppo",
+   "only_first_succeeds": 3,
+   "only_second_succeeds": 3
+  },
+  {
+   "condition": "obst",
+   "first": "b1:nmpc",
+   "second": "b1:ppo",
+   "only_first_succeeds": 2,
+   "only_second_succeeds": 2
+  },
+  {
+   "condition": "obst",
+   "first": "b0:nmpc",
+   "second": "b0r:ppo",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 24
+  },
+  {
+   "condition": "obst",
+   "first": "b0:nmpc",
+   "second": "b1:nmpc",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 22
+  },
+  {
+   "condition": "obst",
+   "first": "b1:nmpc",
+   "second": "b2:nmpc",
+   "only_first_succeeds": 3,
+   "only_second_succeeds": 7
+  },
+  {
+   "condition": "hard",
+   "first": "b0r:ppo",
+   "second": "b1:ppo",
+   "only_first_succeeds": 11,
+   "only_second_succeeds": 2
+  },
+  {
+   "condition": "hard",
+   "first": "b1:ppo",
+   "second": "b2:ppo",
+   "only_first_succeeds": 1,
+   "only_second_succeeds": 32
+  },
+  {
+   "condition": "hard",
+   "first": "b2:ppo",
+   "second": "b3:ppo",
+   "only_first_succeeds": 1,
+   "only_second_succeeds": 24
+  },
+  {
+   "condition": "hard",
+   "first": "b3:ppo",
+   "second": "b4:ppo",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 10
+  },
+  {
+   "condition": "hard",
+   "first": "b2:nmpc",
+   "second": "b4:ppo",
+   "only_first_succeeds": 2,
+   "only_second_succeeds": 2
+  },
+  {
+   "condition": "hard",
+   "first": "b2:nmpc",
+   "second": "b2:ppo",
+   "only_first_succeeds": 34,
+   "only_second_succeeds": 1
+  },
+  {
+   "condition": "hard",
+   "first": "b1:nmpc",
+   "second": "b1:ppo",
+   "only_first_succeeds": 18,
+   "only_second_succeeds": 0
+  },
+  {
+   "condition": "hard",
+   "first": "b0:nmpc",
+   "second": "b0r:ppo",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 26
+  },
+  {
+   "condition": "hard",
+   "first": "b0:nmpc",
+   "second": "b1:nmpc",
+   "only_first_succeeds": 0,
+   "only_second_succeeds": 35
+  },
+  {
+   "condition": "hard",
+   "first": "b1:nmpc",
+   "second": "b2:nmpc",
+   "only_first_succeeds": 1,
+   "only_second_succeeds": 47
+  }
+ ]
+}
