@@ -1,0 +1,25 @@
+# Base task settings shared by both arms. The study config supplies the
+# Gaussian and proximity shaping terms. See training/speed_ablation.py.
+specification_id: gymnasium-open-arc-speed-ablation-v1
+schema_version: 1
+scenario:
+  start_standoff: 4.0
+  workspace_lateral_half_width: 25.0
+  workspace_rear_padding: 2.0
+  workspace_front_padding: 3.0
+  workspace_outward_limit: 32.0
+episode:
+  max_steps: 2000
+observation:
+  preview_distances: [0.5, 1.0, 2.0]
+reward:
+  progress: 10.0
+  time: 0.0
+  lateral_error: 0.0
+  heading_error: 0.0
+  articulation: 0.0
+  steering_rate: 0.0
+  success: 100.0
+  collision: 100.0
+  jackknife: 100.0
+  out_of_bounds: 50.0

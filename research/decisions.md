@@ -648,3 +648,22 @@ not evidence of faster learning. The asymmetric term changes the optimization
 objective and can favor aggressive corrections, so articulation, steering,
 and absolute-error terms remain active. It must be evaluated against version 1
 with identical training seeds, budgets, scenarios, and validation episodes.
+
+## Compact PPO speed-authority ablation
+
+**Status:** configured and software-checked; training and evaluation pending.
+
+Compare steering-only PPO to steering plus signed target speed in the same
+compact kinematic task. Use independent straight and mirrored 30° training
+cells, the same alignment/proximity reward, identical observation schema,
+and three paired training seed labels per cell. Both arms start from random
+weights. The signed arm uses the plant speed limits and the existing
+acceleration supervisor. In particular, its reverse-speed ceiling is equal
+to the fixed arm's reverse speed. Learning curves and final-checkpoint
+evaluation remain separate. The latter replays a frozen 100-start set for
+each route and reports paired docking differences per training seed.
+
+The full-size yard speed study remains a separate experiment. A result in
+this ablation does not isolate a reward change or establish a benefit on
+the yard. See the [runbook](../scripts/README.md#compact-ppo-speed-control-ablation)
+for config and output locations.

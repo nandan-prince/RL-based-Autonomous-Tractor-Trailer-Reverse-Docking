@@ -1,0 +1,5 @@
+backend,method,experiment_id,starts,trailer_docks,full_rig_finishes,shared_dock_starts,mean_paired_maneuver_time_s,mean_paired_episode_cross_track_rmse_cm,pooled_controller_p95_ms,control_deadline_misses
+2d,nmpc,20261205-0159_comparison_docking-baseline-pilot-exact-mirrors,10,10,5,7,92.79,10.61,4.666,0
+2d,ppo,20261205-0213_comparison_ppo-docking-baseline-pilot,10,7,4,7,91.59,11.46,0.092,0
+3d,nmpc,20261205-0159_comparison_docking-baseline-pilot-exact-mirrors,10,10,5,6,94.97,9.66,4.788,0
+3d,ppo,20261205-0213_comparison_ppo-docking-baseline-pilot,10,6,3,6,93.75,10.53,0.125,0

@@ -34,6 +34,16 @@ prediction model, while PPO receives training experience and a selected
 observation representation. Offline training/tuning cost will be separated
 from online control computation.
 
+\implemented{} A separate compact PPO action-space study is configured for
+straight and mirrored $30^\circ$ references, with each route trained
+independently. Three matched training seeds use either fixed reverse speed
+or signed target speed, while both arms share vehicle geometry, observations,
+episode limits, and the same Gaussian alignment and dock-proximity reward.
+Both arms initialize from scratch and use equal training budgets. The final
+checkpoints are evaluated deterministically on the same 100 frozen starts
+per route. The study setup has been checked without running training; no
+ablation results have been collected.
+
 Planned metrics are:
 \begin{itemize}
   \item docking success, collision, and jackknife rates;

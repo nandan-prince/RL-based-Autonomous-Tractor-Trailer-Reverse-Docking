@@ -39,3 +39,83 @@ Recording is kept outside controller implementations and writes regenerable
 media under the ignored `artifacts/` tree by convention.
 
 See the root README for platform-specific MuJoCo 3D viewer commands.
+
+## Compact PPO speed-control ablation
+
+Use this runbook on the training machine from the repository root. Transfer
+the checkout including the new module and YAML files. This study does not
+depend on the local `artifacts/controller-worktree` snapshot or any previous
+checkpoint.
+
+### Set up and run
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[train,viz]'
+.venv/bin/python -m trailer_docking.training.speed_ablation --check
+
+experiment_id="$(date +%Y%m%d-%H%M)_ppo_compact-speed-ablation-v1"
+.venv/bin/python -u -m trailer_docking.training.speed_ablation \
+  --experiment-id "$experiment_id"
+```
+
+`--check` is a non-training preflight. The second command that invokes the
+module launches the study. To run it on a remote machine, keep the process
+in an existing persistent shell session. The config is
+`configs/training/ppo_compact_speed_ablation_v1.yaml`. By default the study
+trains **12 policies**, two routes × two arms × three seeds, for 2 million
+steps each on CPU. PPO collects full rollouts, so realized steps are rounded
+up to the next rollout boundary. The final checkpoint from each run is
+evaluated once on the same 100 frozen starts for its route.
+
+The fixed-speed arm outputs steering rate at −0.20 m/s. The signed-speed
+arm outputs steering rate and a bounded target speed from −0.20 to
++0.20 m/s. Both use the compact rig, same path preview and observation
+vector, and the historical 30° Gaussian alignment/proximity shaping.
+There is no gear-preview feature, time penalty, or 90° full-rig shaping in
+this study. Straight and mirrored 30° approaches are **trained separately**.
+Both arms start from random weights. The standard checkpoint loader cannot
+directly load a one-action policy into a two-action network. A deliberate
+partial-transfer implementation is possible but is outside this experiment.
+
+### Watch and collect the figures
+
+While training, open `reports/presentation/<experiment-id>/live.html` in a
+browser on the training host. It refreshes automatically, including when
+the next policy starts. The live figure updates on completed episodes,
+generally every 15 seconds at most; before the first completed episode,
+use the terminal's step counter. On a headless remote host, copy
+`live.png` periodically or serve just the experiment folder on loopback
+and forward that port over SSH:
+
+```bash
+# On the training host, in a separate shell
+.venv/bin/python -m http.server 8765 --bind 127.0.0.1 \
+  --directory "reports/presentation/<experiment-id>"
+
+# On your local machine, in a separate shell
+ssh -N -L 8765:127.0.0.1:8765 user@training-host
+# Then open http://127.0.0.1:8765/live.html locally.
+```
+
+Each completed seed gets PNG/SVG learning curves. At completion, the
+presentation folder also gets `straight_learning_curves.*`,
+`arc30_learning_curves.*`, `heldout_success.*`, `heldout_by_seed.csv`,
+and `heldout_summary.json`. The curves include return, docking success,
+cross-track and trailer-heading error, peak articulation, and forward
+distance. Each trace is a trailing 50-episode training average (or fewer
+until episode 50); held-out success is plotted separately.
+
+Bring back the presentation subfolder, `results/<experiment-id>/`, and
+`configs/experiments/<experiment-id>.yaml` together. Checkpoints are under
+`artifacts/<experiment-id>/` and can be transferred separately if needed.
+For the slide, report held-out docks per seed and the paired wins/losses,
+along with jackknifes, timeouts, and forward motion where relevant. Compare
+maneuver time among successes with that condition stated. Both arms have the
+same max reverse speed, so the intervention tests the value of slowing,
+stopping, or pulling forward, including any exploration cost.
+
+Avoid changing the reward, training budget, or test set after seeing the
+held-out results. If interrupted, the runner records an incomplete manifest
+and preserves available checkpoints and CSVs. Relaunch with a **new ID**;
+the runner refuses to overwrite an existing experiment and does not resume it.
