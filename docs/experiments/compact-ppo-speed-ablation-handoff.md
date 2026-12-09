@@ -1,10 +1,9 @@
-# Training handoff: compact PPO speed-control ablation
+# Training handoff: one compact PPO speed-control policy
 
-**For the agent on the training machine.** Run the existing experiment,
+**For the agent on the training machine.** Train one speed-enabled policy,
 monitor it through training and final evaluation, then return the result
-package and presentation figures. The experiment tests whether giving PPO
-control over longitudinal speed changes docking performance on the same
-compact task.
+package and presentation figures. Use the same final checkpoint to
+evaluate both straight and mirrored 30° reverse docking.
 
 ## 1. Verify the checkout
 
@@ -12,7 +11,7 @@ Work from the repository root using Python 3.11 or later. Confirm these
 files are present before launching:
 
 - [Training entry point](../../src/trailer_docking/training/speed_ablation.py)
-- [Frozen study configuration](../../configs/training/ppo_compact_speed_ablation_v1.yaml)
+- [Single-policy configuration](../../configs/training/ppo_compact_signed_speed_mixed_v1.yaml)
 - [Straight scenario](../../configs/scenarios/speed_ablation_straight_v1.yaml)
 - [Mirrored 30° scenario](../../configs/scenarios/speed_ablation_arc30_v1.yaml)
 - [Shared Gymnasium task](../../configs/environments/gymnasium_open_arc_speed_ablation_v1.yaml)
@@ -25,19 +24,17 @@ simulator. It needs neither MuJoCo nor old checkpoints.
 
 | Setting | Study definition |
 |---|---|
-| Routes | Straight and mirrored 30° arc, trained separately |
-| Control arm | Steering rate at a fixed reverse target of −0.20 m/s |
-| Speed arm | Steering rate plus a signed target speed between −0.20 and +0.20 m/s |
-| Initialization | Both arms start from random weights. No checkpoint loading. |
-| Training | Seeds 0, 1, and 2 per route and arm, 2 million requested steps per policy |
-| Shared conditions | Compact rig, route and start distribution within each route, observations, historical 30° Gaussian alignment/proximity reward, and 2,000-step episode cap |
-| Evaluation | Deterministic final checkpoints on 100 frozen starts per route, shared by both arms and all three seeds |
+| Routes | Straight and mirrored 30° arc. Alternate route families by episode within one training run. |
+| Actions | Steering rate plus signed target speed between −0.20 and +0.20 m/s |
+| Initialization | From scratch, seed 0 |
+| Training budget | 2 million requested steps total for one policy |
+| Shared conditions | Compact rig, same observations and historical 30° Gaussian alignment/proximity reward, 2,000-step episode cap |
+| Evaluation | One final checkpoint, replayed deterministically on 100 frozen straight starts and 100 frozen 30° starts |
 
-The default matrix trains **12 policies** for about **24 million total
-environment steps**. The actual per-policy step count can round up to a full
-PPO rollout. Keep the default reward, action limits, budgets, training seeds,
-and evaluation seeds for this experiment. The runner records its own
-experiment ID, inputs, checkpoints, and results.
+Run **one training job**. The actual step count can round up to a full PPO
+rollout. Keep the reward, action limits, budget, and seeds fixed. The
+configuration contains no fixed-speed training arm. The existing fixed-speed
+results are historical context because their training protocols differ.
 
 ## 3. Run preflight, then launch
 
@@ -47,17 +44,20 @@ experiment ID, inputs, checkpoints, and results.
 # Reuse .venv if it is already set up for this checkout.
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[train,viz]'
-.venv/bin/python -m trailer_docking.training.speed_ablation --check
+.venv/bin/python -m trailer_docking.training.speed_ablation \
+  --config configs/training/ppo_compact_signed_speed_mixed_v1.yaml --check
 ```
 
-Only launch if preflight exits successfully. It should report 100 paired
-resets for each route and observation/reward parity at the baseline speed.
-Preflight does not train.
+Only launch if preflight exits successfully. It should report 100 preflight
+resets for each route and confirm alternating route resets for one signed-speed
+policy. The fixed-speed environment used internally to check command parity
+is only a simulator check. Preflight does not train a policy.
 
 ```bash
-experiment_id="$(date +%Y%m%d-%H%M)_ppo_compact-speed-ablation-v1"
+experiment_id="$(date +%Y%m%d-%H%M)_ppo_compact-signed-speed-mixed-v1"
 printf '%s\n' "$experiment_id"
 .venv/bin/python -u -m trailer_docking.training.speed_ablation \
+  --config configs/training/ppo_compact_signed_speed_mixed_v1.yaml \
   --experiment-id "$experiment_id"
 ```
 
@@ -67,12 +67,12 @@ printf '%s\n' "$experiment_id"
 # Reuse .venv if it is already set up for this checkout.
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e '.[train,viz]'
-.\.venv\Scripts\python.exe -m trailer_docking.training.speed_ablation --check
+.\.venv\Scripts\python.exe -m trailer_docking.training.speed_ablation --config configs/training/ppo_compact_signed_speed_mixed_v1.yaml --check
 if ($LASTEXITCODE -ne 0) { throw "Speed-ablation preflight failed" }
 
-$experimentId = "$(Get-Date -Format 'yyyyMMdd-HHmm')_ppo_compact-speed-ablation-v1"
+$experimentId = "$(Get-Date -Format 'yyyyMMdd-HHmm')_ppo_compact-signed-speed-mixed-v1"
 Write-Output $experimentId
-.\.venv\Scripts\python.exe -u -m trailer_docking.training.speed_ablation --experiment-id $experimentId
+.\.venv\Scripts\python.exe -u -m trailer_docking.training.speed_ablation --config configs/training/ppo_compact_signed_speed_mixed_v1.yaml --experiment-id $experimentId
 ```
 
 Launch in a persistent terminal session on the training host. Report the
@@ -96,20 +96,20 @@ not resume interrupted training.
 ## 5. Verify completion and return the files
 
 Confirm `results/<experiment-id>/manifest.yaml` says `status: complete`,
-all **12** runs completed, and the held-out metrics contain **1,200**
-episode rows (100 per policy). Return these paths together:
+lists **one** completed training run and one final checkpoint, and the
+held-out metrics contain **200** episode rows (100 per route). Return these
+paths together:
 
 | Path | What to return |
 |---|---|
-| `reports/presentation/<experiment-id>/` | Per-seed and combined learning curves, `heldout_success.png` and `.svg`, `heldout_by_seed.csv`, and `heldout_summary.json` |
+| `reports/presentation/<experiment-id>/` | `mixed_learning_curves.png` and `.svg`, `heldout_success.png` and `.svg`, `heldout_by_seed.csv`, and `heldout_summary.json` |
 | `results/<experiment-id>/` | Manifest, frozen episodes, training CSVs, held-out `metrics.csv`, and `summary.json` |
 | `configs/experiments/<experiment-id>.yaml` | Reproducible experiment definition |
 | `artifacts/<experiment-id>/` | Preserve trained checkpoints on the host. Record where they are available. |
 
-In the handoff message, report held-out docking counts and paired wins/losses
-by route and seed. Include jackknifes, timeouts, and whether the signed-speed
-policy actually moved forward. If reporting maneuver time, label it as time
-**among successful trials**. Keep rolling training success separate from
-held-out success. Both arms have the same maximum reverse speed, so a
-benefit here would come from how the policy uses speed authority, including
-slowing, stopping, or pulling forward.
+In the handoff, report held-out docking counts by route, jackknifes,
+timeouts, and whether the policy moved forward. If reporting maneuver time,
+label it as time **among successful trials**. Keep rolling training success
+separate from held-out success. When placing older fixed-speed curves next
+to these curves, label the differences in training route mix, initialization,
+and evaluation set. The side-by-side comparison is descriptive.

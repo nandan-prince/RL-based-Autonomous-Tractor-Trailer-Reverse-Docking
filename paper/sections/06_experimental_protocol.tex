@@ -44,6 +44,13 @@ checkpoints are evaluated deterministically on the same 100 frozen starts
 per route. The study setup has been checked without running training; no
 ablation results have been collected.
 
+\implemented{} The single-policy speed-control protocol alternates
+straight and mirrored $30^\circ$ route families by episode and trains one
+signed-speed PPO policy from scratch. Its final checkpoint is replayed on
+the same two frozen evaluation sets, reported separately. Comparisons with
+earlier fixed-speed runs are descriptive because their training conditions
+differ. This protocol has been configured without running training.
+
 Planned metrics are:
 \begin{itemize}
   \item docking success, collision, and jackknife rates;

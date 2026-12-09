@@ -1,4 +1,4 @@
-"""Train paired compact PPO action-space variants and export presentation curves."""
+"""Train compact speed-control PPO policies and export presentation curves."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from pathlib import Path
 from statistics import mean, stdev
 from typing import Any
 
+import gymnasium as gym
 import numpy as np
 import yaml
 from stable_baselines3 import PPO
@@ -24,7 +25,7 @@ from trailer_docking.environments.docking_env import TrailerDockingEnv
 from trailer_docking.evaluation.episodes import ResolvedEpisode, resolve_episodes
 from trailer_docking.evaluation.scenarios import BuiltScenario, Scenario
 from trailer_docking.training.config import TrainingConfig
-from trailer_docking.training.environment import ScenarioDockingEnv
+from trailer_docking.training.environment import Observation, ScenarioDockingEnv
 from trailer_docking.training.session import (
     _git_revision,
     file_sha256,
@@ -32,9 +33,16 @@ from trailer_docking.training.session import (
 )
 
 DEFAULT = Path("configs/training/ppo_compact_speed_ablation_v1.yaml")
+SINGLE_CONFIG = Path("configs/training/ppo_compact_signed_speed_mixed_v1.yaml")
 ARMS = ("fixed_reverse", "signed_speed")
 LABELS = {"fixed_reverse": "Fixed reverse", "signed_speed": "Signed speed"}
-COLORS = {"fixed_reverse": "#476070", "signed_speed": "#087C6B"}
+COLORS = {
+    "fixed_reverse": "#476070",
+    "signed_speed": "#087C6B",
+    "straight": "#087C6B",
+    "arc30": "#3858A3",
+}
+ROUTE_LABELS = {"straight": "Straight", "arc30": "30° arc (both sides)"}
 SPEED_EPS = 1e-5
 
 
@@ -194,6 +202,79 @@ class SpeedAblationEnv(ScenarioDockingEnv):
         return obs, reward, terminal, timeout, info
 
 
+class MixedRouteEnv(gym.Env[Observation, Observation]):
+    """Alternate route families by episode while training one signed-speed policy."""
+
+    def __init__(
+        self,
+        routes: dict[str, Scenario],
+        shaping: AlignmentReward,
+        steps: int,
+    ) -> None:
+        super().__init__()
+        self.routes = {
+            route: SpeedAblationEnv(routes[route], "signed_speed", shaping, steps)
+            for route in ROUTE_LABELS
+        }
+        self._index = 0
+        self._active = "straight"
+        straight = self.routes["straight"]
+        arc30 = self.routes["arc30"]
+        self.action_space = straight.action_space
+        self.observation_space = straight.observation_space
+        if (
+            arc30.action_space != self.action_space
+            or arc30.observation_space != self.observation_space
+        ):
+            self.close()
+            raise ValueError(
+                "both training routes must share the same action and observation spaces"
+            )
+
+    def reset(
+        self,
+        *,
+        seed: int | None = None,
+        options: dict[str, Any] | None = None,
+    ) -> Any:
+        if options:
+            raise ValueError(
+                "mixed training chooses its own route; evaluate each route separately"
+            )
+        super().reset(seed=seed)
+        if seed is not None:
+            self._index = 0
+        self._active = ("straight", "arc30")[self._index % 2]
+        self._index += 1
+        # The checked-in held-out seed ranges are below this training-only range.
+        start_seed = int(self.np_random.integers(1_000_000, 2**31))
+        obs, info = self.routes[self._active].reset(seed=start_seed)
+        return obs, {**info, "training_route": self._active}
+
+    def step(self, action: Any) -> Any:
+        obs, reward, terminal, timeout, info = self.routes[self._active].step(action)
+        if terminal or timeout:
+            info["study_metrics"]["training_route"] = self._active
+        return obs, reward, terminal, timeout, info
+
+    def close(self) -> None:
+        for env in self.routes.values():
+            env.close()
+
+
+def training_curves(
+    label: str,
+    arm: str,
+    rows: list[dict[str, Any]],
+) -> list[tuple[str, str, list[dict[str, Any]]]]:
+    if not rows or "training_route" not in rows[0]:
+        return [(label, arm, rows)]
+    return [
+        (label, key, [row for row in rows if row["training_route"] == key])
+        for key, label in ROUTE_LABELS.items()
+    ]
+
+
 def write_yaml(path: Path, content: Any) -> None:
     path.write_text(yaml.safe_dump(content, sort_keys=False), encoding="utf-8")
 
@@ -316,7 +397,7 @@ class LearningLogger(BaseCallback):
             self.rows.append(row)
             if len(self.rows) == 1 or now - self.last_plot >= self.refresh:
                 save_curves(
-                    [(self.condition, self.arm, self.rows)],
+                    training_curves(self.condition, self.arm, self.rows),
                     self.figures,
                     "live",
                     self.window,
@@ -364,13 +445,17 @@ def evaluate(
     return rows
 
 
-def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
+def summarize(
+    rows: list[dict[str, Any]],
+    *,
+    selected_arms: tuple[str, ...] = ARMS,
+) -> dict[str, Any]:
     """Report seed-level and paired counts, rather than pooling pseudo-replicates."""
     output: dict[str, Any] = {}
     for route in sorted({row["route"] for row in rows}):
         route_rows = [row for row in rows if row["route"] == route]
         arms = {}
-        for arm in ARMS:
+        for arm in selected_arms:
             groups = {}
             for seed in sorted({row["training_seed"] for row in route_rows}):
                 trials = [
@@ -402,6 +487,9 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
                 "mean_seed_success_rate": mean(rates),
                 "sample_sd_seed_success_rate": stdev(rates) if len(rates) > 1 else None,
             }
+        output[route] = {"arms": arms}
+        if selected_arms != ARMS:
+            continue
         fixed = {
             (r["training_seed"], r["episode_fingerprint"]): r["success"]
             for r in route_rows
@@ -414,31 +502,42 @@ def summarize(rows: list[dict[str, Any]]) -> dict[str, Any]:
         }
         if fixed.keys() != signed.keys():
             raise ValueError("evaluation cases are not paired")
-        output[route] = {
-            "arms": arms,
-            "discordant_by_training_seed": {
-                seed: {
-                    "fixed_only": sum(
-                        fixed[key] > signed[key] for key in fixed if key[0] == seed
-                    ),
-                    "signed_only": sum(
-                        signed[key] > fixed[key] for key in fixed if key[0] == seed
-                    ),
-                }
-                for seed in sorted({key[0] for key in fixed})
-            },
+        output[route]["discordant_by_training_seed"] = {
+            seed: {
+                "fixed_only": sum(
+                    fixed[key] > signed[key] for key in fixed if key[0] == seed
+                ),
+                "signed_only": sum(
+                    signed[key] > fixed[key] for key in fixed if key[0] == seed
+                ),
+            }
+            for seed in sorted({key[0] for key in fixed})
         }
     return output
 
 
 def prepare(path: Path) -> tuple[Any, ...]:
     study = yaml.safe_load(path.read_text(encoding="utf-8"))
+    protocol = study.get("training_protocol", "ablation")
+    if protocol not in ("ablation", "mixed"):
+        raise ValueError("unknown training protocol")
+    expected_arms = ["signed_speed"] if protocol == "mixed" else list(ARMS)
     if (
-        study["arms"] != list(ARMS)
+        study["arms"] != expected_arms
         or study["init"] != "scratch"
         or study["backend"] != "2d"
     ):
-        raise ValueError("study requires both declared arms, scratch training, and 2D")
+        raise ValueError("study requires the protocol's arms, scratch training, and 2D")
+    if protocol == "mixed" and (
+        len(study["training_seeds"]) != 1
+        or any(
+            settings["seed"] + settings["episodes"] > 1_000_000
+            for settings in study["evaluation"].values()
+        )
+    ):
+        raise ValueError(
+            "the mixed protocol needs one seed and held-out seeds below 1M"
+        )
     config = TrainingConfig(**study["ppo"], backend="2d", evaluation_episodes=0)
     shaping = AlignmentReward(**study["reward"])
     routes = {name: Scenario.load(source) for name, source in study["routes"].items()}
@@ -512,13 +611,15 @@ def save_heldout_chart(summary: dict[str, Any], directory: Path) -> None:
     from matplotlib import pyplot as plt
 
     fig, axes = plt.subplots(1, len(summary), figsize=(9, 3.75), layout="constrained")
-    for axis, (route, results) in zip(axes, sorted(summary.items()), strict=True):
-        groups = [results["arms"][arm] for arm in ARMS]
-        for seed in sorted(groups[0]["seeds"]):
-            rates = [100 * group["seeds"][seed]["success_rate"] for group in groups]
-            axis.plot([0, 1], rates, ".-", alpha=0.4, color="#476070", lw=1)
+    for axis, (route, results) in zip(axes, summary.items(), strict=True):
+        arms = tuple(results["arms"])
+        groups = [results["arms"][arm] for arm in arms]
+        if len(arms) > 1:
+            for seed in sorted(groups[0]["seeds"]):
+                rates = [100 * group["seeds"][seed]["success_rate"] for group in groups]
+                axis.plot([0, 1], rates, ".-", alpha=0.4, color="#476070", lw=1)
         means = [100 * group["mean_seed_success_rate"] for group in groups]
-        for index, (arm, rate) in enumerate(zip(ARMS, means, strict=True)):
+        for index, (arm, rate) in enumerate(zip(arms, means, strict=True)):
             axis.scatter(index, rate, color=COLORS[arm], marker="D", s=48, zorder=3)
             axis.annotate(
                 f"{rate:.1f}%",
@@ -529,15 +630,17 @@ def save_heldout_chart(summary: dict[str, Any], directory: Path) -> None:
                 color=COLORS[arm],
             )
         axis.set(
-            xlim=(-0.3, 1.45),
+            xlim=(-0.3, len(arms) - 0.55),
             ylim=(-4, 104),
             ylabel="Held-out docking success (%)",
-            title="Straight" if route == "straight" else "30° arc (both sides)",
+            title=ROUTE_LABELS[route],
         )
-        axis.set_xticks([0, 1], [LABELS[arm] for arm in ARMS])
+        axis.set_xticks(range(len(arms)), [LABELS[arm] for arm in arms])
         axis.grid(axis="y", alpha=0.25)
     fig.suptitle(
-        "Final checkpoints · lines pair training seeds · diamonds are seed means"
+        "One final speed policy · 100 held-out starts per route"
+        if len(next(iter(summary.values()))["arms"]) == 1
+        else "Final checkpoints · lines pair training seeds · diamonds are seed means"
     )
     for suffix in ("png", "svg"):
         fig.savefig(directory / f"heldout_success.{suffix}", dpi=180)
@@ -601,86 +704,106 @@ def run_study(path: Path, experiment_id: str) -> None:
     all_trials: list[dict[str, Any]] = []
     manifest_path = results / "manifest.yaml"
     write_yaml(manifest_path, manifest)
+    mixed = study.get("training_protocol") == "mixed"
+    selected_arms = tuple(study["arms"])
+    jobs = [
+        (route, seed, arm)
+        for route in (("mixed",) if mixed else routes)
+        for seed in study["training_seeds"]
+        for arm in selected_arms
+    ]
+    series_by_route: dict[str, list[tuple[str, str, list[dict[str, Any]]]]] = {}
     try:
-        for route, scenario in routes.items():
-            series = []
-            for seed in study["training_seeds"]:
-                for arm in ARMS:
-                    name = f"{route}_{arm}_seed{seed}"
-                    live_page(figures, name, refresh)
-                    save_curves([], figures, "live", window, live=True)
-                    print(
-                        f"Training {name}; monitor {figures / 'live.html'}", flush=True
+        for route, seed, arm in jobs:
+            name = f"{route}_{arm}_seed{seed}"
+            live_page(figures, name, refresh)
+            save_curves([], figures, "live", window, live=True)
+            print(f"Training {name}; monitor {figures / 'live.html'}", flush=True)
+            checkpoint_dir = artifacts / name
+            env = (
+                MixedRouteEnv(routes, shaping, config.max_episode_steps)
+                if mixed
+                else SpeedAblationEnv(
+                    routes[route], arm, shaping, config.max_episode_steps
+                )
+            )
+            entry = {
+                "route": route,
+                "arm": arm,
+                "seed": seed,
+                "status": "running",
+                "training_csv": f"training/{name}.csv",
+            }
+            manifest["runs"].append(entry)
+            write_yaml(manifest_path, manifest)
+            try:
+                model = PPO(
+                    "MlpPolicy",
+                    env,
+                    seed=seed,
+                    device=config.device,
+                    learning_rate=config.learning_rate,
+                    n_steps=config.n_steps,
+                    batch_size=config.batch_size,
+                    n_epochs=config.n_epochs,
+                    gamma=config.gamma,
+                    gae_lambda=config.gae_lambda,
+                    clip_range=config.clip_range,
+                    normalize_advantage=config.normalize_advantage,
+                    ent_coef=config.entropy_coefficient,
+                    vf_coef=config.value_coefficient,
+                    max_grad_norm=config.max_grad_norm,
+                )
+                logger = LearningLogger(
+                    results / entry["training_csv"],
+                    checkpoint_dir,
+                    figures,
+                    name,
+                    arm,
+                    config,
+                    window,
+                    refresh,
+                )
+                try:
+                    model.learn(total_timesteps=config.total_timesteps, callback=logger)
+                finally:
+                    logger.file.close()
+                final = checkpoint_dir / "policy_final.zip"
+                model.save(final)
+                curves = training_curves(f"{LABELS[arm]} s{seed}", arm, logger.rows)
+                save_curves(curves, figures, name, window)
+                series_by_route.setdefault(route, []).extend(curves)
+                for eval_route in routes if mixed else (route,):
+                    evaluation_env = SpeedAblationEnv(
+                        routes[eval_route], arm, shaping, config.max_episode_steps
                     )
-                    checkpoint_dir = artifacts / name
-                    env = SpeedAblationEnv(
-                        scenario, arm, shaping, config.max_episode_steps
-                    )
-                    entry = {
-                        "route": route,
-                        "arm": arm,
-                        "seed": seed,
-                        "status": "running",
-                        "training_csv": f"training/{name}.csv",
-                    }
-                    manifest["runs"].append(entry)
-                    write_yaml(manifest_path, manifest)
                     try:
-                        model = PPO(
-                            "MlpPolicy",
-                            env,
-                            seed=seed,
-                            device=config.device,
-                            learning_rate=config.learning_rate,
-                            n_steps=config.n_steps,
-                            batch_size=config.batch_size,
-                            n_epochs=config.n_epochs,
-                            gamma=config.gamma,
-                            gae_lambda=config.gae_lambda,
-                            clip_range=config.clip_range,
-                            normalize_advantage=config.normalize_advantage,
-                            ent_coef=config.entropy_coefficient,
-                            vf_coef=config.value_coefficient,
-                            max_grad_norm=config.max_grad_norm,
-                        )
-                        logger = LearningLogger(
-                            results / entry["training_csv"],
-                            checkpoint_dir,
-                            figures,
-                            name,
-                            arm,
-                            config,
-                            window,
-                            refresh,
-                        )
-                        try:
-                            model.learn(
-                                total_timesteps=config.total_timesteps, callback=logger
-                            )
-                        finally:
-                            logger.file.close()
-                        final = checkpoint_dir / "policy_final.zip"
-                        model.save(final)
-                        save_curves(
-                            [(LABELS[arm], arm, logger.rows)], figures, name, window
-                        )
-                        series.append((f"{LABELS[arm]} s{seed}", arm, logger.rows))
                         all_trials.extend(
-                            {"route": route, "arm": arm, "training_seed": seed, **trial}
-                            for trial in evaluate(model, env, episodes[route])
+                            {
+                                "route": eval_route,
+                                "arm": arm,
+                                "training_seed": seed,
+                                **trial,
+                            }
+                            for trial in evaluate(
+                                model, evaluation_env, episodes[eval_route]
+                            )
                         )
-                        write_csv(results / "metrics.csv", all_trials)
-                        entry.update(
-                            status="complete",
-                            checkpoint=str(final),
-                            checkpoint_sha256=file_sha256(final),
-                            actual_timesteps=model.num_timesteps,
-                        )
-                        write_yaml(manifest_path, manifest)
                     finally:
-                        env.close()
+                        evaluation_env.close()
+                write_csv(results / "metrics.csv", all_trials)
+                entry.update(
+                    status="complete",
+                    checkpoint=str(final),
+                    checkpoint_sha256=file_sha256(final),
+                    actual_timesteps=model.num_timesteps,
+                )
+                write_yaml(manifest_path, manifest)
+            finally:
+                env.close()
+        for route, series in series_by_route.items():
             save_curves(series, figures, f"{route}_learning_curves", window)
-        summary = summarize(all_trials)
+        summary = summarize(all_trials, selected_arms=selected_arms)
         content = json.dumps(summary, indent=2) + "\n"
         (results / "summary.json").write_text(content, encoding="utf-8")
         (figures / "heldout_summary.json").write_text(content, encoding="utf-8")
@@ -692,11 +815,14 @@ def run_study(path: Path, experiment_id: str) -> None:
         ]
         write_csv(figures / "heldout_by_seed.csv", seed_rows)
         save_heldout_chart(summary, figures)
+        curve_links = " · ".join(
+            f'<a href="{route}_learning_curves.png">{route} learning curves</a>'
+            for route in series_by_route
+        )
         (figures / "live.html").write_text(
             '<!doctype html><html lang="en"><meta charset="utf-8">'
             "<h1>Training and evaluation complete</h1>"
-            '<p><a href="straight_learning_curves.png">Straight curves</a> · '
-            '<a href="arc30_learning_curves.png">30° curves</a> · '
+            f"<p>{curve_links} · "
             '<a href="heldout_success.png">Held-out success chart</a> · '
             '<a href="heldout_by_seed.csv">Held-out results</a></p>',
             encoding="utf-8",
@@ -717,14 +843,27 @@ def run_study(path: Path, experiment_id: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=DEFAULT)
+    parser.add_argument("--config", type=Path, default=SINGLE_CONFIG)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="verify setup; never train")
-    mode.add_argument("--experiment-id", help="new immutable ID; runs the full study")
+    mode.add_argument(
+        "--experiment-id", help="new immutable ID; starts the configured run"
+    )
     args = parser.parse_args()
     if args.check:
-        _, config, shaping, routes, episodes = prepare(args.config)
+        study, config, shaping, routes, episodes = prepare(args.config)
         preflight(config, shaping, routes, episodes)
+        if study.get("training_protocol") == "mixed":
+            env = MixedRouteEnv(routes, shaping, config.max_episode_steps)
+            try:
+                observed = [
+                    env.reset(seed=seed)[1]["training_route"]
+                    for seed in (0, None, None)
+                ]
+                assert observed == ["straight", "arc30", "straight"]
+                print("One signed-speed policy; alternating route resets passed.")
+            finally:
+                env.close()
         return
     if not re.fullmatch(r"[0-9]{8}-[0-9]{4}_[a-z0-9][a-z0-9_-]*", args.experiment_id):
         parser.error("--experiment-id must look like YYYYMMDD-HHMM_ppo_compact-speed")

@@ -9,12 +9,15 @@ from stable_baselines3 import PPO
 from trailer_docking.training.speed_ablation import (
     ARMS,
     DEFAULT,
+    SINGLE_CONFIG,
+    MixedRouteEnv,
     SpeedAblationEnv,
     evaluate,
     prepare,
     save_curves,
     save_heldout_chart,
     summarize,
+    training_curves,
 )
 
 
@@ -69,3 +72,45 @@ def test_untrained_policy_evaluation_and_plot_export(tmp_path: Path) -> None:
     for stem in ("dry_check", "heldout_success"):
         for suffix in ("png", "svg"):
             assert (tmp_path / f"{stem}.{suffix}").stat().st_size > 0
+
+
+def test_single_policy_mixes_routes_and_exports_separate_results(
+    tmp_path: Path,
+) -> None:
+    study, _, shaping, routes, episodes = prepare(SINGLE_CONFIG)
+    assert study["arms"] == ["signed_speed"]
+    assert study["training_seeds"] == [0]
+    env = MixedRouteEnv(routes, shaping, 2)
+    try:
+        model = PPO("MlpPolicy", env, seed=0, n_steps=8, batch_size=4, device="cpu")
+        learning_rows = []
+        for index, expected in enumerate(("straight", "arc30", "straight")):
+            obs, info = env.reset(seed=0 if index == 0 else None)
+            assert info["training_route"] == expected
+            for _ in range(2):
+                action, _ = model.predict(obs, deterministic=True)
+                obs, _, terminated, truncated, info = env.step(action)
+            assert terminated or truncated
+            assert info["study_metrics"]["training_route"] == expected
+            learning_rows.append(info["study_metrics"])
+        curves = training_curves("mixed", "signed_speed", learning_rows)
+        assert [len(rows) for _, _, rows in curves] == [2, 1]
+        trials = []
+        for name, scenario in routes.items():
+            check = SpeedAblationEnv(scenario, "signed_speed", shaping, 2)
+            try:
+                (trial,) = evaluate(model, check, episodes[name][:1])
+                trials.append(
+                    {"route": name, "arm": "signed_speed", "training_seed": 0, **trial}
+                )
+            finally:
+                check.close()
+        result = summarize(trials, selected_arms=("signed_speed",))
+        assert set(result) == {"straight", "arc30"}
+        assert all(
+            "discordant_by_training_seed" not in cell for cell in result.values()
+        )
+        save_heldout_chart(result, tmp_path)
+        assert (tmp_path / "heldout_success.svg").is_file()
+    finally:
+        env.close()

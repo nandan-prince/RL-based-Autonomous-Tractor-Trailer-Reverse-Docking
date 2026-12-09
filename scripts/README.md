@@ -40,6 +40,13 @@ media under the ignored `artifacts/` tree by convention.
 
 See the root README for platform-specific MuJoCo 3D viewer commands.
 
+## Compact PPO signed-speed policy
+
+For the current one-policy training handoff, use the
+[single-policy runbook](../docs/experiments/compact-ppo-speed-ablation-handoff.md).
+The module defaults to that single mixed-route policy. The separate
+ablation below is available only with its explicit config.
+
 ## Compact PPO speed-control ablation
 
 Use this runbook on the training machine from the repository root. Transfer
@@ -52,10 +59,12 @@ checkpoint.
 ```bash
 python3 -m venv .venv
 .venv/bin/python -m pip install -e '.[train,viz]'
-.venv/bin/python -m trailer_docking.training.speed_ablation --check
+.venv/bin/python -m trailer_docking.training.speed_ablation \
+  --config configs/training/ppo_compact_speed_ablation_v1.yaml --check
 
 experiment_id="$(date +%Y%m%d-%H%M)_ppo_compact-speed-ablation-v1"
 .venv/bin/python -u -m trailer_docking.training.speed_ablation \
+  --config configs/training/ppo_compact_speed_ablation_v1.yaml \
   --experiment-id "$experiment_id"
 ```
 
