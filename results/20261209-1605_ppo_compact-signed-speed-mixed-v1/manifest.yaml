@@ -1,0 +1,42 @@
+experiment_id: 20261209-1605_ppo_compact-signed-speed-mixed-v1
+status: complete
+config: configs\experiments\20261209-1605_ppo_compact-signed-speed-mixed-v1.yaml
+git:
+  commit: 55427915b40e0c5cf6cca093be5bcb4f279b2bf2
+  dirty: true
+  diff_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+runtime:
+  python: 3.12.0
+  platform: Windows-11-10.0.26300-SP0
+  machine: AMD64
+  command:
+  - C:\Users\chris\Documents\Github Repos\tractor-trailer-docking-controller\src\trailer_docking\training\speed_ablation.py
+  - --config
+  - configs/training/ppo_compact_signed_speed_mixed_v1.yaml
+  - --experiment-id
+  - 20261209-1605_ppo_compact-signed-speed-mixed-v1
+dependencies:
+  gymnasium: 1.4.0
+  stable-baselines3: 2.9.2
+  torch: 2.15.0
+  numpy: 2.5.4
+  matplotlib: 3.11.2
+inputs:
+  C:\Users\chris\Documents\Github Repos\tractor-trailer-docking-controller\src\trailer_docking\training\speed_ablation.py: 4cb0dd6cde9ff4bcd3acb089d4097edbfa37cc32bb39ade80db54167bda64da7
+  configs\environments\gymnasium_open_arc_speed_ablation_v1.yaml: fd201ffd4495dab12d2f82d9597b8ec25295a1e27c5cd8a4859f86836782c743
+  configs\environments\open_dock_training_v1.yaml: 51c6a69c21f87a327f51d363d3034024950bb582f7d3cf40b432084c82ee8d25
+  configs\scenarios\speed_ablation_arc30_v1.yaml: 8ffb5c3313b00dd49dff0a30f41e5d28bde5b5d94e8c928246f288c597723c68
+  configs\scenarios\speed_ablation_straight_v1.yaml: 1256bfbdaf9232b5bd03017c8496c6495c1441f5b53ccac2ca76f5feb00180e5
+  configs\training\ppo_compact_signed_speed_mixed_v1.yaml: b519c317d18c49bf20b3338258aab1d30bb33f884787a535cfb2616f10be29b2
+  configs\vehicles\compact_semitrailer_v1.yaml: a04a3e7188caeb55c3db1473349e34ac90b45fe34d62815414965660bacc7f25
+resolved_episodes: resolved_episodes.yaml
+runs:
+- route: mixed
+  arm: signed_speed
+  seed: 0
+  status: complete
+  training_csv: training/mixed_signed_speed_seed0.csv
+  checkpoint: artifacts\20261209-1605_ppo_compact-signed-speed-mixed-v1\mixed_signed_speed_seed0\policy_final.zip
+  checkpoint_sha256: 53db690227fb9dd1b385f7d0a11c892473decaa09aab937ab2ee33933fb18ee3
+  actual_timesteps: 2000896
+presentation_figures: reports\presentation\20261209-1605_ppo_compact-signed-speed-mixed-v1
