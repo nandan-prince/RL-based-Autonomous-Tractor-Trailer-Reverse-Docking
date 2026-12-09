@@ -485,3 +485,37 @@ drawn behind the rear wall, one step limit for every tested method, clearer
 refusals for mismatched models) and bundle titles with stored results.
 650 tests pass (window test excluded); lint, format and type checks clean.
 The 3D renderer change for per-episode layouts was not exercised.
+
+## 2026-12-09 — Exploratory B4 route and obstacle replays
+
+The editable scenarios in `configs/scenarios/b4_probes/` keep the full-size
+vehicle, variant-S task, and frozen B4 checkpoint (policy SHA-256 prefix
+`4ea4fa5459d105833`). Each is a single deterministic 2D replay at seed
+500000. Reproduce with `reports/maneuver_demo/record_methods.py`, the
+selected bundle, the scenario YAML, seed 500000, a fresh output directory,
+and arguments `ppo 2d`.
+
+- Predefined reverse-only paths without obstacles: verified exact reflected
+  start poses and path points within numerical tolerance for each pair.
+  B4 docked in 486/487 steps on the 18 m radius 30-degree arcs, 443/444
+  steps on the 9 m radius 30-degree arcs, and 559/562 steps on the 12 m
+  radius quarter arcs (positive/negative dock-local lateral sign).
+  On the 30-degree pairs, mean absolute lateral tracking error was
+  about 0.073 m wide and 0.125/0.140 m tight. Tightening the arc moves its
+  start to keep the straight-leg join fixed. Maneuver NMPC docked on all six.
+- Hybrid A* with the same straight start: the open yard docked in 516
+  steps. The centered container triggered a planner fallback, then PPO
+  collided in 263 steps. Maneuver NMPC also collided on that fallback.
+- The adapted 90-degree obstacle layout (`planner_detour`) produced
+  a route with three direction changes. B4 docked in 845 steps.
+- The two mirrored `curve_gentle` S-curve probes change curvature sign
+  and start 12 m off the dock centerline with both bodies aligned to the
+  dock axis. B4 hit the trailer rear wall contact in 466/465 steps
+  (positive/negative). Maneuver NMPC stalled at 915 steps on both sides.
+  This pair exposes a failure on this reference and terminal approach,
+  without isolating a PPO-specific limitation.
+
+These hand-designed visual probes provide examples of path tracking and
+planner-dependent failure. They do not estimate success rates, a curvature
+limit, or safety. Videos are local ignored artifacts under
+`artifacts/b4-probes.kO6yG8/`.
