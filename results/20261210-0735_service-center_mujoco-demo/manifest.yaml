@@ -1,0 +1,17 @@
+experiment_id: 20261210-0735_service-center_mujoco-demo
+status: complete
+definition: configs/experiments/20261210-0735_service-center_mujoco-demo.yaml
+base_revision: 63b303c
+worktree: local uncommitted service-center implementation
+platform: Darwin arm64
+python: 3.11.0
+mujoco: 3.17.0
+command: .venv/bin/python .venv/bin/mjpython scripts/export_service_center_demo.py --record
+summary: summary.json
+artifacts: reports/presentation/figures/ltl_service_center
+paper_figure: paper/figures/ltl_service_center_approach.png
+metrics: metrics.csv
+route: planned_route.csv
+file_sha256:
+  models/ladder_b3_obstacle_training.dockpolicy.zip: ce6352c9f3fdbd33d8b4c718a582f4e53bab271558a2cbb981009e8c5265e4d0
+  configs/environments/ltl_service_center_v1.yaml: d8872213a274c6e8233b6754a8b6c2d3e109241e3dd129f1a41a948ff3d5a971

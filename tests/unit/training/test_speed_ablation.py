@@ -9,6 +9,7 @@ from stable_baselines3 import PPO
 from trailer_docking.training.speed_ablation import (
     ARMS,
     DEFAULT,
+    REVERSE_CONFIG,
     SINGLE_CONFIG,
     MixedRouteEnv,
     SpeedAblationEnv,
@@ -22,9 +23,15 @@ from trailer_docking.training.speed_ablation import (
 
 
 @pytest.mark.parametrize("route", ["straight", "arc30"])
-def test_speed_arm_matches_fixed_arm_under_identical_commands(route: str) -> None:
+@pytest.mark.parametrize("arm", ["signed_speed", "variable_reverse"])
+def test_speed_arm_matches_fixed_arm_under_identical_commands(
+    route: str, arm: str
+) -> None:
     _, _, shaping, routes, episodes = prepare(DEFAULT)
-    fixed, signed = (SpeedAblationEnv(routes[route], arm, shaping, 4) for arm in ARMS)
+    fixed, signed = (
+        SpeedAblationEnv(routes[route], selection, shaping, 4)
+        for selection in ("fixed_reverse", arm)
+    )
     try:
         opts = {"resolved_episode": episodes[route][0]}
         a, _ = fixed.reset(options=opts)
@@ -74,13 +81,19 @@ def test_untrained_policy_evaluation_and_plot_export(tmp_path: Path) -> None:
             assert (tmp_path / f"{stem}.{suffix}").stat().st_size > 0
 
 
+@pytest.mark.parametrize(
+    ("config", "arm"),
+    [(SINGLE_CONFIG, "signed_speed"), (REVERSE_CONFIG, "variable_reverse")],
+)
 def test_single_policy_mixes_routes_and_exports_separate_results(
     tmp_path: Path,
+    config: Path,
+    arm: str,
 ) -> None:
-    study, _, shaping, routes, episodes = prepare(SINGLE_CONFIG)
-    assert study["arms"] == ["signed_speed"]
+    study, _, shaping, routes, episodes = prepare(config)
+    assert study["arms"] == [arm]
     assert study["training_seeds"] == [0]
-    env = MixedRouteEnv(routes, shaping, 2)
+    env = MixedRouteEnv(routes, shaping, 2, arm=arm)
     try:
         model = PPO("MlpPolicy", env, seed=0, n_steps=8, batch_size=4, device="cpu")
         learning_rows = []
@@ -93,19 +106,19 @@ def test_single_policy_mixes_routes_and_exports_separate_results(
             assert terminated or truncated
             assert info["study_metrics"]["training_route"] == expected
             learning_rows.append(info["study_metrics"])
-        curves = training_curves("mixed", "signed_speed", learning_rows)
+        curves = training_curves("mixed", arm, learning_rows)
         assert [len(rows) for _, _, rows in curves] == [2, 1]
         trials = []
         for name, scenario in routes.items():
-            check = SpeedAblationEnv(scenario, "signed_speed", shaping, 2)
+            check = SpeedAblationEnv(scenario, arm, shaping, 2)
             try:
                 (trial,) = evaluate(model, check, episodes[name][:1])
-                trials.append(
-                    {"route": name, "arm": "signed_speed", "training_seed": 0, **trial}
-                )
+                if arm == "variable_reverse":
+                    assert trial["forward_distance_m"] == trial["forward_segments"] == 0
+                trials.append({"route": name, "arm": arm, "training_seed": 0, **trial})
             finally:
                 check.close()
-        result = summarize(trials, selected_arms=("signed_speed",))
+        result = summarize(trials, selected_arms=(arm,))
         assert set(result) == {"straight", "arc30"}
         assert all(
             "discordant_by_training_seed" not in cell for cell in result.values()

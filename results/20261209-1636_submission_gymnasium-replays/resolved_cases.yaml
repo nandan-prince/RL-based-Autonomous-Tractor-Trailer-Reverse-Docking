@@ -1,0 +1,4069 @@
+- case: compact-straight-nominal
+  group: compact-matched
+  scenario:
+    name: straight
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 4.0
+      - 5.0
+      lateral:
+      - 0.0
+      - 0.0
+      trailer_yaw:
+      - 0.0
+      - 0.0
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: centerline
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 310000
+    scenario_fingerprint: f8d6440469fb282a4285e51f8be748290de8d10b957093c2f7bb604d06cebe97
+    episode_fingerprint: 37d08b4e0fe0fd63a3d1d07a9e4ea25c2b390bb70a9b6613bdac958975748048
+    tractor_pose:
+      x: 15.540445113804205
+      y: 0.0
+      yaw: 0.0
+    trailer_yaw: 0.0
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 10.540445113804205
+      y: 0.0
+    reference_planner: centerline
+  methods:
+  - compact-arc90-final
+  - nmpc
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: compact-straight-offset
+  group: compact-matched
+  scenario:
+    name: straight
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 4.0
+      - 5.0
+      lateral:
+      - 0.0
+      - 0.0
+      trailer_yaw:
+      - 0.0
+      - 0.0
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: centerline
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 310000
+    scenario_fingerprint: f8d6440469fb282a4285e51f8be748290de8d10b957093c2f7bb604d06cebe97
+    episode_fingerprint: e69645838115a7c984a43c52fec4738fa784955240cdadf876807dc2f05bb2c1
+    tractor_pose:
+      x: 15.540445113804205
+      y: 0.35
+      yaw: 0.0
+    trailer_yaw: 0.0
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 10.540445113804205
+      y: 0.0
+    reference_planner: centerline
+  methods:
+  - compact-arc90-final
+  - nmpc
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: compact-arc30-original-nominal
+  group: compact-matched
+  scenario:
+    name: arc30-original
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 9.0
+      - 10.0
+      lateral:
+      - 1.339745962
+      - 1.473720558
+      trailer_yaw:
+      - 0.506145483
+      - 0.541052068
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: arc_30
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 310000
+    scenario_fingerprint: 3dbd86339fb45150ae3547071b5342b73be6b800a4fed89c82a8fd6966b573fa
+    episode_fingerprint: 2713f226a5ceeae1505b654c995e5824f27545631899545580d94cd876281b95
+    tractor_pose:
+      x: 19.90001477142678
+      y: 3.879828821999597
+      yaw: 0.5116988034256107
+    trailer_yaw: 0.5116988034256107
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 10.197891200943953
+      y: 0.0
+    - x: 10.452172165227996
+      y: 0.0030260792407315186
+    - x: 10.706309102074997
+      y: 0.012102602959528603
+    - x: 10.96015806562658
+      y: 0.027224430117019117
+    - x: 11.213575273135504
+      y: 0.04838299554980226
+    - x: 11.466417186405728
+      y: 0.07556631482184518
+    - x: 11.718540593093982
+      y: 0.10875899101259721
+    - x: 11.96980268782674
+      y: 0.1479422234379624
+    - x: 12.220061153086718
+      y: 0.19309381829921707
+    - x: 12.46917423982301
+      y: 0.24418820125380314
+    - x: 12.717000847739271
+      y: 0.30119643190091305
+    - x: 12.963400605214407
+      y: 0.3640862201736363
+    - x: 13.208233948810562
+      y: 0.4328219446284014
+    - x: 13.451362202323324
+      y: 0.5073646726213323
+    - x: 13.692647655329404
+      y: 0.5876721823601172
+    - x: 13.931953641187278
+      y: 0.6736989868188765
+    - x: 14.16914461444662
+      y: 0.7653963595024976
+    - x: 14.404086227622699
+      y: 0.8627123620458426
+    - x: 14.636645407292196
+      y: 0.9655918736321825
+    - x: 14.866690429467429
+      y: 1.0739766222142193
+    - x: 15.094090994206194
+      y: 1.1878052175199867
+    - x: 15.318718299415057
+      y: 1.307013185824957
+    - x: 15.540445113804207
+      y: 1.4315330064706395
+    reference_planner: arc_30
+  methods:
+  - compact-arc90-final
+  - nmpc
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: compact-arc30-original-offset
+  group: compact-matched
+  scenario:
+    name: arc30-original
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 9.0
+      - 10.0
+      lateral:
+      - 1.339745962
+      - 1.473720558
+      trailer_yaw:
+      - 0.506145483
+      - 0.541052068
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: arc_30
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 310000
+    scenario_fingerprint: 3dbd86339fb45150ae3547071b5342b73be6b800a4fed89c82a8fd6966b573fa
+    episode_fingerprint: 011c7608cf8fcd6ee2ef0ecae1d2bddcb8346c0691b38d05e68ce681c3c4bdc4
+    tractor_pose:
+      x: 19.72863406433975
+      y: 4.184998698033177
+      yaw: 0.5116988034256107
+    trailer_yaw: 0.5116988034256107
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 10.197891200943953
+      y: 0.0
+    - x: 10.452172165227996
+      y: 0.0030260792407315186
+    - x: 10.706309102074997
+      y: 0.012102602959528603
+    - x: 10.96015806562658
+      y: 0.027224430117019117
+    - x: 11.213575273135504
+      y: 0.04838299554980226
+    - x: 11.466417186405728
+      y: 0.07556631482184518
+    - x: 11.718540593093982
+      y: 0.10875899101259721
+    - x: 11.96980268782674
+      y: 0.1479422234379624
+    - x: 12.220061153086718
+      y: 0.19309381829921707
+    - x: 12.46917423982301
+      y: 0.24418820125380314
+    - x: 12.717000847739271
+      y: 0.30119643190091305
+    - x: 12.963400605214407
+      y: 0.3640862201736363
+    - x: 13.208233948810562
+      y: 0.4328219446284014
+    - x: 13.451362202323324
+      y: 0.5073646726213323
+    - x: 13.692647655329404
+      y: 0.5876721823601172
+    - x: 13.931953641187278
+      y: 0.6736989868188765
+    - x: 14.16914461444662
+      y: 0.7653963595024976
+    - x: 14.404086227622699
+      y: 0.8627123620458426
+    - x: 14.636645407292196
+      y: 0.9655918736321825
+    - x: 14.866690429467429
+      y: 1.0739766222142193
+    - x: 15.094090994206194
+      y: 1.1878052175199867
+    - x: 15.318718299415057
+      y: 1.307013185824957
+    - x: 15.540445113804207
+      y: 1.4315330064706395
+    reference_planner: arc_30
+  methods:
+  - compact-arc90-final
+  - nmpc
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: compact-arc30-mirrored-nominal
+  group: compact-matched
+  scenario:
+    name: arc30-mirrored
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 9.0
+      - 10.0
+      lateral:
+      - 1.339745962
+      - 1.473720558
+      trailer_yaw:
+      - 0.506145483
+      - 0.541052068
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: arc_30
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 310000
+    scenario_fingerprint: cd8a5ba454247e5186d4b353eb0f6fd56771be3acef35df1120a7fb9c7b030d5
+    episode_fingerprint: 76d9d212eccca8372c134972ff8d684ec6e65f40a784ddc9b8dcdc48d1452f3d
+    tractor_pose:
+      x: 19.90001477142678
+      y: -3.879828821999597
+      yaw: -0.5116988034256107
+    trailer_yaw: -0.5116988034256107
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 10.197891200943953
+      y: 0.0
+    - x: 10.452172165227996
+      y: -0.0030260792407315186
+    - x: 10.706309102074997
+      y: -0.012102602959528603
+    - x: 10.96015806562658
+      y: -0.027224430117019117
+    - x: 11.213575273135504
+      y: -0.04838299554980226
+    - x: 11.466417186405728
+      y: -0.07556631482184518
+    - x: 11.718540593093982
+      y: -0.10875899101259721
+    - x: 11.96980268782674
+      y: -0.1479422234379624
+    - x: 12.220061153086718
+      y: -0.19309381829921707
+    - x: 12.46917423982301
+      y: -0.24418820125380314
+    - x: 12.717000847739271
+      y: -0.30119643190091305
+    - x: 12.963400605214407
+      y: -0.3640862201736363
+    - x: 13.208233948810562
+      y: -0.4328219446284014
+    - x: 13.451362202323324
+      y: -0.5073646726213323
+    - x: 13.692647655329404
+      y: -0.5876721823601172
+    - x: 13.931953641187278
+      y: -0.6736989868188765
+    - x: 14.16914461444662
+      y: -0.7653963595024976
+    - x: 14.404086227622699
+      y: -0.8627123620458426
+    - x: 14.636645407292196
+      y: -0.9655918736321825
+    - x: 14.866690429467429
+      y: -1.0739766222142193
+    - x: 15.094090994206194
+      y: -1.1878052175199867
+    - x: 15.318718299415057
+      y: -1.307013185824957
+    - x: 15.540445113804207
+      y: -1.4315330064706395
+    reference_planner: arc_30
+  methods:
+  - compact-arc90-final
+  - nmpc
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: compact-arc30-mirrored-offset
+  group: compact-matched
+  scenario:
+    name: arc30-mirrored
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 9.0
+      - 10.0
+      lateral:
+      - 1.339745962
+      - 1.473720558
+      trailer_yaw:
+      - 0.506145483
+      - 0.541052068
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: arc_30
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 310000
+    scenario_fingerprint: cd8a5ba454247e5186d4b353eb0f6fd56771be3acef35df1120a7fb9c7b030d5
+    episode_fingerprint: 4b107035f868739ae0c33661136f28d2ed9ec7639b23006d0a1f0bbe8cffbc75
+    tractor_pose:
+      x: 19.72863406433975
+      y: -4.184998698033177
+      yaw: -0.5116988034256107
+    trailer_yaw: -0.5116988034256107
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 10.197891200943953
+      y: 0.0
+    - x: 10.452172165227996
+      y: -0.0030260792407315186
+    - x: 10.706309102074997
+      y: -0.012102602959528603
+    - x: 10.96015806562658
+      y: -0.027224430117019117
+    - x: 11.213575273135504
+      y: -0.04838299554980226
+    - x: 11.466417186405728
+      y: -0.07556631482184518
+    - x: 11.718540593093982
+      y: -0.10875899101259721
+    - x: 11.96980268782674
+      y: -0.1479422234379624
+    - x: 12.220061153086718
+      y: -0.19309381829921707
+    - x: 12.46917423982301
+      y: -0.24418820125380314
+    - x: 12.717000847739271
+      y: -0.30119643190091305
+    - x: 12.963400605214407
+      y: -0.3640862201736363
+    - x: 13.208233948810562
+      y: -0.4328219446284014
+    - x: 13.451362202323324
+      y: -0.5073646726213323
+    - x: 13.692647655329404
+      y: -0.5876721823601172
+    - x: 13.931953641187278
+      y: -0.6736989868188765
+    - x: 14.16914461444662
+      y: -0.7653963595024976
+    - x: 14.404086227622699
+      y: -0.8627123620458426
+    - x: 14.636645407292196
+      y: -0.9655918736321825
+    - x: 14.866690429467429
+      y: -1.0739766222142193
+    - x: 15.094090994206194
+      y: -1.1878052175199867
+    - x: 15.318718299415057
+      y: -1.307013185824957
+    - x: 15.540445113804207
+      y: -1.4315330064706395
+    reference_planner: arc_30
+  methods:
+  - compact-arc90-final
+  - nmpc
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: compact-arc90-original-nominal
+  group: compact-matched
+  scenario:
+    name: arc90-original
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 14.0
+      - 15.0
+      lateral:
+      - 10.0
+      - 11.0
+      trailer_yaw:
+      - 1.553343034
+      - 1.588249619
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: quarter_arc
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 310000
+    scenario_fingerprint: eb737c71bae9474ed94abbd54e1eae582d2fdf77d72e7732177295142b1a85df
+    episode_fingerprint: 60e5dc57b8edd80d8994bfdfcdb1e84afc3aa604ad0abd40d0077039fbfcbb4b
+    tractor_pose:
+      x: 20.601802805232833
+      y: 15.684731337180065
+      yaw: 1.5585244804918046
+    trailer_yaw: 1.5585244804918046
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 9.855337285819859
+      y: 0.0
+    - x: 10.117562958818382
+      y: 0.0032181547068304986
+    - x: 10.37963067687674
+      y: 0.0128706803312623
+    - x: 10.641382580200917
+      y: 0.02895176255278996
+    - x: 10.902660999231887
+      y: 0.051451714728792806
+    - x: 11.163308549619853
+      y: 0.08035698372940953
+    - x: 11.423168227026702
+      y: 0.1156501581014289
+    - x: 11.682083501699541
+      y: 0.157309978556309
+    - x: 11.939898412758376
+      y: 0.20531135077596666
+    - x: 12.196457662141105
+      y: 0.259625360528664
+    - x: 12.451606708149267
+      y: 0.3202192910858589
+    - x: 12.705191858538186
+      y: 0.3870566429295355
+    - x: 12.957060363095422
+      y: 0.46009715573815313
+    - x: 13.207060505651807
+      y: 0.5392968326379558
+    - x: 13.455041695469566
+      y: 0.6246079667050468
+    - x: 13.700854557952571
+      y: 0.7159791697022523
+    - x: 13.944351024623995
+      y: 0.8133554030334776
+    - x: 14.185384422317236
+      y: 0.9166780108968932
+    - x: 14.423809561526342
+      y: 1.0258847556170057
+    - x: 14.659482823862742
+      y: 1.1409098551342975
+    - x: 14.8922622485656
+      y: 1.261684022629885
+    - x: 15.122007618013654
+      y: 1.3881345082613066
+    - x: 15.348580542187083
+      y: 1.5201851429843054
+    - x: 15.571844542028472
+      y: 1.6577563844342162
+    - x: 15.791665131652694
+      y: 1.8007653648393098
+    - x: 16.007909899356186
+      y: 1.949125940937239
+    - x: 16.220448587376787
+      y: 2.1027487458645227
+    - x: 16.429153170356173
+      y: 2.2615412429878
+    - x: 16.633897932457522
+      y: 2.4254077816444357
+    - x: 16.834559543092045
+      y: 2.5942496547589093
+    - x: 17.031017131208717
+      y: 2.7679651583002594
+    - x: 17.223152358102478
+      y: 2.9464496525447967
+    - x: 17.410849488697046
+      y: 3.129595625107151
+    - x: 17.593995461259404
+      y: 3.3172927557017204
+    - x: 17.77247995550394
+      y: 3.509427982595483
+    - x: 17.946195459045292
+      y: 3.7058855707121534
+    - x: 18.115037332159766
+      y: 3.9065471813466783
+    - x: 18.2789038708164
+      y: 4.111291943448029
+    - x: 18.437696367939676
+      y: 4.3199965264274125
+    - x: 18.59131917286696
+      y: 4.532535214448016
+    - x: 18.73967974896489
+      y: 4.748779982151504
+    - x: 18.88268872936998
+      y: 4.968600571775727
+    - x: 19.020259970819893
+      y: 5.191864571617117
+    - x: 19.152310605542894
+      y: 5.418437495790544
+    - x: 19.278761091174314
+      y: 5.6481828652385975
+    - x: 19.3995352586699
+      y: 5.880962289941456
+    - x: 19.514560358187197
+      y: 6.116635552277857
+    - x: 19.62376710290731
+      y: 6.355060691486964
+    - x: 19.72708971077072
+      y: 6.596094089180204
+    - x: 19.824465944101945
+      y: 6.839590555851628
+    - x: 19.915837147099154
+      y: 7.085403418334634
+    - x: 20.001148281166245
+      y: 7.333384608152392
+    - x: 20.08034795806605
+      y: 7.583384750708778
+    - x: 20.153388470874667
+      y: 7.835253255266015
+    - x: 20.22022582271834
+      y: 8.088838405654931
+    - x: 20.280819753275537
+      y: 8.343987451663095
+    - x: 20.33513376302823
+      y: 8.600546701045822
+    - x: 20.38313513524789
+      y: 8.858361612104657
+    - x: 20.424794955702772
+      y: 9.1172768867775
+    - x: 20.46008813007479
+      y: 9.377136564184347
+    - x: 20.488993399075405
+      y: 9.637784114572312
+    - x: 20.51149335125141
+      y: 9.899062533603283
+    - x: 20.527574433472935
+      y: 10.16081443692746
+    - x: 20.537226959097367
+      y: 10.422882154985817
+    - x: 20.5404451138042
+      y: 10.685107827984341
+    reference_planner: quarter_arc
+  methods:
+  - compact-arc90-final
+  - nmpc
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: compact-arc90-original-offset
+  group: compact-matched
+  scenario:
+    name: arc90-original
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 14.0
+      - 15.0
+      lateral:
+      - 10.0
+      - 11.0
+      trailer_yaw:
+      - 1.553343034
+      - 1.588249619
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: quarter_arc
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 310000
+    scenario_fingerprint: eb737c71bae9474ed94abbd54e1eae582d2fdf77d72e7732177295142b1a85df
+    episode_fingerprint: ef452d006cabae6fdaf9131c4ff87cb2e578b64b42e84ee4996ae09ea6cdb0b0
+    tractor_pose:
+      x: 20.251829159589132
+      y: 15.689026375580069
+      yaw: 1.5585244804918046
+    trailer_yaw: 1.5585244804918046
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 9.855337285819859
+      y: 0.0
+    - x: 10.117562958818382
+      y: 0.0032181547068304986
+    - x: 10.37963067687674
+      y: 0.0128706803312623
+    - x: 10.641382580200917
+      y: 0.02895176255278996
+    - x: 10.902660999231887
+      y: 0.051451714728792806
+    - x: 11.163308549619853
+      y: 0.08035698372940953
+    - x: 11.423168227026702
+      y: 0.1156501581014289
+    - x: 11.682083501699541
+      y: 0.157309978556309
+    - x: 11.939898412758376
+      y: 0.20531135077596666
+    - x: 12.196457662141105
+      y: 0.259625360528664
+    - x: 12.451606708149267
+      y: 0.3202192910858589
+    - x: 12.705191858538186
+      y: 0.3870566429295355
+    - x: 12.957060363095422
+      y: 0.46009715573815313
+    - x: 13.207060505651807
+      y: 0.5392968326379558
+    - x: 13.455041695469566
+      y: 0.6246079667050468
+    - x: 13.700854557952571
+      y: 0.7159791697022523
+    - x: 13.944351024623995
+      y: 0.8133554030334776
+    - x: 14.185384422317236
+      y: 0.9166780108968932
+    - x: 14.423809561526342
+      y: 1.0258847556170057
+    - x: 14.659482823862742
+      y: 1.1409098551342975
+    - x: 14.8922622485656
+      y: 1.261684022629885
+    - x: 15.122007618013654
+      y: 1.3881345082613066
+    - x: 15.348580542187083
+      y: 1.5201851429843054
+    - x: 15.571844542028472
+      y: 1.6577563844342162
+    - x: 15.791665131652694
+      y: 1.8007653648393098
+    - x: 16.007909899356186
+      y: 1.949125940937239
+    - x: 16.220448587376787
+      y: 2.1027487458645227
+    - x: 16.429153170356173
+      y: 2.2615412429878
+    - x: 16.633897932457522
+      y: 2.4254077816444357
+    - x: 16.834559543092045
+      y: 2.5942496547589093
+    - x: 17.031017131208717
+      y: 2.7679651583002594
+    - x: 17.223152358102478
+      y: 2.9464496525447967
+    - x: 17.410849488697046
+      y: 3.129595625107151
+    - x: 17.593995461259404
+      y: 3.3172927557017204
+    - x: 17.77247995550394
+      y: 3.509427982595483
+    - x: 17.946195459045292
+      y: 3.7058855707121534
+    - x: 18.115037332159766
+      y: 3.9065471813466783
+    - x: 18.2789038708164
+      y: 4.111291943448029
+    - x: 18.437696367939676
+      y: 4.3199965264274125
+    - x: 18.59131917286696
+      y: 4.532535214448016
+    - x: 18.73967974896489
+      y: 4.748779982151504
+    - x: 18.88268872936998
+      y: 4.968600571775727
+    - x: 19.020259970819893
+      y: 5.191864571617117
+    - x: 19.152310605542894
+      y: 5.418437495790544
+    - x: 19.278761091174314
+      y: 5.6481828652385975
+    - x: 19.3995352586699
+      y: 5.880962289941456
+    - x: 19.514560358187197
+      y: 6.116635552277857
+    - x: 19.62376710290731
+      y: 6.355060691486964
+    - x: 19.72708971077072
+      y: 6.596094089180204
+    - x: 19.824465944101945
+      y: 6.839590555851628
+    - x: 19.915837147099154
+      y: 7.085403418334634
+    - x: 20.001148281166245
+      y: 7.333384608152392
+    - x: 20.08034795806605
+      y: 7.583384750708778
+    - x: 20.153388470874667
+      y: 7.835253255266015
+    - x: 20.22022582271834
+      y: 8.088838405654931
+    - x: 20.280819753275537
+      y: 8.343987451663095
+    - x: 20.33513376302823
+      y: 8.600546701045822
+    - x: 20.38313513524789
+      y: 8.858361612104657
+    - x: 20.424794955702772
+      y: 9.1172768867775
+    - x: 20.46008813007479
+      y: 9.377136564184347
+    - x: 20.488993399075405
+      y: 9.637784114572312
+    - x: 20.51149335125141
+      y: 9.899062533603283
+    - x: 20.527574433472935
+      y: 10.16081443692746
+    - x: 20.537226959097367
+      y: 10.422882154985817
+    - x: 20.5404451138042
+      y: 10.685107827984341
+    reference_planner: quarter_arc
+  methods:
+  - compact-arc90-final
+  - nmpc
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: compact-arc90-mirrored-nominal
+  group: compact-matched
+  scenario:
+    name: arc90-mirrored
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 14.0
+      - 15.0
+      lateral:
+      - 10.0
+      - 11.0
+      trailer_yaw:
+      - 1.553343034
+      - 1.588249619
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: quarter_arc
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 310000
+    scenario_fingerprint: e05565369c75f394a1ec9d6092de63309790f065bb543f296f678f37b08c161f
+    episode_fingerprint: 4af37806244848bae006db229db6a8f11d4be388405ac31df77dce733621acde
+    tractor_pose:
+      x: 20.601802805232833
+      y: -15.684731337180065
+      yaw: -1.5585244804918046
+    trailer_yaw: -1.5585244804918046
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 9.855337285819859
+      y: 0.0
+    - x: 10.117562958818382
+      y: -0.0032181547068304986
+    - x: 10.37963067687674
+      y: -0.0128706803312623
+    - x: 10.641382580200917
+      y: -0.02895176255278996
+    - x: 10.902660999231887
+      y: -0.051451714728792806
+    - x: 11.163308549619853
+      y: -0.08035698372940953
+    - x: 11.423168227026702
+      y: -0.1156501581014289
+    - x: 11.682083501699541
+      y: -0.157309978556309
+    - x: 11.939898412758376
+      y: -0.20531135077596666
+    - x: 12.196457662141105
+      y: -0.259625360528664
+    - x: 12.451606708149267
+      y: -0.3202192910858589
+    - x: 12.705191858538186
+      y: -0.3870566429295355
+    - x: 12.957060363095422
+      y: -0.46009715573815313
+    - x: 13.207060505651807
+      y: -0.5392968326379558
+    - x: 13.455041695469566
+      y: -0.6246079667050468
+    - x: 13.700854557952571
+      y: -0.7159791697022523
+    - x: 13.944351024623995
+      y: -0.8133554030334776
+    - x: 14.185384422317236
+      y: -0.9166780108968932
+    - x: 14.423809561526342
+      y: -1.0258847556170057
+    - x: 14.659482823862742
+      y: -1.1409098551342975
+    - x: 14.8922622485656
+      y: -1.261684022629885
+    - x: 15.122007618013654
+      y: -1.3881345082613066
+    - x: 15.348580542187083
+      y: -1.5201851429843054
+    - x: 15.571844542028472
+      y: -1.6577563844342162
+    - x: 15.791665131652694
+      y: -1.8007653648393098
+    - x: 16.007909899356186
+      y: -1.949125940937239
+    - x: 16.220448587376787
+      y: -2.1027487458645227
+    - x: 16.429153170356173
+      y: -2.2615412429878
+    - x: 16.633897932457522
+      y: -2.4254077816444357
+    - x: 16.834559543092045
+      y: -2.5942496547589093
+    - x: 17.031017131208717
+      y: -2.7679651583002594
+    - x: 17.223152358102478
+      y: -2.9464496525447967
+    - x: 17.410849488697046
+      y: -3.129595625107151
+    - x: 17.593995461259404
+      y: -3.3172927557017204
+    - x: 17.77247995550394
+      y: -3.509427982595483
+    - x: 17.946195459045292
+      y: -3.7058855707121534
+    - x: 18.115037332159766
+      y: -3.9065471813466783
+    - x: 18.2789038708164
+      y: -4.111291943448029
+    - x: 18.437696367939676
+      y: -4.3199965264274125
+    - x: 18.59131917286696
+      y: -4.532535214448016
+    - x: 18.73967974896489
+      y: -4.748779982151504
+    - x: 18.88268872936998
+      y: -4.968600571775727
+    - x: 19.020259970819893
+      y: -5.191864571617117
+    - x: 19.152310605542894
+      y: -5.418437495790544
+    - x: 19.278761091174314
+      y: -5.6481828652385975
+    - x: 19.3995352586699
+      y: -5.880962289941456
+    - x: 19.514560358187197
+      y: -6.116635552277857
+    - x: 19.62376710290731
+      y: -6.355060691486964
+    - x: 19.72708971077072
+      y: -6.596094089180204
+    - x: 19.824465944101945
+      y: -6.839590555851628
+    - x: 19.915837147099154
+      y: -7.085403418334634
+    - x: 20.001148281166245
+      y: -7.333384608152392
+    - x: 20.08034795806605
+      y: -7.583384750708778
+    - x: 20.153388470874667
+      y: -7.835253255266015
+    - x: 20.22022582271834
+      y: -8.088838405654931
+    - x: 20.280819753275537
+      y: -8.343987451663095
+    - x: 20.33513376302823
+      y: -8.600546701045822
+    - x: 20.38313513524789
+      y: -8.858361612104657
+    - x: 20.424794955702772
+      y: -9.1172768867775
+    - x: 20.46008813007479
+      y: -9.377136564184347
+    - x: 20.488993399075405
+      y: -9.637784114572312
+    - x: 20.51149335125141
+      y: -9.899062533603283
+    - x: 20.527574433472935
+      y: -10.16081443692746
+    - x: 20.537226959097367
+      y: -10.422882154985817
+    - x: 20.5404451138042
+      y: -10.685107827984341
+    reference_planner: quarter_arc
+  methods:
+  - compact-arc90-final
+  - nmpc
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: compact-arc90-mirrored-offset
+  group: compact-matched
+  scenario:
+    name: arc90-mirrored
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 14.0
+      - 15.0
+      lateral:
+      - 10.0
+      - 11.0
+      trailer_yaw:
+      - 1.553343034
+      - 1.588249619
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: quarter_arc
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 310000
+    scenario_fingerprint: e05565369c75f394a1ec9d6092de63309790f065bb543f296f678f37b08c161f
+    episode_fingerprint: 3e133628fa88c08a926de7619299a7d5b273d5af2c50987ff5f0fa0237047aa1
+    tractor_pose:
+      x: 20.251829159589132
+      y: -15.689026375580069
+      yaw: -1.5585244804918046
+    trailer_yaw: -1.5585244804918046
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 9.855337285819859
+      y: 0.0
+    - x: 10.117562958818382
+      y: -0.0032181547068304986
+    - x: 10.37963067687674
+      y: -0.0128706803312623
+    - x: 10.641382580200917
+      y: -0.02895176255278996
+    - x: 10.902660999231887
+      y: -0.051451714728792806
+    - x: 11.163308549619853
+      y: -0.08035698372940953
+    - x: 11.423168227026702
+      y: -0.1156501581014289
+    - x: 11.682083501699541
+      y: -0.157309978556309
+    - x: 11.939898412758376
+      y: -0.20531135077596666
+    - x: 12.196457662141105
+      y: -0.259625360528664
+    - x: 12.451606708149267
+      y: -0.3202192910858589
+    - x: 12.705191858538186
+      y: -0.3870566429295355
+    - x: 12.957060363095422
+      y: -0.46009715573815313
+    - x: 13.207060505651807
+      y: -0.5392968326379558
+    - x: 13.455041695469566
+      y: -0.6246079667050468
+    - x: 13.700854557952571
+      y: -0.7159791697022523
+    - x: 13.944351024623995
+      y: -0.8133554030334776
+    - x: 14.185384422317236
+      y: -0.9166780108968932
+    - x: 14.423809561526342
+      y: -1.0258847556170057
+    - x: 14.659482823862742
+      y: -1.1409098551342975
+    - x: 14.8922622485656
+      y: -1.261684022629885
+    - x: 15.122007618013654
+      y: -1.3881345082613066
+    - x: 15.348580542187083
+      y: -1.5201851429843054
+    - x: 15.571844542028472
+      y: -1.6577563844342162
+    - x: 15.791665131652694
+      y: -1.8007653648393098
+    - x: 16.007909899356186
+      y: -1.949125940937239
+    - x: 16.220448587376787
+      y: -2.1027487458645227
+    - x: 16.429153170356173
+      y: -2.2615412429878
+    - x: 16.633897932457522
+      y: -2.4254077816444357
+    - x: 16.834559543092045
+      y: -2.5942496547589093
+    - x: 17.031017131208717
+      y: -2.7679651583002594
+    - x: 17.223152358102478
+      y: -2.9464496525447967
+    - x: 17.410849488697046
+      y: -3.129595625107151
+    - x: 17.593995461259404
+      y: -3.3172927557017204
+    - x: 17.77247995550394
+      y: -3.509427982595483
+    - x: 17.946195459045292
+      y: -3.7058855707121534
+    - x: 18.115037332159766
+      y: -3.9065471813466783
+    - x: 18.2789038708164
+      y: -4.111291943448029
+    - x: 18.437696367939676
+      y: -4.3199965264274125
+    - x: 18.59131917286696
+      y: -4.532535214448016
+    - x: 18.73967974896489
+      y: -4.748779982151504
+    - x: 18.88268872936998
+      y: -4.968600571775727
+    - x: 19.020259970819893
+      y: -5.191864571617117
+    - x: 19.152310605542894
+      y: -5.418437495790544
+    - x: 19.278761091174314
+      y: -5.6481828652385975
+    - x: 19.3995352586699
+      y: -5.880962289941456
+    - x: 19.514560358187197
+      y: -6.116635552277857
+    - x: 19.62376710290731
+      y: -6.355060691486964
+    - x: 19.72708971077072
+      y: -6.596094089180204
+    - x: 19.824465944101945
+      y: -6.839590555851628
+    - x: 19.915837147099154
+      y: -7.085403418334634
+    - x: 20.001148281166245
+      y: -7.333384608152392
+    - x: 20.08034795806605
+      y: -7.583384750708778
+    - x: 20.153388470874667
+      y: -7.835253255266015
+    - x: 20.22022582271834
+      y: -8.088838405654931
+    - x: 20.280819753275537
+      y: -8.343987451663095
+    - x: 20.33513376302823
+      y: -8.600546701045822
+    - x: 20.38313513524789
+      y: -8.858361612104657
+    - x: 20.424794955702772
+      y: -9.1172768867775
+    - x: 20.46008813007479
+      y: -9.377136564184347
+    - x: 20.488993399075405
+      y: -9.637784114572312
+    - x: 20.51149335125141
+      y: -9.899062533603283
+    - x: 20.527574433472935
+      y: -10.16081443692746
+    - x: 20.537226959097367
+      y: -10.422882154985817
+    - x: 20.5404451138042
+      y: -10.685107827984341
+    reference_planner: quarter_arc
+  methods:
+  - compact-arc90-final
+  - nmpc
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: showcase-gentle
+  group: compact-showcase
+  scenario:
+    name: open-dock-gentle-curve-v1
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_docking_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: 0.5
+      path_heading_weight: 0.2
+      reward_progress: 10.0
+      reward_time: 0.01
+      reward_lateral_improvement: 0.0
+      reward_lateral_deviation_multiplier: 2.0
+      reward_heading_improvement: 0.0
+      reward_articulation: 0.15
+      reward_steering_rate: 0.02
+      reward_success: 100.0
+      reward_collision: 100.0
+      reward_jackknife: 100.0
+      reward_out_of_bounds: 50.0
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 8.0
+      - 8.0
+      lateral:
+      - 0.5
+      - 0.5
+      trailer_yaw:
+      - 0.0
+      - 0.0
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: curve_gentle
+    obstacles: []
+  episode:
+    seed: 100000
+    scenario_fingerprint: 0ab7a634df16fb0e1a356b098c8071294c5b2ed908461c95ec6e847f70baa103
+    episode_fingerprint: 9178aa8eece01df3e3649fb1e31d8c8450cff00699e9f65c672e59a769f34a27
+    tractor_pose:
+      x: 19.0
+      y: 0.5
+      yaw: 0.0
+    trailer_yaw: 0.0
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 0.6096699218749999
+      y: 0.0009218750000000002
+    - x: 0.966890625
+      y: 0.003625
+    - x: 1.3217910156250001
+      y: 0.008015625
+    - x: 1.6745000000000003
+      y: 0.014000000000000004
+    - x: 2.025146484375
+      y: 0.021484375
+    - x: 2.3738593749999994
+      y: 0.030375
+    - x: 2.7207675781249994
+      y: 0.04057812499999999
+    - x: 3.0660000000000007
+      y: 0.05200000000000002
+    - x: 3.4096855468750005
+      y: 0.064546875
+    - x: 3.751953125
+      y: 0.078125
+    - x: 4.092931640625
+      y: 0.092640625
+    - x: 4.4327499999999995
+      y: 0.10799999999999998
+    - x: 4.771537109375001
+      y: 0.12410937500000002
+    - x: 5.109421875
+      y: 0.140875
+    - x: 5.446533203125
+      y: 0.158203125
+    - x: 5.783
+      y: 0.17600000000000002
+    - x: 6.118951171874999
+      y: 0.19417187499999997
+    - x: 6.454515625000002
+      y: 0.21262500000000004
+    - x: 6.789822265625
+      y: 0.231265625
+    - x: 7.125
+      y: 0.25
+    - x: 7.460177734375
+      y: 0.26873437499999997
+    - x: 7.795484375000001
+      y: 0.28737500000000005
+    - x: 8.131048828125
+      y: 0.305828125
+    - x: 8.467
+      y: 0.324
+    - x: 8.803466796875
+      y: 0.341796875
+    - x: 9.140578125000001
+      y: 0.359125
+    - x: 9.478462890625
+      y: 0.37589062500000003
+    - x: 9.817249999999998
+      y: 0.39199999999999996
+    - x: 10.157068359375
+      y: 0.407359375
+    - x: 10.498046875
+      y: 0.421875
+    - x: 10.840314453125
+      y: 0.435453125
+    - x: 11.184000000000001
+      y: 0.44800000000000006
+    - x: 11.529232421875
+      y: 0.459421875
+    - x: 11.876140625
+      y: 0.46962499999999996
+    - x: 12.224853515625
+      y: 0.478515625
+    - x: 12.575500000000002
+      y: 0.48600000000000004
+    - x: 12.928208984375
+      y: 0.49198437500000003
+    - x: 13.283109374999999
+      y: 0.496375
+    - x: 13.640330078124999
+      y: 0.499078125
+    - x: 14.0
+      y: 0.5
+    reference_planner: curve_gentle
+  methods:
+  - compact-gentle-100k
+  max_episode_steps: 900
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: showcase-arc30-proximity
+  group: compact-showcase
+  scenario:
+    name: open-dock-arc-30-alignment-proximity-v1
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_alignment_proximity_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 9.0
+      - 10.0
+      lateral:
+      - 1.339745962
+      - 1.473720558
+      trailer_yaw:
+      - 0.506145483
+      - 0.541052068
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: arc_30
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 100000
+    scenario_fingerprint: 03f965fa18775f94e7c0ceada57c11b182cf3eca0da8d810de60f888e208dba8
+    episode_fingerprint: f7ca560655b483f34e4786251cb1ec39a045af61c0b2645a1af0c36b97359017
+    tractor_pose:
+      x: 19.40675395608791
+      y: 3.974102567448268
+      yaw: 0.5302729860225877
+    trailer_yaw: 0.5302729860225877
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 9.699631434978034
+      y: 0.0
+    - x: 9.95635039884565
+      y: 0.0030550927374733364
+    - x: 10.212923954367383
+      y: 0.012218640512943402
+    - x: 10.46920677555818
+      y: 0.02748545299568869
+    - x: 10.725053701107996
+      y: 0.048846882901081336
+    - x: 10.98031981660271
+      y: 0.07629083088849808
+    - x: 11.234860536605176
+      y: 0.1098017524145176
+    - x: 11.488531686549955
+      y: 0.14936066653750826
+    - x: 11.74118958440532
+      y: 0.19494516666864548
+    - x: 11.992691122056275
+      y: 0.2465294332632316
+    - x: 12.242893846362527
+      y: 0.3040842484451658
+    - x: 12.49165603984544
+      y: 0.36757701255625574
+    - x: 12.738836800958328
+      y: 0.4369717626210154
+    - x: 12.984296123894582
+      y: 0.5122291927164683
+    - x: 13.227894977888452
+      y: 0.5933066762354462
+    - x: 13.46949538596354
+      y: 0.6801582900307482
+    - x: 13.708960503084427
+      y: 0.7727348404264991
+    - x: 13.946154693667152
+      y: 0.8709838910819732
+    - x: 14.180943608404656
+      y: 0.974849792692088
+    - x: 14.413194260363639
+      y: 1.0842737145077668
+    - x: 14.642775100309787
+      y: 1.199193677658294
+    - x: 14.869556091218639
+      y: 1.3195445902568113
+    - x: 15.09340878192995
+      y: 1.4452582842690491
+    reference_planner: arc_30
+  methods:
+  - compact-arc30-proximity-1560k
+  max_episode_steps: 50000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: showcase-arc30-original
+  group: compact-showcase
+  scenario:
+    name: open-dock-arc-30-full-rig-finish-v1
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 9.0
+      - 10.0
+      lateral:
+      - 1.339745962
+      - 1.473720558
+      trailer_yaw:
+      - 0.506145483
+      - 0.541052068
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: arc_30
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 100002
+    scenario_fingerprint: 0ff18ae66de39b9134c8c8fbb72be021d046bb7f47e4ad699db8501be74dd209
+    episode_fingerprint: a969b795a129c82c6cd75346f14e6aae5c81f8aa95e76c052e999f58ddd44e29
+    tractor_pose:
+      x: 20.198074689413204
+      y: 3.8178106690654854
+      yaw: 0.5089948127529079
+    trailer_yaw: 0.5089948127529079
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 10.676774148932283
+      y: 0.0
+    - x: 10.922134439041901
+      y: 0.0029199184551274367
+    - x: 11.167355754479011
+      y: 0.011678019947707917
+    - x: 11.412299199287832
+      y: 0.026269343796097952
+    - x: 11.656826034901458
+      y: 0.04668562531960162
+    - x: 11.900797758724854
+      y: 0.07291530051967073
+    - x: 12.144076182584193
+      y: 0.10494351262987861
+    - x: 12.386523510998106
+      y: 0.142752120530944
+    - x: 12.628002419226508
+      y: 0.1863197090260635
+    - x: 12.86837613105278
+      y: 0.23562160097069726
+    - x: 13.107508496255283
+      y: 0.29062987124997064
+    - x: 13.345264067724274
+      y: 0.3513133625957526
+    - x: 13.5815081781806
+      y: 0.41763770323446814
+    - x: 13.816107016452662
+      y: 0.4895653263556284
+    - x: 14.048927703268491
+      y: 0.5670554913900769
+    - x: 14.279838366519977
+      y: 0.6500643070858776
+    - x: 14.508708215956627
+      y: 0.7385447563687849
+    - x: 14.735407617266556
+      y: 0.8324467229732186
+    - x: 14.959808165502734
+      y: 0.9317170198286416
+    - x: 15.181782757812908
+      y: 1.0362994191852866
+    - x: 15.401205665432013
+      y: 1.1461346844621456
+    - x: 15.617952604896278
+      y: 1.2611606037992034
+    - x: 15.83190080843869
+      y: 1.3813120252948925
+    reference_planner: arc_30
+  methods:
+  - compact-arc30-original-220k
+  max_episode_steps: 50000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: showcase-arc30-mirror
+  group: compact-showcase
+  scenario:
+    name: open-dock-arc-30-full-rig-mirrored-v1
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 9.0
+      - 10.0
+      lateral:
+      - 1.339745962
+      - 1.473720558
+      trailer_yaw:
+      - 0.506145483
+      - 0.541052068
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+      mirror_starts: true
+    planner: arc_30
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 200003
+    scenario_fingerprint: 08975382ca22baedbb042742395ffb214f85e75f40091650ac83f63e37d62822
+    episode_fingerprint: a0b1691eccf759d6a890cf2fce77f3ee200d26cf509c4d3389c8e89a4937c6bf
+    tractor_pose:
+      x: 19.933843970708384
+      y: -3.943286580554071
+      yaw: -0.5292492308618337
+    trailer_yaw: -0.5292492308618337
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 10.322656653955178
+      y: 0.0
+    - x: 10.574686430926302
+      y: -0.002999288909753333
+    - x: 10.826573455556773
+      y: -0.01199545680994365
+    - x: 11.07817505636237
+      y: -0.026983408175587368
+    - x: 11.32934872352597
+      y: -0.047954653671953104
+    - x: 11.579952189616593
+      y: -0.07489731496300818
+    - x: 11.829843510171207
+      y: -0.10779613143943659
+    - x: 12.078881144093568
+      y: -0.14663246886240358
+    - x: 12.326924033824604
+      y: -0.19138432991819662
+    - x: 12.573831685238902
+      y: -0.24202636667772784
+    - x: 12.819464247222092
+      y: -0.29852989495387544
+    - x: 13.063682590883984
+      y: -0.36086291054850883
+    - x: 13.306348388362657
+      y: -0.4289901073800107
+    - x: 13.54732419117483
+      y: -0.5028728974810096
+    - x: 13.78647350806813
+      y: -0.5824694328550202
+    - x: 14.023660882331205
+      y: -0.6677346291795891
+    - x: 14.258751968517824
+      y: -0.7586201913425346
+    - x: 14.491613608541574
+      y: -0.8550746407968136
+    - x: 14.722113907098015
+      y: -0.9570433447185117
+    - x: 14.95012230637157
+      y: -1.0644685469514588
+    - x: 15.175509659984872
+      y: -1.1772894007209251
+    - x: 15.39814830614863
+      y: -1.295442003097885
+    - x: 15.617912139970628
+      y: -1.4188594311943112
+    reference_planner: arc_30
+  methods:
+  - compact-arc30-mirrored-240k
+  max_episode_steps: 50000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: showcase-arc90-original
+  group: compact-showcase
+  scenario:
+    name: open-dock-arc-90-full-rig-mirrored-v1
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 14.0
+      - 15.0
+      lateral:
+      - 10.0
+      - 11.0
+      trailer_yaw:
+      - 1.553343034
+      - 1.588249619
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+      mirror_starts: true
+    planner: quarter_arc
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 200002
+    scenario_fingerprint: 8132af36dab00ed39830be48709801227dbb001371984e2526d80710ed8244df
+    episode_fingerprint: 497c3a2431623b2de49ab00458a729e5462abbd44167fa122e8faaa61012577d
+    tractor_pose:
+      x: 19.944083705975295
+      y: 15.530588710189356
+      yaw: 1.5851121910872177
+    trailer_yaw: 1.5851121910872177
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 9.48455952113848
+      y: 0.0
+    - x: 9.743005678883325
+      y: 0.0031717707480667426
+    - x: 10.001296158326669
+      y: 0.01268517243616961
+    - x: 10.259275374941797
+      y: 0.028534474546860235
+    - x: 10.516787931695086
+      y: 0.0507101300531899
+    - x: 10.773678712651362
+      y: 0.07919878116948485
+    - x: 11.029792976409944
+      y: 0.11398326739756906
+    - x: 11.284976449315067
+      y: 0.1550426358636174
+    - x: 11.539075418384584
+      y: 0.20235215393937248
+    - x: 11.791936823900897
+      y: 0.25588332414016257
+    - x: 12.043408351608422
+      y: 0.3156039012907194
+    - x: 12.29333852446199
+      y: 0.3814779119484624
+    - x: 12.54157679387097
+      y: 0.4534656760725598
+    - x: 12.787973630384094
+      y: 0.5315238309256983
+    - x: 13.032380613760417
+      y: 0.6156053571941777
+    - x: 13.27465052237212
+      y: 0.7056596073105842
+    - x: 13.514637421885311
+      y: 0.8016323359619946
+    - x: 13.75219675316541
+      y: 0.9034657327653177
+    - x: 13.987185419354173
+      y: 1.0110984570901178
+    - x: 14.219461872065875
+      y: 1.124465675007907
+    - x: 14.448886196650783
+      y: 1.2434990983456853
+    - x: 14.675320196474491
+      y: 1.3681270258201803
+    - x: 14.89862747616242
+      y: 1.49827438622802
+    - x: 15.118673523759284
+      y: 1.633862783665818
+    - x: 15.335325791754059
+      y: 1.7748105447529348
+    - x: 15.548453776921662
+      y: 1.9210327678284667
+    - x: 15.757929098933188
+      y: 2.072441374092835
+    - x: 15.963625577687448
+      y: 2.2289451606631587
+    - x: 16.16541930931713
+      y: 2.3904498555104596
+    - x: 16.363188740823848
+      y: 2.556858174245613
+    - x: 16.556814743297142
+      y: 2.728069878719819
+    - x: 16.746180683673263
+      y: 2.9039818374043236
+    - x: 16.931172494990577
+      y: 3.0844880875129843
+    - x: 17.11167874509924
+      y: 3.2694798988303
+    - x: 17.287590703783742
+      y: 3.4588458392064223
+    - x: 17.45880240825795
+      y: 3.652471841679715
+    - x: 17.625210726993103
+      y: 3.8502412731864353
+    - x: 17.786715421840405
+      y: 4.052035004816116
+    - x: 17.943219208410728
+      y: 4.2577314835703755
+    - x: 18.0946278146751
+      y: 4.467206805581903
+    - x: 18.24085003775063
+      y: 4.6803347907495025
+    - x: 18.381797798837745
+      y: 4.89698705874428
+    - x: 18.517386196275545
+      y: 5.117033106341145
+    - x: 18.647533556683385
+      y: 5.340340386029073
+    - x: 18.772161484157877
+      y: 5.5667743858527805
+    - x: 18.89119490749566
+      y: 5.7961987104376895
+    - x: 19.004562125413447
+      y: 6.028475163149391
+    - x: 19.112194849738245
+      y: 6.2634638293381535
+    - x: 19.21402824654157
+      y: 6.501023160618253
+    - x: 19.310000975192978
+      y: 6.741010060131443
+    - x: 19.400055225309387
+      y: 6.983279968743148
+    - x: 19.484136751577864
+      y: 7.227686952119469
+    - x: 19.562194906431003
+      y: 7.474083788632595
+    - x: 19.634182670555102
+      y: 7.722322058041573
+    - x: 19.700056681212843
+      y: 7.9722522308951405
+    - x: 19.7597772583634
+      y: 8.223723758602667
+    - x: 19.81330842856419
+      y: 8.476585164118978
+    - x: 19.860617946639948
+      y: 8.730684133188493
+    - x: 19.901677315105996
+      y: 8.985867606093622
+    - x: 19.93646180133408
+      y: 9.2419818698522
+    - x: 19.964950452450374
+      y: 9.498872650808476
+    - x: 19.987126107956705
+      y: 9.756385207561767
+    - x: 20.002975410067393
+      y: 10.014364424176895
+    - x: 20.012488811755496
+      y: 10.27265490362024
+    - x: 20.015660582503564
+      y: 10.531101061365083
+    reference_planner: quarter_arc
+  methods:
+  - compact-arc90-final
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: showcase-arc90-mirror
+  group: compact-showcase
+  scenario:
+    name: open-dock-arc-90-full-rig-mirrored-v1
+    vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+    dock_path: configs/environments/open_dock_training_v1.yaml
+    task_path: configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 14.0
+      - 15.0
+      lateral:
+      - 10.0
+      - 11.0
+      trailer_yaw:
+      - 1.553343034
+      - 1.588249619
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+      mirror_starts: true
+    planner: quarter_arc
+    obstacles: []
+    observation_mode: path_guided
+  episode:
+    seed: 200016
+    scenario_fingerprint: 8132af36dab00ed39830be48709801227dbb001371984e2526d80710ed8244df
+    episode_fingerprint: cf030c9d3c23584ab7b6dcfc6a105d20bef3f3cafebec35fe72fc3e0fbc55be0
+    tractor_pose:
+      x: 20.306297574111266
+      y: -15.376310747040336
+      yaw: -1.5557992917741643
+    trailer_yaw: -1.5557992917741643
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 4.0
+    reference_path:
+    - x: 0.25
+      y: 0.0
+    - x: 9.854442195658116
+      y: 0.0
+    - x: 10.109103407651624
+      y: -0.0031253201437247548
+    - x: 10.363611221253421
+      y: -0.012499397998908797
+    - x: 10.617812330473257
+      y: -0.028116586971571062
+    - x: 10.871553614068127
+      y: -0.04996747985103792
+    - x: 11.124682227776793
+      y: -0.07803891447649837
+    - x: 11.377045696387444
+      y: -0.11231398166538975
+    - x: 11.62849200558307
+      y: -0.15277203539886772
+    - x: 11.878869693509191
+      y: -0.19938870525818517
+    - x: 12.128027942008826
+      y: -0.2521359111045287
+    - x: 12.375816667469707
+      y: -0.3109818799934429
+    - x: 12.622086611229031
+      y: -0.3758911653136603
+    - x: 12.866689429481307
+      y: -0.4468246681388189
+    - x: 13.109477782635107
+      y: -0.5237396607791907
+    - x: 13.350305424064931
+      y: -0.6065898125192467
+    - x: 13.58902728820471
+      y: -0.6953252175255451
+    - x: 13.82549957792987
+      y: -0.7898924249081422
+    - x: 14.059579851175346
+      y: -0.8902344709174034
+    - x: 14.291127106737367
+      y: -0.9962909132568459
+    - x: 14.520001869207286
+      y: -1.1079978674913091
+    - x: 14.746066272986372
+      y: -1.2252880455285542
+    - x: 14.969184145330882
+      y: -1.3480907961510942
+    - x: 15.18922108837743
+      y: -1.4763321475738447
+    - x: 15.406044560099232
+      y: -1.6099348520019614
+    - x: 15.61952395414448
+      y: -1.7488184321620244
+    - x: 15.829530678508707
+      y: -1.8928992297785354
+    - x: 16.035938232993814
+      y: -2.042090455966539
+    - x: 16.238622285407054
+      y: -2.1963022435100004
+    - x: 16.4374607464541
+      y: -2.35544170099445
+    - x: 16.632333843281064
+      y: -2.51941296876131
+    - x: 16.823124191621194
+      y: -2.6881172766501558
+    - x: 17.009716866502757
+      y: -2.8614530034941783
+    - x: 17.191999471475558
+      y: -3.039315738332965
+    - x: 17.369862206314345
+      y: -3.221598343305766
+    - x: 17.543197933158368
+      y: -3.408191018187331
+    - x: 17.711902241047213
+      y: -3.5989813665274584
+    - x: 17.875873508814074
+      y: -3.793854463354424
+    - x: 18.035012966298524
+      y: -3.9926929244014695
+    - x: 18.189224753841984
+      y: -4.195376976814709
+    - x: 18.33841598002999
+      y: -4.401784531299817
+    - x: 18.482496777646503
+      y: -4.611791255664043
+    - x: 18.62138035780656
+      y: -4.825270649709291
+    - x: 18.75498306223468
+      y: -5.042094121431096
+    - x: 18.88322441365743
+      y: -5.262131064477641
+    - x: 19.00602716427997
+      y: -5.48524893682215
+    - x: 19.123317342317215
+      y: -5.711313340601238
+    - x: 19.23502429655168
+      y: -5.940188103071157
+    - x: 19.341080738891122
+      y: -6.171735358633177
+    - x: 19.441422784900382
+      y: -6.405815631878655
+    - x: 19.53598999228298
+      y: -6.642287921603814
+    - x: 19.62472539728928
+      y: -6.8810097857435935
+    - x: 19.707575549029336
+      y: -7.121837427173416
+    - x: 19.784490541669705
+      y: -7.364625780327218
+    - x: 19.855424044494864
+      y: -7.6092285985794925
+    - x: 19.92033332981508
+      y: -7.855498542338816
+    - x: 19.979179298703997
+      y: -8.103287267799699
+    - x: 20.03192650455034
+      y: -8.352445516299333
+    - x: 20.078543174409656
+      y: -8.602823204225453
+    - x: 20.119001228143134
+      y: -8.85426951342108
+    - x: 20.153276295332027
+      y: -9.106632982031732
+    - x: 20.181347729957487
+      y: -9.359761595740396
+    - x: 20.203198622836954
+      y: -9.613502879335268
+    - x: 20.218815811809616
+      y: -9.867703988555103
+    - x: 20.228189889664797
+      y: -10.122211802156901
+    - x: 20.231315209808525
+      y: -10.376873014150409
+    reference_planner: quarter_arc
+  methods:
+  - compact-arc90-final
+  max_episode_steps: 2000
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: yard-open-fixed_reverse-entry
+  group: yard-open
+  scenario:
+    name: yard-open-fixed_reverse-entry
+    vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+    dock_path: configs/environments/service_center_dock_v1.yaml
+    task_path: configs/environments/service_center_maneuver_p_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 12.0
+      - 25.0
+      lateral:
+      - -6.0
+      - 6.0
+      trailer_yaw:
+      - -0.3
+      - 0.3
+      articulation:
+      - -0.05
+      - 0.05
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: entry
+    obstacles: []
+  episode:
+    seed: 900000
+    scenario_fingerprint: f231dbf949aa97503cae6d40c00db2d433616a8c40b93cc9dd73f06433dae40b
+    episode_fingerprint: 0ed444d3233734b9172dc1cafc0c621ce5400e73ce08d4cdf4afa5d4d0914475
+    tractor_pose:
+      x: 42.08464513476813
+      y: -5.35398871305042
+      yaw: -0.25631089549789143
+    trailer_yaw: -0.2996266164391162
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 9.0
+    reference_path:
+    - x: 0.75
+      y: 0.0
+    - x: 18.75
+      y: 0.0
+    - x: 30.14156057331981
+      y: -1.6644452239321752
+    reference_planner: entry
+  methods:
+  - yard-b0-original-reward
+  - yard-b0r-new-reward
+  - nmpc
+  max_episode_steps: null
+  nmpc_config: configs/controllers/baseline_controllers_v1.yaml
+- case: yard-open-maneuver-entry
+  group: yard-open
+  scenario:
+    name: yard-open-maneuver-entry
+    vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+    dock_path: configs/environments/service_center_dock_v1.yaml
+    task_path: configs/environments/service_center_maneuver_p_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 12.0
+      - 25.0
+      lateral:
+      - -6.0
+      - 6.0
+      trailer_yaw:
+      - -0.3
+      - 0.3
+      articulation:
+      - -0.05
+      - 0.05
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: entry
+    obstacles: []
+    action_mode: maneuver
+  episode:
+    seed: 900000
+    scenario_fingerprint: e822e5067f4e8ff54fbb7dcfd83178e0269f471efeb6d70514c7d0c7a92d5473
+    episode_fingerprint: c659c0411f9d4b10b098289cb98c6e3fed9a336965e82f1f6b01b6ce79e43a28
+    tractor_pose:
+      x: 42.08464513476813
+      y: -5.35398871305042
+      yaw: -0.25631089549789143
+    trailer_yaw: -0.2996266164391162
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 9.0
+    reference_path:
+    - x: 0.75
+      y: 0.0
+    - x: 18.75
+      y: 0.0
+    - x: 30.14156057331981
+      y: -1.6644452239321752
+    reference_planner: entry
+  methods:
+  - yard-b1-signed-speed
+  - nmpc
+  max_episode_steps: null
+  nmpc_config: configs/controllers/maneuver_controllers_v1.yaml
+- case: yard-open-maneuver-hybrid_astar
+  group: yard-open
+  scenario:
+    name: yard-open-maneuver-hybrid_astar
+    vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+    dock_path: configs/environments/service_center_dock_v1.yaml
+    task_path: configs/environments/service_center_maneuver_p_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 12.0
+      - 25.0
+      lateral:
+      - -6.0
+      - 6.0
+      trailer_yaw:
+      - -0.3
+      - 0.3
+      articulation:
+      - -0.05
+      - 0.05
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: hybrid_astar
+    obstacles: []
+    action_mode: maneuver
+  episode:
+    seed: 900000
+    scenario_fingerprint: 0c7aa269aed70fbca9aeebfc14089a2e636982ecf7cea4085dac67842e8d8fac
+    episode_fingerprint: 63b3a3165a9685836bf0ab797b233461c69b7856481bb5176cfc9588566c3fb7
+    tractor_pose:
+      x: 42.08464513476813
+      y: -5.35398871305042
+      yaw: -0.25631089549789143
+    trailer_yaw: -0.2996266164391162
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 9.0
+    reference_path:
+    - x: 0.75
+      y: 0.0
+    - x: 18.75
+      y: 0.0
+    - x: 19.53749822230555
+      y: 0.0006942726019406884
+    - x: 20.324955674882055
+      y: 0.003743821856110067
+    - x: 21.11218377822517
+      y: 0.01070878721903026
+    - x: 21.89873897173223
+      y: 0.022437473679471593
+    - x: 22.683983081121145
+      y: 0.03841797930535282
+    - x: 23.467409236453815
+      y: 0.05654911979033095
+    - x: 24.24874976233928
+      y: 0.07428872418872234
+    - x: 25.02783208794166
+      y: 0.08933587881621646
+    - x: 25.804268012427666
+      y: 0.10033392119799078
+    - x: 26.577004593499556
+      y: 0.10718987561930493
+    - x: 27.34438554728523
+      y: 0.11003058859282411
+    - x: 28.104354331902247
+      y: 0.10861341787237416
+    - x: 28.855419528988712
+      y: 0.10081483792432144
+    - x: 29.59819351437142
+      y: 0.08182063839388043
+    - x: 30.33463049445454
+      y: 0.04631902208874905
+    - x: 31.06660100405915
+      y: -0.010110784853609611
+    - x: 31.79565107123446
+      y: -0.09114118697008244
+    - x: 32.52287237694634
+      y: -0.19976677752853322
+    - x: 33.248852051070145
+      y: -0.3383210140046169
+    - x: 33.973680514976195
+      y: -0.5084580975199158
+    - x: 34.69700100421032
+      y: -0.7111176074651069
+    - x: 35.418086786440114
+      y: -0.9464867484109585
+    - x: 36.1359329682945
+      y: -1.2139717954476175
+    - x: 36.84935014082196
+      y: -1.5121868352695134
+    - x: 37.55714575146253
+      y: -1.838211210731895
+    - x: 38.258548694264206
+      y: -2.187443483466941
+    - x: 38.953413307496945
+      y: -2.5550168433496365
+    - x: 39.64206953237757
+      y: -2.9365885013096724
+    - x: 40.32517144575895
+      y: -3.328308034165417
+    - x: 41.00357934864549
+      y: -3.7267728634762793
+    - x: 41.67826989698888
+      y: -4.128978620546336
+    - x: 42.3502689334877
+      y: -4.532269333232044
+    - x: 39.655132339922346
+      y: -4.4294833023990545
+    - x: 37.166349254941764
+      y: -3.6596124767992904
+    - x: 34.677566169961175
+      y: -2.8897416511995275
+    - x: 32.188783084980585
+      y: -2.119870825599764
+    - x: 29.699999999999996
+      y: -1.35
+    reference_planner: hybrid_astar
+    reference_directions:
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+  methods:
+  - yard-b2-planned-route
+  - yard-b3-obstacle-training
+  - yard-b4-hard-layouts
+  - nmpc
+  max_episode_steps: null
+  nmpc_config: configs/controllers/maneuver_controllers_v1.yaml
+- case: yard-detour
+  group: yard-stress
+  scenario:
+    name: b4-probe-planner-detour-v1
+    vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+    dock_path: configs/environments/service_center_dock_v1.yaml
+    task_path: configs/environments/service_center_maneuver_s_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 30.0
+      - 30.0
+      lateral:
+      - 14.0
+      - 14.0
+      trailer_yaw:
+      - 1.5707963267948966
+      - 1.5707963267948966
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: hybrid_astar
+    obstacles:
+    - x: 26.0
+      y: 6.0
+      length: 6.0
+      width: 2.5
+      yaw: 1.2
+      height: 3.0
+    - x: 16.0
+      y: -6.0
+      length: 2.4
+      width: 1.2
+      yaw: 0.0
+      height: 2.0
+    action_mode: maneuver
+  episode:
+    seed: 500000
+    scenario_fingerprint: 1e1373df92a9661c1441ece040b2f4abf951922b8e4f683df62e035d229748ef
+    episode_fingerprint: c5faf8aa61bd2650187ed92e5d467a53aa6f4f852537b7b2c42dd5abff1e622e
+    tractor_pose:
+      x: 48.0
+      y: 26.5
+      yaw: 1.5707963267948966
+    trailer_yaw: 1.5707963267948966
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 9.0
+    reference_path:
+    - x: 0.75
+      y: 0.0
+    - x: 18.75
+      y: 0.0
+    - x: 17.96250226954594
+      y: 0.0006942726019406884
+    - x: 17.1750620914753
+      y: 0.004611604944060382
+    - x: 16.387995650052297
+      y: 0.015921998187711672
+    - x: 15.602233283787625
+      y: 0.03983930719351306
+    - x: 14.81939436846265
+      y: 0.08126352170506604
+    - x: 14.040950134653514
+      y: 0.14253001490455783
+    - x: 13.267683752185432
+      y: 0.22397765801520758
+    - x: 12.499880672199373
+      y: 0.32534695474787956
+    - x: 13.267317691050451
+      y: 0.22335580821252204
+    - x: 14.039020355993138
+      y: 0.13900530310625653
+    - x: 14.814119500395543
+      y: 0.07095922145065084
+    - x: 15.591895936587076
+      y: 0.017956155510583875
+    - x: 16.371522472591383
+      y: -0.021876040264515735
+    - x: 17.151932000919142
+      y: -0.05131010250112564
+    - x: 17.93206455480348
+      y: -0.07297163508839136
+    - x: 18.710927638568315
+      y: -0.0887312720180114
+    - x: 19.487694202008278
+      y: -0.09906021202116727
+    - x: 20.261995001116517
+      y: -0.10277989132261872
+    - x: 21.033740668761585
+      y: -0.0981877458785293
+    - x: 21.80282798120136
+      y: -0.08374583139040886
+    - x: 22.56912772540798
+      y: -0.0580653334124035
+    - x: 23.332476279377012
+      y: -0.019892898976559437
+    - x: 24.092670087356982
+      y: 0.031901300567248825
+    - x: 24.849462380645576
+      y: 0.09833391768650224
+    - x: 25.602561630880814
+      y: 0.18031735376879043
+    - x: 26.351631331744393
+      y: 0.27866743310116715
+    - x: 27.096290791530674
+      y: 0.3941099926336611
+    - x: 27.836116687392916
+      y: 0.5272865431950793
+    - x: 28.570645185889326
+      y: 0.6787591434334344
+    - x: 29.29937447671819
+      y: 0.8490146121807327
+    - x: 30.02176759969253
+      y: 1.0384681894217838
+    - x: 30.737255471014468
+      y: 1.247466741304885
+    - x: 31.445240035319372
+      y: 1.476291591061658
+    - x: 32.14509748599183
+      y: 1.7251610454815183
+    - x: 32.836181508867675
+      y: 1.9942326757549909
+    - x: 33.51782651437755
+      y: 2.283605402018712
+    - x: 34.18935083103922
+      y: 2.593321422716203
+    - x: 34.85005983942275
+      y: 2.923368022821135
+    - x: 35.4992490306456
+      y: 3.273679288933875
+    - x: 36.136206977377704
+      y: 3.6441377541377795
+    - x: 36.76021820846188
+      y: 4.0345759911746955
+    - x: 37.37056598074907
+      y: 4.444778168863852
+    - x: 37.9665349437382
+      y: 4.874481583648748
+    - x: 38.5474136942001
+      y: 5.323378175627588
+    - x: 39.11249721923132
+      y: 5.791116036328269
+    - x: 39.66108922719061
+      y: 6.277300913763252
+    - x: 40.19250436676739
+      y: 6.781497718884958
+    - x: 40.70607033505668
+      y: 7.303232036409268
+    - x: 41.200958220759915
+      y: 7.842928684096979
+    - x: 41.676114445701366
+      y: 8.402529214190094
+    - x: 42.13044273323675
+      y: 8.984153424789136
+    - x: 42.5629141587942
+      y: 9.58908079150184
+    - x: 42.97298498578277
+      y: 10.216973742774465
+    - x: 43.360952499564846
+      y: 10.865592623250485
+    - x: 43.72759671620634
+      y: 11.53217154585738
+    - x: 44.07384906437599
+      y: 12.214284620720104
+    - x: 44.400737658711336
+      y: 12.90981522247161
+    - x: 44.70934457556427
+      y: 13.616924286871082
+    - x: 45.00077309918682
+      y: 14.334019246187761
+    - x: 45.27612310573828
+      y: 15.059724618417697
+    - x: 45.53647299020896
+      y: 15.792854833218689
+    - x: 45.78286678406214
+      y: 16.532389573163197
+    - x: 46.01630533990632
+      y: 17.277451702171795
+    - x: 46.23774066414179
+      y: 18.027287718575664
+    - x: 46.44807265563862
+      y: 18.781250588087048
+    - x: 46.648147658073114
+      y: 19.538784766559516
+    - x: 46.83875835753823
+      y: 20.299413202186887
+    - x: 47.02064465835008
+      y: 21.062726103205932
+    - x: 47.19449525179276
+      y: 21.828371264119596
+    - x: 47.36094965799843
+      y: 22.596045756645754
+    - x: 47.52060057310002
+      y: 23.365488808067084
+    - x: 47.67399639472276
+      y: 24.136475707433526
+    - x: 48.36657217414816
+      y: 21.490825689862916
+    - x: 48.44438144943211
+      y: 18.827217126575277
+    - x: 48.52219072471605
+      y: 16.16360856328764
+    - x: 48.599999999999994
+      y: 13.499999999999995
+    reference_planner: hybrid_astar
+    reference_directions:
+    - -1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - 1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - 1
+    - 1
+    - 1
+    - 1
+  methods:
+  - yard-b2-planned-route
+  - yard-b3-obstacle-training
+  - yard-b4-hard-layouts
+  - nmpc
+  max_episode_steps: null
+  nmpc_config: configs/controllers/maneuver_controllers_v1.yaml
+- case: yard-s-positive
+  group: yard-stress
+  scenario:
+    name: b4-probe-s-curve-positive-v1
+    vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+    dock_path: configs/environments/service_center_dock_v1.yaml
+    task_path: configs/environments/service_center_maneuver_s_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 26.0
+      - 26.0
+      lateral:
+      - 12.0
+      - 12.0
+      trailer_yaw:
+      - 0.0
+      - 0.0
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: curve_gentle
+    obstacles: []
+    action_mode: maneuver
+  episode:
+    seed: 500000
+    scenario_fingerprint: 78ac83f489cb4e025e52ac1dcc8a621d7e24abd9dac7c0cf14aa61701acde33a
+    episode_fingerprint: 702b389a4be489bd6ce789096e17316be95492deb667c1c4fde7fb3150ed4e79
+    tractor_pose:
+      x: 56.5
+      y: 12.0
+      yaw: 0.0
+    trailer_yaw: 0.0
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 9.0
+    reference_path:
+    - x: 0.75
+      y: 0.0
+    - x: 1.8813253906249998
+      y: 0.022125000000000006
+    - x: 3.004946875
+      y: 0.08700000000000001
+    - x: 4.121269921875
+      y: 0.19237500000000002
+    - x: 5.230700000000001
+      y: 0.3360000000000001
+    - x: 6.3336425781250005
+      y: 0.515625
+    - x: 7.430503124999999
+      y: 0.7289999999999999
+    - x: 8.521687109374998
+      y: 0.9738749999999998
+    - x: 9.607600000000003
+      y: 1.2480000000000004
+    - x: 10.688647265625002
+      y: 1.5491250000000003
+    - x: 11.765234374999999
+      y: 1.875
+    - x: 12.837766796875002
+      y: 2.2233750000000003
+    - x: 13.906649999999996
+      y: 2.5919999999999996
+    - x: 14.972289453125004
+      y: 2.9786250000000005
+    - x: 16.035090625
+      y: 3.3810000000000002
+    - x: 17.095458984375
+      y: 3.796875
+    - x: 18.153800000000004
+      y: 4.224
+    - x: 19.210519140624996
+      y: 4.660124999999999
+    - x: 20.266021875000007
+      y: 5.1030000000000015
+    - x: 21.320713671874998
+      y: 5.550375000000001
+    - x: 22.375
+      y: 6.0
+    - x: 23.429286328125002
+      y: 6.449624999999999
+    - x: 24.483978125000004
+      y: 6.897000000000002
+    - x: 25.539480859375
+      y: 7.339874999999999
+    - x: 26.5962
+      y: 7.776000000000001
+    - x: 27.654541015625
+      y: 8.203125
+    - x: 28.714909375
+      y: 8.619
+    - x: 29.777710546875003
+      y: 9.021375
+    - x: 30.84335
+      y: 9.407999999999998
+    - x: 31.912233203125002
+      y: 9.776625000000001
+    - x: 32.984765625
+      y: 10.125
+    - x: 34.061352734375
+      y: 10.450875
+    - x: 35.14240000000001
+      y: 10.752000000000002
+    - x: 36.228312890625
+      y: 11.026125
+    - x: 37.319496875
+      y: 11.270999999999999
+    - x: 38.416357421875
+      y: 11.484375
+    - x: 39.51930000000001
+      y: 11.664000000000001
+    - x: 40.628730078125
+      y: 11.807624999999998
+    - x: 41.745053125
+      y: 11.913
+    - x: 42.868674609375
+      y: 11.977875000000001
+    - x: 44.0
+      y: 12.0
+    reference_planner: curve_gentle
+  methods:
+  - yard-b4-hard-layouts
+  - nmpc
+  max_episode_steps: null
+  nmpc_config: configs/controllers/maneuver_controllers_v1.yaml
+- case: yard-s-negative
+  group: yard-stress
+  scenario:
+    name: b4-probe-s-curve-negative-v1
+    vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+    dock_path: configs/environments/service_center_dock_v1.yaml
+    task_path: configs/environments/service_center_maneuver_s_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 26.0
+      - 26.0
+      lateral:
+      - -12.0
+      - -12.0
+      trailer_yaw:
+      - 0.0
+      - 0.0
+      articulation:
+      - 0.0
+      - 0.0
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: curve_gentle
+    obstacles: []
+    action_mode: maneuver
+  episode:
+    seed: 500000
+    scenario_fingerprint: d44ec6996d4716dbe35988121a53481b4f409f6a0613fde7304af17727c59287
+    episode_fingerprint: 178ba5d34092d6c628f14af2c6aea9e4ebd197b8833f2f5a33ecc1f36854b6cc
+    tractor_pose:
+      x: 56.5
+      y: -12.0
+      yaw: 0.0
+    trailer_yaw: 0.0
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 9.0
+    reference_path:
+    - x: 0.75
+      y: 0.0
+    - x: 1.8813253906249998
+      y: -0.022125000000000006
+    - x: 3.004946875
+      y: -0.08700000000000001
+    - x: 4.121269921875
+      y: -0.19237500000000002
+    - x: 5.230700000000001
+      y: -0.3360000000000001
+    - x: 6.3336425781250005
+      y: -0.515625
+    - x: 7.430503124999999
+      y: -0.7289999999999999
+    - x: 8.521687109374998
+      y: -0.9738749999999998
+    - x: 9.607600000000003
+      y: -1.2480000000000004
+    - x: 10.688647265625002
+      y: -1.5491250000000003
+    - x: 11.765234374999999
+      y: -1.875
+    - x: 12.837766796875002
+      y: -2.2233750000000003
+    - x: 13.906649999999996
+      y: -2.5919999999999996
+    - x: 14.972289453125004
+      y: -2.9786250000000005
+    - x: 16.035090625
+      y: -3.3810000000000002
+    - x: 17.095458984375
+      y: -3.796875
+    - x: 18.153800000000004
+      y: -4.224
+    - x: 19.210519140624996
+      y: -4.660124999999999
+    - x: 20.266021875000007
+      y: -5.1030000000000015
+    - x: 21.320713671874998
+      y: -5.550375000000001
+    - x: 22.375
+      y: -6.0
+    - x: 23.429286328125002
+      y: -6.449624999999999
+    - x: 24.483978125000004
+      y: -6.897000000000002
+    - x: 25.539480859375
+      y: -7.339874999999999
+    - x: 26.5962
+      y: -7.776000000000001
+    - x: 27.654541015625
+      y: -8.203125
+    - x: 28.714909375
+      y: -8.619
+    - x: 29.777710546875003
+      y: -9.021375
+    - x: 30.84335
+      y: -9.407999999999998
+    - x: 31.912233203125002
+      y: -9.776625000000001
+    - x: 32.984765625
+      y: -10.125
+    - x: 34.061352734375
+      y: -10.450875
+    - x: 35.14240000000001
+      y: -10.752000000000002
+    - x: 36.228312890625
+      y: -11.026125
+    - x: 37.319496875
+      y: -11.270999999999999
+    - x: 38.416357421875
+      y: -11.484375
+    - x: 39.51930000000001
+      y: -11.664000000000001
+    - x: 40.628730078125
+      y: -11.807624999999998
+    - x: 41.745053125
+      y: -11.913
+    - x: 42.868674609375
+      y: -11.977875000000001
+    - x: 44.0
+      y: -12.0
+    reference_planner: curve_gentle
+  methods:
+  - yard-b4-hard-layouts
+  - nmpc
+  max_episode_steps: null
+  nmpc_config: configs/controllers/maneuver_controllers_v1.yaml
+- case: noise-clean-820000
+  group: yard-noise-probe
+  scenario:
+    name: yard-maneuver-heldout-p-v1
+    vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+    dock_path: configs/environments/service_center_dock_v1.yaml
+    task_path: configs/environments/service_center_maneuver_p_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 12.0
+      - 25.0
+      lateral:
+      - -6.0
+      - 6.0
+      trailer_yaw:
+      - -0.3
+      - 0.3
+      articulation:
+      - -0.05
+      - 0.05
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: hybrid_astar
+    obstacles: []
+    action_mode: maneuver
+    obstacle_layouts:
+    - - x: 7.75
+        y: 10.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 23.0
+        y: -7.0
+        length: 6.0
+        width: 2.5
+        yaw: 0.2
+        height: 3.0
+    - - x: 7.75
+        y: -10.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 26.0
+        y: 6.5
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+      - x: 21.0
+        y: 9.0
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+    - - x: 24.0
+        y: 8.5
+        length: 2.4
+        width: 1.2
+        yaw: -0.5
+        height: 2.0
+      - x: 24.0
+        y: -8.5
+        length: 2.4
+        width: 1.2
+        yaw: 0.5
+        height: 2.0
+    - - x: 20.0
+        y: 20.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 20.0
+        y: -20.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 28.0
+        y: 6.0
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+  episode:
+    seed: 820000
+    scenario_fingerprint: 181cda35e844793f43b8292273c5f84bd590ec15e1e495b9d74195f8911f3255
+    episode_fingerprint: 6928ef9f819744bf2f7c8b1c2ea4b427e77b90cef35a3397cc771253dbaea92a
+    tractor_pose:
+      x: 53.592804747719114
+      y: 0.14975052744820933
+      yaw: -0.019108457198317122
+    trailer_yaw: 0.02832897322366218
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 9.0
+    reference_path:
+    - x: 0.75
+      y: 0.0
+    - x: 18.75
+      y: 0.0
+    - x: 19.5375
+      y: 0.0
+    - x: 20.325000000000003
+      y: 0.0
+    - x: 21.112500000000004
+      y: 0.0
+    - x: 21.900000000000006
+      y: 0.0
+    - x: 22.687500000000007
+      y: 0.0
+    - x: 23.47500000000001
+      y: 0.0
+    - x: 24.26250000000001
+      y: 0.0
+    - x: 25.05000000000001
+      y: 0.0
+    - x: 25.837500000000013
+      y: 0.0
+    - x: 26.625000000000014
+      y: 0.0
+    - x: 27.412500000000016
+      y: 0.0
+    - x: 28.200000000000017
+      y: 0.0
+    - x: 31.275000000000013
+      y: 0.0
+    - x: 34.35000000000001
+      y: 0.0
+    - x: 37.425
+      y: 0.0
+    - x: 40.49999999999999
+      y: 0.0
+    reference_planner: hybrid_astar
+    reference_directions:
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    obstacle_layout: 3
+  methods: &id001
+  - yard-b3-obstacle-training
+  - nmpc
+  max_episode_steps: null
+  nmpc_config: configs/controllers/maneuver_controllers_v1.yaml
+- case: noise-high-820000
+  group: yard-noise-probe
+  scenario:
+    name: yard-maneuver-heldout-p-v1
+    vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+    dock_path: configs/environments/service_center_dock_v1.yaml
+    task_path: configs/environments/service_center_maneuver_p_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 12.0
+      - 25.0
+      lateral:
+      - -6.0
+      - 6.0
+      trailer_yaw:
+      - -0.3
+      - 0.3
+      articulation:
+      - -0.05
+      - 0.05
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+      measurement_noise:
+      - 0.4
+      - 0.03490658503988659
+      - 0.03490658503988659
+      measurement_filter_gain: 0.1
+    planner: hybrid_astar
+    obstacles: []
+    action_mode: maneuver
+    obstacle_layouts:
+    - - x: 7.75
+        y: 10.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 23.0
+        y: -7.0
+        length: 6.0
+        width: 2.5
+        yaw: 0.2
+        height: 3.0
+    - - x: 7.75
+        y: -10.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 26.0
+        y: 6.5
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+      - x: 21.0
+        y: 9.0
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+    - - x: 24.0
+        y: 8.5
+        length: 2.4
+        width: 1.2
+        yaw: -0.5
+        height: 2.0
+      - x: 24.0
+        y: -8.5
+        length: 2.4
+        width: 1.2
+        yaw: 0.5
+        height: 2.0
+    - - x: 20.0
+        y: 20.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 20.0
+        y: -20.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 28.0
+        y: 6.0
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+  episode:
+    seed: 820000
+    scenario_fingerprint: aa681bcfb0e3f9708fef2a0937d72118e09852120fd168c46f5febe07b33392f
+    episode_fingerprint: 3c5df40d11b488f607ae4fc3ab556c088f82d858e35ce88fe6e00d2d22178925
+    tractor_pose:
+      x: 53.592804747719114
+      y: 0.14975052744820933
+      yaw: -0.019108457198317122
+    trailer_yaw: 0.02832897322366218
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 9.0
+    reference_path:
+    - x: 0.75
+      y: 0.0
+    - x: 18.75
+      y: 0.0
+    - x: 19.5375
+      y: 0.0
+    - x: 20.325000000000003
+      y: 0.0
+    - x: 21.112500000000004
+      y: 0.0
+    - x: 21.900000000000006
+      y: 0.0
+    - x: 22.687500000000007
+      y: 0.0
+    - x: 23.47500000000001
+      y: 0.0
+    - x: 24.26250000000001
+      y: 0.0
+    - x: 25.05000000000001
+      y: 0.0
+    - x: 25.837500000000013
+      y: 0.0
+    - x: 26.625000000000014
+      y: 0.0
+    - x: 27.412500000000016
+      y: 0.0
+    - x: 28.200000000000017
+      y: 0.0
+    - x: 31.275000000000013
+      y: 0.0
+    - x: 34.35000000000001
+      y: 0.0
+    - x: 37.425
+      y: 0.0
+    - x: 40.49999999999999
+      y: 0.0
+    reference_planner: hybrid_astar
+    reference_directions:
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    obstacle_layout: 3
+  methods: *id001
+  max_episode_steps: null
+  nmpc_config: configs/controllers/maneuver_controllers_v1.yaml
+- case: noise-clean-820001
+  group: yard-noise-probe
+  scenario:
+    name: yard-maneuver-heldout-p-v1
+    vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+    dock_path: configs/environments/service_center_dock_v1.yaml
+    task_path: configs/environments/service_center_maneuver_p_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 12.0
+      - 25.0
+      lateral:
+      - -6.0
+      - 6.0
+      trailer_yaw:
+      - -0.3
+      - 0.3
+      articulation:
+      - -0.05
+      - 0.05
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+    planner: hybrid_astar
+    obstacles: []
+    action_mode: maneuver
+    obstacle_layouts:
+    - - x: 7.75
+        y: 10.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 23.0
+        y: -7.0
+        length: 6.0
+        width: 2.5
+        yaw: 0.2
+        height: 3.0
+    - - x: 7.75
+        y: -10.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 26.0
+        y: 6.5
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+      - x: 21.0
+        y: 9.0
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+    - - x: 24.0
+        y: 8.5
+        length: 2.4
+        width: 1.2
+        yaw: -0.5
+        height: 2.0
+      - x: 24.0
+        y: -8.5
+        length: 2.4
+        width: 1.2
+        yaw: 0.5
+        height: 2.0
+    - - x: 20.0
+        y: 20.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 20.0
+        y: -20.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 28.0
+        y: 6.0
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+  episode:
+    seed: 820001
+    scenario_fingerprint: 181cda35e844793f43b8292273c5f84bd590ec15e1e495b9d74195f8911f3255
+    episode_fingerprint: 680e8d50828d76e9373995472d3ba09e4ea59e8f37047d297477ad4f4f1c6ce2
+    tractor_pose:
+      x: 43.0969346875408
+      y: 4.293761794294496
+      yaw: 0.25156089726264264
+    trailer_yaw: 0.20700994024379543
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 9.0
+    reference_path:
+    - x: 0.75
+      y: 0.0
+    - x: 18.75
+      y: 0.0
+    - x: 19.5375
+      y: 0.0
+    - x: 20.325000000000003
+      y: 0.0
+    - x: 21.112500000000004
+      y: 0.0
+    - x: 21.900000000000006
+      y: 0.0
+    - x: 25.01552571425231
+      y: 0.1267515032599147
+    - x: 28.032762857126155
+      y: 0.7383757516299574
+    - x: 31.05
+      y: 1.35
+    reference_planner: hybrid_astar
+    reference_directions:
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    obstacle_layout: 0
+  methods: *id001
+  max_episode_steps: null
+  nmpc_config: configs/controllers/maneuver_controllers_v1.yaml
+- case: noise-high-820001
+  group: yard-noise-probe
+  scenario:
+    name: yard-maneuver-heldout-p-v1
+    vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+    dock_path: configs/environments/service_center_dock_v1.yaml
+    task_path: configs/environments/service_center_maneuver_p_v1.yaml
+    overrides:
+      trailer_variant: null
+      dock_interior_width: null
+      dock_interior_depth: null
+      tractor_wheelbase: null
+      tractor_body_width: null
+      trailer_hitch_to_axle: null
+      trailer_rear_overhang: null
+      trailer_body_width: null
+      steering_angle_max: null
+      steering_rate_max: null
+      reverse_speed: null
+      path_lateral_weight: null
+      path_heading_weight: null
+      reward_progress: null
+      reward_time: null
+      reward_lateral_improvement: null
+      reward_lateral_deviation_multiplier: null
+      reward_heading_improvement: null
+      reward_articulation: null
+      reward_steering_rate: null
+      reward_success: null
+      reward_collision: null
+      reward_jackknife: null
+      reward_out_of_bounds: null
+      tractor_chassis_mass: null
+      trailer_body_mass: null
+      ground_friction: null
+    start:
+      standoff:
+      - 12.0
+      - 25.0
+      lateral:
+      - -6.0
+      - 6.0
+      trailer_yaw:
+      - -0.3
+      - 0.3
+      articulation:
+      - -0.05
+      - 0.05
+    randomization:
+      trailer_hitch_to_axle: null
+      observation_noise_std: 0.0
+      reference_planners: null
+      measurement_noise:
+      - 0.4
+      - 0.03490658503988659
+      - 0.03490658503988659
+      measurement_filter_gain: 0.1
+    planner: hybrid_astar
+    obstacles: []
+    action_mode: maneuver
+    obstacle_layouts:
+    - - x: 7.75
+        y: 10.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 23.0
+        y: -7.0
+        length: 6.0
+        width: 2.5
+        yaw: 0.2
+        height: 3.0
+    - - x: 7.75
+        y: -10.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 26.0
+        y: 6.5
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+      - x: 21.0
+        y: 9.0
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+    - - x: 24.0
+        y: 8.5
+        length: 2.4
+        width: 1.2
+        yaw: -0.5
+        height: 2.0
+      - x: 24.0
+        y: -8.5
+        length: 2.4
+        width: 1.2
+        yaw: 0.5
+        height: 2.0
+    - - x: 20.0
+        y: 20.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 20.0
+        y: -20.0
+        length: 14.0
+        width: 2.6
+        yaw: 0.0
+        height: 4.0
+      - x: 28.0
+        y: 6.0
+        length: 1.5
+        width: 1.5
+        yaw: 0.0
+        height: 2.0
+  episode:
+    seed: 820001
+    scenario_fingerprint: aa681bcfb0e3f9708fef2a0937d72118e09852120fd168c46f5febe07b33392f
+    episode_fingerprint: 1c37d5b900f7db7928c29d83c56a408b601f0a620520e8430d6764bc36614589
+    tractor_pose:
+      x: 43.0969346875408
+      y: 4.293761794294496
+      yaw: 0.25156089726264264
+    trailer_yaw: 0.20700994024379543
+    steering_angle: 0.0
+    trailer_hitch_to_axle: 9.0
+    reference_path:
+    - x: 0.75
+      y: 0.0
+    - x: 18.75
+      y: 0.0
+    - x: 19.5375
+      y: 0.0
+    - x: 20.325000000000003
+      y: 0.0
+    - x: 21.112500000000004
+      y: 0.0
+    - x: 21.900000000000006
+      y: 0.0
+    - x: 25.01552571425231
+      y: 0.1267515032599147
+    - x: 28.032762857126155
+      y: 0.7383757516299574
+    - x: 31.05
+      y: 1.35
+    reference_planner: hybrid_astar
+    reference_directions:
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    - -1
+    obstacle_layout: 0
+  methods: *id001
+  max_episode_steps: null
+  nmpc_config: configs/controllers/maneuver_controllers_v1.yaml

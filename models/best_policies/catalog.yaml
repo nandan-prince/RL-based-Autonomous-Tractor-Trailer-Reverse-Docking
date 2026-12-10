@@ -1,0 +1,156 @@
+selection: Archived compact selections and all six shipped yard feature rungs
+policies:
+  compact-gentle-100k:
+    artifact: compact-gentle-100k.dockpolicy.zip
+    source_file: artifacts/20261126-1213_ppo_ppo-ui-run-1-of-1/gentle_curve_100k.dockpolicy.zip
+    source:
+      checkpoint: policy_100000.zip
+      experiment_id: 20261126-1213_ppo_ppo-ui-run-1-of-1
+    training_scenario: open-dock-gentle-curve-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: bad543f5ce5517b63a4a008b611f68339a4d58d242dcebcc9f944217afbbe54a
+    checkpoint_sha256: f29ef5fbd86694008c5ac04555aae9f79e2279e44c7f6f0e3c638b199b755ad4
+    observation_size: 21
+    action_size: 1
+  compact-arc30-proximity-1560k:
+    artifact: compact-arc30-proximity-1560k.dockpolicy.zip
+    source_file: artifacts/controller-worktree/artifacts/20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1/policy_1560000_replay.dockpolicy.zip
+    source:
+      checkpoint: policy_1560000.zip
+      experiment_id: 20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1
+    training_scenario: open-dock-arc-30-alignment-proximity-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: bf730f38d9d787906ecb939d187e0c6bd5847f8f0b2cd72a4b2305fe70328cab
+    checkpoint_sha256: 7eb4d55d05ad722748428b393b05e6bc7bb7e8a248fe2ff96348d8df06cbae74
+    observation_size: 21
+    action_size: 1
+  compact-arc30-original-220k:
+    artifact: compact-arc30-original-220k.dockpolicy.zip
+    source_file: artifacts/controller-worktree/artifacts/20261204-2024_ppo_arc30-full-rig-finish-run-1-of-1/policy_220000.dockpolicy.zip
+    source:
+      checkpoint: policy_220000.zip
+      experiment_id: 20261204-2024_ppo_arc30-full-rig-finish-run-1-of-1
+    training_scenario: open-dock-arc-30-full-rig-finish-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: 1a63e1eb276c0c375e08ed25ef16ca4837ebd9dcde9b1f17a08485c7d8b45391
+    checkpoint_sha256: 6f6b2e3b96b997719a87f2e2cd330af02f8bdb8fe086c7f1c704968ba6fd942d
+    observation_size: 21
+    action_size: 1
+  compact-arc30-mirrored-240k:
+    artifact: compact-arc30-mirrored-240k.dockpolicy.zip
+    source_file: artifacts/controller-worktree/artifacts/20261204-2111_ppo_arc30-full-rig-mirrored-run-1-of-1/policy_240000_replay.dockpolicy.zip
+    source:
+      checkpoint: policy_240000.zip
+      experiment_id: 20261204-2111_ppo_arc30-full-rig-mirrored-run-1-of-1
+    training_scenario: open-dock-arc-30-full-rig-mirrored-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: 22efbea4dadae880d5b20748fa5901a7c270895e268569869d651904fab9fa4f
+    checkpoint_sha256: 5e7760b43416532b40247479fd2ebc460731703c2da22abe82807754460e77e7
+    observation_size: 21
+    action_size: 1
+  compact-arc90-final:
+    artifact: compact-arc90-final.dockpolicy.zip
+    source_file: artifacts/controller-worktree/artifacts/20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1/policy_final_arc90_replay.dockpolicy.zip
+    source:
+      checkpoint: policy_final.zip
+      experiment_id: 20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1
+    training_scenario: open-dock-arc-90-full-rig-mirrored-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: 228260bc2dba8bb9f487a8514420ae1f4ce5a5bbe4f10c955e8c814da11e350e
+    checkpoint_sha256: abeaf2e563fb3b96748d0f155c74466285062367b36a2876df0712cd826d7573
+    observation_size: 21
+    action_size: 1
+  yard-b0-original-reward:
+    artifact: yard-b0-original-reward.dockpolicy.zip
+    source_file: models/ladder_b0_fixed_speed_original_reward.dockpolicy.zip
+    source:
+      title: B0 fixed speed, original reward (did not learn)
+      ladder_rung: B0
+      experiment_id: 20261208-1410_ppo_yardman14-b0-s0-run-1-of-1
+      checkpoint: policy_final.zip
+      scenario_file: configs/scenarios/yard_maneuver_train_b0_v1.yaml
+    training_scenario: yard-maneuver-train-b0-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: 580670a3d2f049082b6374958e85f6ede65414c803fd2fc61ecbf67e6cfe75bf
+    checkpoint_sha256: 0a712cc724dbfd691de1047975b89f0ff4b32c002d2dea558847a92edb09d8c6
+    observation_size: 21
+    action_size: 1
+  yard-b0r-new-reward:
+    artifact: yard-b0r-new-reward.dockpolicy.zip
+    source_file: models/ladder_b0r_fixed_speed_new_reward.dockpolicy.zip
+    source:
+      title: B0r fixed speed, redesigned reward
+      ladder_rung: B0R
+      experiment_id: 20261208-1458_ppo_yardman14-b0r-s2-run-1-of-1
+      checkpoint: policy_final.zip
+      scenario_file: configs/scenarios/yard_maneuver_train_b0r_v1.yaml
+    training_scenario: yard-maneuver-train-b0r-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: 52c2a5c4748918dd3cef453ecd4f53d87456b50ad251242136a4a555e9353bcd
+    checkpoint_sha256: 07c1e00c1d4bcb72060e36a07b4fb2b5fcad118e9d1793be654c0a01b34d1079
+    observation_size: 21
+    action_size: 1
+  yard-b1-signed-speed:
+    artifact: yard-b1-signed-speed.dockpolicy.zip
+    source_file: models/ladder_b1_speed_action.dockpolicy.zip
+    source:
+      title: B1 + speed action
+      ladder_rung: B1
+      experiment_id: 20261208-1410_ppo_yardman14-b1-s1-run-1-of-1
+      checkpoint: policy_final.zip
+      scenario_file: configs/scenarios/yard_maneuver_train_b1_v1.yaml
+    training_scenario: yard-maneuver-train-b1-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: ee6ea59d7af653c5bb898271113109454ea614078a67d96e42916b2e371b0873
+    checkpoint_sha256: a5cac4630d7ad98399b3f38adba4622d780523ee9fc6b28886f8d811e69f47e9
+    observation_size: 23
+    action_size: 2
+  yard-b2-planned-route:
+    artifact: yard-b2-planned-route.dockpolicy.zip
+    source_file: models/ladder_b2_planned_routes.dockpolicy.zip
+    source:
+      title: B2 + planned routes
+      ladder_rung: B2
+      experiment_id: 20261208-1410_ppo_yardman14-b2-s0-run-1-of-1
+      checkpoint: policy_final.zip
+      scenario_file: configs/scenarios/yard_maneuver_train_b2_v1.yaml
+    training_scenario: yard-maneuver-train-b2-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: 969e8ec2884f9c01ac367dbbe31e7afadf4fc352b1cb13ef800ca3edd694f8ed
+    checkpoint_sha256: a1decb51bd6e5a3507ad712513d33401e210c771fc460ba4f9c0678e2aedc1fd
+    observation_size: 23
+    action_size: 2
+  yard-b3-obstacle-training:
+    artifact: yard-b3-obstacle-training.dockpolicy.zip
+    source_file: models/ladder_b3_obstacle_training.dockpolicy.zip
+    source:
+      title: B3 + obstacle layouts in training (variant Q)
+      ladder_rung: B3
+      experiment_id: 20261204-1235_ppo_yardman8-q-s0-run-1-of-1
+      checkpoint: policy_final.zip
+      scenario_file: configs/scenarios/yard_maneuver_train_q_v1.yaml
+    training_scenario: yard-maneuver-train-q-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: ce6352c9f3fdbd33d8b4c718a582f4e53bab271558a2cbb981009e8c5265e4d0
+    checkpoint_sha256: 82debec4f193af3328db57998b7bffc1566ef60bcf9de4d66d29a12662225695
+    observation_size: 23
+    action_size: 2
+  yard-b4-hard-layouts:
+    artifact: yard-b4-hard-layouts.dockpolicy.zip
+    source_file: models/yard_maneuver_ppo_selected.dockpolicy.zip
+    source:
+      title: B4 + hard layouts, low-rate fine-tune (selected policy)
+      ladder_rung: B4
+      experiment_id: 20261205-1224_ppo_yardman13lr-s-s0-run-1-of-1
+      checkpoint: ppo-s-low-rate-s0_final.zip
+      scenario_file: configs/scenarios/yard_maneuver_train_s_v1.yaml
+      initial_policy: the B3 policy (20261204-1235_ppo_yardman8-q-s0)
+    training_scenario: yard-maneuver-train-s-v1
+    training_specification_matches_current_checkout: true
+    bundle_sha256: ecc3412a28094a89c744634d3acde27a23a8197deeb7326a34974d3c80dd6e27
+    checkpoint_sha256: 4ea4fa5459d10583365ee6f1b9e511d72debae2459e39c896104fb7cf58365b2
+    observation_size: 23
+    action_size: 2
+missing:
+  compact-mixed-signed-speed: No final checkpoint from the separate training machine
+    is present in this checkout.

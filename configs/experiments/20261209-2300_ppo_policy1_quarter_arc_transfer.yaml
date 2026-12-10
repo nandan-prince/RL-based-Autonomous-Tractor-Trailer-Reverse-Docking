@@ -1,0 +1,14 @@
+experiment_id: 20261209-2300_ppo_policy1_quarter_arc_transfer
+purpose: Replay the unchanged full-size Policy 1 checkpoint on the Policy 2 quarter arc
+policy_number: 1
+checkpoint: models/ladder_b0r_fixed_speed_new_reward.dockpolicy.zip
+checkpoint_sha256: 07c1e00c1d4bcb72060e36a07b4fb2b5fcad118e9d1793be654c0a01b34d1079
+training_run: 20261208-1458_ppo_yardman14-b0r-s2-run-1-of-1
+scenario: configs/scenarios/b4_probes/quarter_positive_v1.yaml
+match_episode: results/20261209-2251_ppo_policy2_quarter_arc_transfer/resolved_episode.yaml
+route: 12 m radius positive-side quarter arc with a tangent straight approach
+seed: 500000
+backends: [2d, 3d]
+max_episode_steps: 2500
+action_mode: fixed_reverse
+playback: 4

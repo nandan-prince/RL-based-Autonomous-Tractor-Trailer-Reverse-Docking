@@ -519,3 +519,175 @@ These hand-designed visual probes provide examples of path tracking and
 planner-dependent failure. They do not estimate success rates, a curvature
 limit, or safety. Videos are local ignored artifacts under
 `artifacts/b4-probes.kO6yG8/`.
+
+## 2026-12-09 — Submission checkpoint replay audit
+
+`20261209-1636_submission_gymnasium-replays` used the frozen case list
+prepared under `20261209-1636_submission_mujoco-replays`. Gymnasium recorded
+51 controller replays on 26 cases, with 39 docks and no recording errors.
+Compact NMPC docked 10/10 and the selected compact PPO docked 7/10. Both
+methods failed on the two full-size S-curve probes (B4 collision, NMPC
+timeout). The archived two-seed noise examples illustrate the existing
+100-trial variant-Q study. Pairing and counts were checked from the saved
+episode fingerprints. No PPO training was run for this audit.
+
+The three MuJoCo angles show one B4 detour in the existing scene. The final
+batch awaits a revised service-center scene and camera approval. The
+checkpoint catalog includes six yard ladder rungs and five compact bundles.
+The compact mixed straight/30° signed-speed checkpoint is awaiting import.
+
+## 2026-12-09 — Compact reverse-speed follow-up
+
+The completed signed-speed pilot
+`20261209-1605_ppo_compact-signed-speed-mixed-v1` docked on 10/100 straight
+and 0/100 two-sided 30° starts. All 190 timeouts included forward motion.
+The ten docks had no recorded forward motion. This association motivated a
+reverse-only follow-up. Preflight verified that the new action maps to a
+target range of −0.20 to 0 m/s, matches fixed reverse at −0.20 m/s, and
+reuses all 200 frozen evaluation cases from the signed-speed pilot. The
+new mixed-route run is configured in
+`configs/training/ppo_compact_variable_reverse_mixed_v1.yaml`.
+Training and the held-out outcome of the reverse-only policy are pending.
+
+The presentation's shared-yard comparison uses B0r as Policy 1 and variant-Q
+(B3) as Policy 2. The archived nominal rows share physical starts and
+layouts across the selected PPO checkpoints and NMPC; Policy 1 uses the
+entry reference. Policy 2 is also the checkpoint in the archived paired
+noise sweep and in the presentation's seed-500000 obstacle replay. See
+`reports/presentation/data/yard_deck_figure_sources.csv` for slide assets.
+
+### Full-size presentation table cross-check
+
+Recomputed the nine B0r/B3/maneuver-NMPC cells from
+`20261208-1410_comparison_maneuver-feature-ladder/episodes_test.csv`; the
+counts and success-only mean times match the presentation. All three
+controllers share the logged starts and obstacle assignments within each
+condition. The obstacle condition sampled four layouts, matching the four
+entries in `yard_maneuver_heldout_p_v1.yaml`. The archived manifest's
+24-layout description conflicts with both the scenario and the episode
+file. The hard condition sampled all 12 wide-start layouts.
+Replayed all three open-yard maneuver-NMPC misses (900000, 900023, 900031)
+with the current scenario and versioned controller configuration. All
+reproduced their archived terminal step count, stall flag and final
+docking errors, with zero reported solver failures. The regenerated
+episode identifiers differ from the archived fingerprints. Presentation
+audit outputs are `reports/presentation/data/yard_policy_audit.csv` and
+`reports/presentation/data/yard_open_nmpc_stall_audit.csv`.
+
+## 2026-12-09 — Policy 2 quarter-arc paired replay
+
+`20261209-2251_ppo_policy2_quarter_arc_transfer` evaluated the unchanged
+variant-Q/B3 policy on the existing full-size original-side 12 m quarter
+arc at seed 500000, with the same episode fingerprint in both simulators.
+Gymnasium docked in 55.4 s (554 steps) and MuJoCo docked in 58.4 s
+(584 steps). Both logged zero forward travel. Four verified media files
+are in `reports/presentation/media/policy2_quarter_arc/`. This is one
+frozen visual replay condition per backend.
+
+`20261209-2300_ppo_policy1_quarter_arc_transfer` used the unchanged B0r
+fixed-reverse policy on the same physical start and route as the Policy 2
+quarter-arc test. Policy 1 docked in Gymnasium (1104 steps, 110.4 s) and
+MuJoCo (1145 steps, 114.5 s). Both logs show zero forward travel. The
+route and starting state were checked against the saved Policy 2 episode
+before evaluation. The controller interfaces differ in the scenario metadata.
+
+`20261209-2310_comparison_mujoco_noise_slide_pair` replayed the two
+slide examples at the same frozen seed (820000), level-5 Gaussian noise
+and observer gain (0.1) in MuJoCo. NMPC stalled at 59.0 s and variant-Q PPO
+collided at 52.0 s. The corresponding archived Gymnasium case stalled
+with NMPC and docked with PPO. This paired demonstration covers one
+episode; the plotted 100-trial noise results remain Gymnasium results.
+
+`20261209-2319_ppo_noise_wall_diagnostic` reproduced the seed-820000
+Policy 2 collision at 52.0 s. The shared classifier reported
+`trailer:rear_wall`; the trailer footprint crossed the rear safety margin
+at dock-local x = 0.15 m. MuJoCo's left physical wall also had contacts
+during the baseline rollout. Disabling both side-wall contact masks with
+all other checks active still produced a rear-wall safety collision,
+at 44.2 s. Gymnasium passed the shared collision and containment checks
+at 40.9 s. The diagnostic is confined to this seed.
+
+The noisy MuJoCo presentation screen
+`20261209-2325_comparison_mujoco_noise_demo_search` evaluated 16 archived
+level-5 seeds conditional on 2D PPO success and NMPC failure. The first
+successful PPO seed in ascending order was 820002. Its paired recording
+`20261209-2326_comparison_mujoco_noise_docking_example` confirms a
+collision-free Policy 2 dock at 70.8 s and an NMPC stall at 118.6 s, both
+with the same episode fingerprint and observer. The screen and recorded
+seed are illustrative and remain separate from the 100-trial 2D graph.
+
+`20261209-2342_ppo_policy1_mirrored_quarter_arc` and
+`20261209-2342_ppo_policy2_mirrored_quarter_arc` checked exact reflection of
+the full-size original-side 90-degree starts and routes. Both policies
+docked in both simulators. Policy 1 took 110.4 s and 114.7 s, and Policy 2
+took 56.0 s and 59.0 s in Gymnasium and MuJoCo, respectively. Policy 2
+also had lower cross-track mean absolute error in both paired replays.
+All four 4x recordings and GIF conversions were verified.
+
+### Live viewer stall diagnosis, 2026-12-10
+
+A local MuJoCo check used Policy 2 (`ladder_b3_obstacle_training`), seed
+500000, exact state, the `planner_detour_v1` obstacles, and a placed trailer
+tail at (46.5, 12.0) m with yaw 90° and zero articulation. Hybrid A* returned
+66.2 m reverse and 19.1 m forward with three direction changes. Policy 2
+commanded nearly zero speed 0.72 m before the first direction change, outside
+the task's 0.50 m switch tolerance, and stalled after 28.6 simulated seconds.
+The action and MuJoCo position traces were identical over all 286 steps with
+and without tracking-chart sampling. The fixed original-side 90° reference
+from the same start docked in 58.4 s with the obstacles present. This check
+isolates the viewer telemetry and illustrates a single route-dependent stall.
+
+The reference heading changed by 15.8° after 10.17 m of route progress,
+at the join between the straight start connector and the searched path on
+the first forward leg. Increasing the gear-change penalty alone returned the
+same route. The interactive viewer now first limits the straight start join
+to 0.5 trailer axle-to-hitch lengths instead of 1.5 and retries with the
+standard settings if the shorter-join search fails. For this pose the new
+route was 77.06 m with three direction changes and the largest within-leg
+heading step fell to 6.68°. Policy 2 docked in 90.9 s. This is a viewer-only
+planning change and the route-specific simulation check is exploratory.
+
+### LTL terminal demonstration, 2026-12-10
+
+`20261210-0735_service-center_mujoco-demo` records the full-size presentation
+yard, including seven occupied doors, two staged trailers, and a selectable
+target door. The exact-state Policy 2 replay docked at door 06 in 73.0 s on a
+62.16 m Hybrid A* route with two direction changes. The active rig, controller
+checkpoint and scoring bay use the existing maneuver task. The renderer adds
+procedural terminal detail while the planner and MuJoCo share static obstacle
+footprints. A contact probe distinguished physical from visual-only parked
+trailers. The clip and stills are for demonstration and the original benchmark
+results retain their existing scene definitions.
+
+### Forty-door campus long routes, 2026-12-10
+
+`20261210-0815_service-center-40_long-routes` records a 320 by 200 m yard
+with 40 numbered doors on opposing terminal faces. An assigned door defines
+the local frame used by planning and control. The new campus task preserves
+the rig, scoring tolerances, action interfaces, and policy checkpoints while
+allowing longer episodes. Exact-state replays docked at doors 10 and 30 on
+143.1 m reverse-only routes. A 217.2 m route around the terminal from the east
+apron to the west door required two direction changes. Policy 2 docked in
+233.1 s and B4 in 235.5 s. These demonstrations are scoped to the configured
+starts and static occupancy.
+
+### Selected high-noise long-route replay, 2026-12-10
+
+`20261210-0833_campus_high-noise-paired-demo` captures the same 217.2 m campus
+route to Door 30 with Policy 2 and maneuver NMPC under the L5 Gaussian pose
+noise setting (0.40 m position and 2 degrees on heading and hitch) and shared
+observer gain 0.1. At seed 820001, Policy 2 docked at 234.1 s and NMPC stalled
+at 394.8 s, with its trailer tail 7.49 m from the target. The ordered screening
+log includes a Policy 2 collision at seed 820000. This is a selected
+demonstration with frozen conditions, not a statistical comparison.
+
+## 2026-12-10 — Final course report evidence audit
+
+The final report uses the feature-ladder 2D test, the independent seed bank
+for the measurement-noise sweep, and selected MuJoCo demonstrations.
+The matched-start nominal table and noise curves were recalculated from the
+archived per-episode CSVs. The PPO bundles and the full-size NMPC setup
+were exercised through the report replay command. The first open-yard
+Policy 1 trial and the first L5 trial for each of Policy 2 and NMPC matched
+the archived termination and control-step counts (593, 409, and 870).
+The 100-trial cells in the report use the original episode archives.

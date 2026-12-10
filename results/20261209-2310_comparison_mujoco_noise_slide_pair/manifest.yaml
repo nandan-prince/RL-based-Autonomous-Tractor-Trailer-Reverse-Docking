@@ -1,0 +1,118 @@
+config: configs/experiments/20261209-2310_comparison_mujoco_noise_slide_pair.yaml
+status: complete
+git_commit: 63b303ceba2d04f80db6c46139a121e21ba5851c
+versions:
+  mujoco: 3.17.0
+  gymnasium: 1.4.0
+  casadi: 3.8.2
+  torch: 2.15.0
+scenario_fingerprint: aa681bcfb0e3f9708fef2a0937d72118e09852120fd168c46f5febe07b33392f
+episode_fingerprint: 3c5df40d11b488f607ae4fc3ab556c088f82d858e35ce88fe6e00d2d22178925
+nmpc_config: configs/controllers/maneuver_controllers_v1.yaml
+seed: 820000
+obstacle_layout: 3
+runs:
+- method: nmpc
+  backend: 3d
+  outcome: time_limit
+  success: false
+  steps: 590
+  total_reward: -33.46902353388848
+  final_longitudinal_error: 17.08411504009132
+  final_lateral_error: 1.0601252392574656
+  final_yaw_error: -0.20700945482879343
+  max_abs_articulation: 0.5780813489746783
+  maneuver_time: 59.00000000002614
+  path_length: 23.662526137636156
+  steering_rate_rms: 0.14955008232244724
+  controller: maneuver-nmpc-v1
+  solve_failures: 0
+  episode_seed: 820000
+  episode_fingerprint: 3c5df40d11b488f607ae4fc3ab556c088f82d858e35ce88fe6e00d2d22178925
+  stalled: true
+  planner_fallback: false
+  mean_policy_time_ms: 16.25868248184985
+  final_dock_distance_m: 17.116975557205926
+  final_dock_lateral_error_m: 1.0601252392574656
+  final_dock_heading_error_deg: -11.860768080993923
+  closest_dock_distance_m: 17.114355643941664
+  closest_aligned_dock_distance_m: 17.114355643941664
+  path_mae_m: 0.5388364323857113
+  arc_mae_m: null
+  straight_mae_m: null
+  tractor_heading_mae_deg: 13.763357861362591
+  trailer_heading_mae_deg: 6.551960045560678
+  arc_steps: 0
+  straight_steps: 0
+  drifted: true
+  recovered: true
+  max_articulation_deg: 33.12162151147837
+  reward_terms: '{"articulation": -0.7314914990546298, "articulation_soft": 0.0, "collision":
+    0.0, "heading": -5.402662777932658, "heading_improvement": 0.0, "jackknife": 0.0,
+    "lateral": -54.69044351320335, "lateral_improvement": 0.0, "out_of_bounds": 0.0,
+    "progress": 59.799436377341806, "steering_rate": -2.932329778303101, "success":
+    0.0, "time": -29.500000000000284, "wrong_direction": -0.011532342736535226}'
+  positive_reward_terms: '{"progress": 59.83493958361312}'
+  negative_reward_terms: '{"articulation": -0.7314914990546298, "heading": -5.402662777932658,
+    "lateral": -54.69044351320335, "progress": -0.03550320627131498, "steering_rate":
+    -2.932329778303101, "time": -29.500000000000284, "wrong_direction": -0.011532342736535226}'
+  final_tractor_dock_heading_error_deg: -13.882385587711552
+  full_rig_success: null
+  final_tail_to_target_m: 17.116975557205926
+  forward_distance_m: 0.013598614838163065
+  video: reports/presentation/media/mujoco_noise_slide_pair/nmpc_seed820000_high_noise.mp4
+  tracking_csv: artifacts/20261209-2310_comparison_mujoco_noise_slide_pair/nmpc/3d_tracking.csv
+  gif_frames: 113
+  gif: reports/presentation/media/mujoco_noise_slide_pair/nmpc_seed820000_high_noise.gif
+- method: policy2
+  backend: 3d
+  outcome: collision
+  success: false
+  steps: 520
+  total_reward: 62.55359501401864
+  final_longitudinal_error: -0.5526681116119367
+  final_lateral_error: -0.15695435818664147
+  final_yaw_error: 0.04643008319575638
+  max_abs_articulation: 0.23617239750463576
+  maneuver_time: 52.000000000017586
+  path_length: 40.95574742809556
+  steering_rate_rms: 0.12152805639607647
+  controller: ppo-policy
+  solve_failures: 0
+  episode_seed: 820000
+  episode_fingerprint: 3c5df40d11b488f607ae4fc3ab556c088f82d858e35ce88fe6e00d2d22178925
+  stalled: false
+  planner_fallback: false
+  mean_policy_time_ms: 0.10294974826347943
+  final_dock_distance_m: 0.5745230301271522
+  final_dock_lateral_error_m: -0.15695435818664147
+  final_dock_heading_error_deg: 2.6602478095581263
+  closest_dock_distance_m: 0.12724731123992605
+  closest_aligned_dock_distance_m: 0.12724731123992605
+  path_mae_m: 0.14651306407385123
+  arc_mae_m: null
+  straight_mae_m: null
+  tractor_heading_mae_deg: 4.300122975682144
+  trailer_heading_mae_deg: 1.7085416755866596
+  arc_steps: 0
+  straight_steps: 0
+  drifted: false
+  recovered: false
+  max_articulation_deg: 13.531681614501643
+  reward_terms: '{"articulation": -0.07989150790299593, "articulation_soft": 0.0,
+    "collision": -50.0, "heading": -0.2970188262086188, "heading_improvement": 0.0,
+    "jackknife": 0.0, "lateral": -3.0449602282653103, "lateral_improvement": 0.0,
+    "out_of_bounds": 0.0, "progress": 143.68211349095805, "steering_rate": -1.7066479145626967,
+    "success": 0.0, "time": -26.000000000000234, "wrong_direction": 0.0}'
+  positive_reward_terms: '{"progress": 143.68211349095805}'
+  negative_reward_terms: '{"articulation": -0.07989150790299593, "collision": -50.0,
+    "heading": -0.2970188262086188, "lateral": -3.0449602282653103, "steering_rate":
+    -1.7066479145626967, "time": -26.000000000000234}'
+  final_tractor_dock_heading_error_deg: 2.032673489890008
+  full_rig_success: null
+  final_tail_to_target_m: 0.5745230301271522
+  forward_distance_m: 0.0
+  video: reports/presentation/media/mujoco_noise_slide_pair/policy2_seed820000_high_noise.mp4
+  tracking_csv: artifacts/20261209-2310_comparison_mujoco_noise_slide_pair/policy2/3d_tracking.csv
+  gif_frames: 101
+  gif: reports/presentation/media/mujoco_noise_slide_pair/policy2_seed820000_high_noise.gif

@@ -1,0 +1,30 @@
+{
+  "scene": "ltl-service-center-v1",
+  "layout": "configs/environments/ltl_service_center_v1.yaml",
+  "controller": "ladder_b3_obstacle_training",
+  "seed": 500000,
+  "noise": "exact state",
+  "parked_collision_mode": "physical",
+  "start_tail_pose_m_deg": [
+    46.5,
+    12.0,
+    55.0,
+    0.0
+  ],
+  "target_door": 6,
+  "parked_collision_boxes": 9,
+  "collision_boxes_total": 23,
+  "render_geoms": 1683,
+  "physics_geoms": 67,
+  "planned_length_m": 62.160019791229885,
+  "planned_forward_m": 6.2650173311063195,
+  "planned_reverse_m": 55.89500246012356,
+  "direction_changes": 2,
+  "planning_seconds": 0.41445783292874694,
+  "simulation_time_s": 73.00000000001127,
+  "rollout_wall_seconds": 15.76311287493445,
+  "render_fps_1440x810": 63.4239526031738,
+  "terminal_reason": "success",
+  "success": true,
+  "export_wall_seconds": 19.249490916961804
+}

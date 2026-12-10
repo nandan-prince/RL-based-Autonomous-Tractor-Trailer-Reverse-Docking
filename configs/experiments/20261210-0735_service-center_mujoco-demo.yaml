@@ -1,0 +1,16 @@
+experiment_id: 20261210-0735_service-center_mujoco-demo
+kind: deterministic-presentation-demonstration
+backend: 3d
+layout: configs/environments/ltl_service_center_v1.yaml
+vehicle: configs/vehicles/full_size_semitrailer_v1.yaml
+dock: configs/environments/service_center_dock_v1.yaml
+task: configs/environments/service_center_maneuver_s_v1.yaml
+controller: models/ladder_b3_obstacle_training.dockpolicy.zip
+seed: 500000
+assigned_door: 6
+start_tail_pose_m_deg: [46.5, 12.0, 55.0, 0.0]
+measurement_noise: null
+parked_collisions: true
+planner: hybrid_astar
+preferred_start_join_fraction: 0.5
+fallback_start_join_fraction: 1.5

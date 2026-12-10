@@ -1,0 +1,7 @@
+case,door,controller,planned_length_m,direction_changes,terminal_reason,simulation_time_s
+east_long,10,policy2,143.143,0,success,148.6
+east_long,10,b4,143.143,0,success,149.0
+west_long,30,policy2,143.143,0,success,148.6
+west_long,30,b4,143.143,0,success,149.0
+east_to_west,30,policy2,217.156,2,success,233.1
+east_to_west,30,b4,217.156,2,success,235.5

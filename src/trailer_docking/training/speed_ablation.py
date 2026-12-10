@@ -20,8 +20,8 @@ import yaml
 from stable_baselines3 import PPO
 from stable_baselines3.common.callbacks import BaseCallback
 
-from trailer_docking.core.state import VehicleState
-from trailer_docking.environments.docking_env import TrailerDockingEnv
+from trailer_docking.core.state import VehicleCommand, VehicleState
+from trailer_docking.environments.docking_env import ActionArray, TrailerDockingEnv
 from trailer_docking.evaluation.episodes import ResolvedEpisode, resolve_episodes
 from trailer_docking.evaluation.scenarios import BuiltScenario, Scenario
 from trailer_docking.training.config import TrainingConfig
@@ -34,11 +34,17 @@ from trailer_docking.training.session import (
 
 DEFAULT = Path("configs/training/ppo_compact_speed_ablation_v1.yaml")
 SINGLE_CONFIG = Path("configs/training/ppo_compact_signed_speed_mixed_v1.yaml")
+REVERSE_CONFIG = Path("configs/training/ppo_compact_variable_reverse_mixed_v1.yaml")
 ARMS = ("fixed_reverse", "signed_speed")
-LABELS = {"fixed_reverse": "Fixed reverse", "signed_speed": "Signed speed"}
+LABELS = {
+    "fixed_reverse": "Fixed reverse",
+    "signed_speed": "Signed speed",
+    "variable_reverse": "Variable reverse",
+}
 COLORS = {
     "fixed_reverse": "#476070",
     "signed_speed": "#087C6B",
+    "variable_reverse": "#087C6B",
     "straight": "#087C6B",
     "arc30": "#3858A3",
 }
@@ -76,9 +82,19 @@ class AlignmentReward:
 class AlignmentDockingTask(TrailerDockingEnv):
     """Historical 30-degree Gaussian/proximity reward, isolated to this study."""
 
-    def __init__(self, shaping: AlignmentReward, **kwargs: Any) -> None:
+    def __init__(
+        self, shaping: AlignmentReward, *, reverse_only: bool = False, **kwargs: Any
+    ) -> None:
         self.shaping = shaping
+        self.reverse_only = reverse_only
         super().__init__(**kwargs)
+
+    def _command(self, action: ActionArray) -> VehicleCommand:
+        if self.reverse_only:
+            # Use the entire normalized action range for reverse and stop.
+            action = action.copy()
+            action[1] = (action[1] - 1.0) / 2.0
+        return super()._command(action)
 
     def _potential(self) -> float:
         errors = self.status.errors
@@ -130,7 +146,7 @@ class AlignmentDockingTask(TrailerDockingEnv):
 
 
 class SpeedAblationEnv(ScenarioDockingEnv):
-    """Keep the base observation vector and reuse the plant's signed-speed mapping."""
+    """Keep the base observation vector and reuse the plant's speed mapping."""
 
     def __init__(
         self,
@@ -139,7 +155,7 @@ class SpeedAblationEnv(ScenarioDockingEnv):
         shaping: AlignmentReward,
         steps: int,
     ) -> None:
-        if arm not in ARMS:
+        if arm not in LABELS:
             raise ValueError(f"unknown arm: {arm}")
         self.arm = arm
         self.shaping = shaping
@@ -150,6 +166,7 @@ class SpeedAblationEnv(ScenarioDockingEnv):
         assert steps is not None
         return AlignmentDockingTask(
             self.shaping,
+            reverse_only=self.arm == "variable_reverse",
             vehicle=built.vehicle,
             dock=built.dock,
             task_settings=replace(built.task, max_episode_steps=steps),
@@ -203,17 +220,18 @@ class SpeedAblationEnv(ScenarioDockingEnv):
 
 
 class MixedRouteEnv(gym.Env[Observation, Observation]):
-    """Alternate route families by episode while training one signed-speed policy."""
+    """Alternate route families by episode while training one speed policy."""
 
     def __init__(
         self,
         routes: dict[str, Scenario],
         shaping: AlignmentReward,
         steps: int,
+        arm: str = "signed_speed",
     ) -> None:
         super().__init__()
         self.routes = {
-            route: SpeedAblationEnv(routes[route], "signed_speed", shaping, steps)
+            route: SpeedAblationEnv(routes[route], arm, shaping, steps)
             for route in ROUTE_LABELS
         }
         self._index = 0
@@ -521,9 +539,13 @@ def prepare(path: Path) -> tuple[Any, ...]:
     protocol = study.get("training_protocol", "ablation")
     if protocol not in ("ablation", "mixed"):
         raise ValueError("unknown training protocol")
-    expected_arms = ["signed_speed"] if protocol == "mixed" else list(ARMS)
+    valid_arms = (
+        (["signed_speed"], ["variable_reverse"])
+        if protocol == "mixed"
+        else (list(ARMS),)
+    )
     if (
-        study["arms"] != expected_arms
+        study["arms"] not in valid_arms
         or study["init"] != "scratch"
         or study["backend"] != "2d"
     ):
@@ -549,10 +571,27 @@ def prepare(path: Path) -> tuple[Any, ...]:
         or min(study["training_seeds"]) < 0
     ):
         raise ValueError("training seeds must be distinct nonnegative integers")
-    episodes = {
-        name: resolve_episodes(scenario, **study["evaluation"][name])
-        for name, scenario in routes.items()
-    }
+    frozen_path = study.get("evaluation_resolved_episodes")
+    if frozen_path is None:
+        episodes = {
+            name: resolve_episodes(scenario, **study["evaluation"][name])
+            for name, scenario in routes.items()
+        }
+    else:
+        frozen = yaml.safe_load(Path(frozen_path).read_text(encoding="utf-8"))
+        if set(frozen) != set(routes):
+            raise ValueError("frozen episode file must contain both configured routes")
+        episodes = {
+            name: tuple(ResolvedEpisode.from_dict(row) for row in rows)
+            for name, rows in frozen.items()
+        }
+        for name, items in episodes.items():
+            start = study["evaluation"][name]["seed"]
+            count = study["evaluation"][name]["episodes"]
+            if [episode.seed for episode in items] != list(range(start, start + count)):
+                raise ValueError(f"{name}: frozen seeds differ from the configured set")
+            if any(ep.scenario_fingerprint != routes[name].fingerprint for ep in items):
+                raise ValueError(f"{name}: frozen cases do not match the scenario")
     return study, config, shaping, routes, episodes
 
 
@@ -561,19 +600,21 @@ def preflight(
     shaping: AlignmentReward,
     routes: dict[str, Scenario],
     episodes: dict[str, tuple[ResolvedEpisode, ...]],
+    arms: tuple[str, ...] = ARMS,
 ) -> None:
-    """Verify frozen resets and that signed speed can reproduce the baseline exactly."""
+    """Verify frozen resets, full-reverse parity and the configured speed range."""
+    variable_arm = "variable_reverse" if "variable_reverse" in arms else "signed_speed"
     for name, scenario in routes.items():
         envs = tuple(
             SpeedAblationEnv(scenario, arm, shaping, config.max_episode_steps)
-            for arm in ARMS
+            for arm in ("fixed_reverse", variable_arm)
         )
-        fixed, signed = envs
+        fixed, variable = envs
         try:
-            assert fixed.action_space.shape == (1,) and signed.action_space.shape == (
+            assert fixed.action_space.shape == (1,) and variable.action_space.shape == (
                 2,
             )
-            assert fixed.observation_space == signed.observation_space
+            assert fixed.observation_space == variable.observation_space
             limits = fixed.built.vehicle.limits
             target = fixed.built.vehicle.command.nominal_target_speed
             assert isclose(target, -limits.reverse_speed_abs_max)
@@ -589,12 +630,21 @@ def preflight(
                 assert all(info["termination_reason"] is None for _, info in resets)
             for rate in (0.0, 0.15, -0.2):
                 a = fixed.step(np.asarray([rate], dtype=np.float32))
-                b = signed.step(np.asarray([rate, -1.0], dtype=np.float32))
+                b = variable.step(np.asarray([rate, -1.0], dtype=np.float32))
                 np.testing.assert_array_equal(a[0], b[0])
                 assert a[1:4] == b[1:4]
-            for _ in range(12):
-                signed.step(np.asarray([0.0, 1.0], dtype=np.float32))
-            assert signed.state.longitudinal_speed > 0.0
+            if variable_arm == "variable_reverse":
+                for action, speed in ((0.0, target / 2.0), (1.0, 0.0)):
+                    for _ in range(12):
+                        variable.step(np.asarray([0.0, action], dtype=np.float32))
+                        assert variable.state.longitudinal_speed <= 0.0
+                    assert isclose(
+                        variable.state.longitudinal_speed, speed, abs_tol=1e-6
+                    )
+            else:
+                for _ in range(12):
+                    variable.step(np.asarray([0.0, 1.0], dtype=np.float32))
+                assert variable.state.longitudinal_speed > 0.0
         finally:
             for env in envs:
                 env.close()
@@ -649,7 +699,8 @@ def save_heldout_chart(summary: dict[str, Any], directory: Path) -> None:
 
 def run_study(path: Path, experiment_id: str) -> None:
     study, config, shaping, routes, episodes = prepare(path)
-    preflight(config, shaping, routes, episodes)
+    selected_arms = tuple(study["arms"])
+    preflight(config, shaping, routes, episodes, selected_arms)
     results = Path("results") / experiment_id
     artifacts = Path("artifacts") / experiment_id
     figures = Path("reports/presentation") / experiment_id
@@ -674,6 +725,8 @@ def run_study(path: Path, experiment_id: str) -> None:
         {name: [ep.to_dict() for ep in items] for name, items in episodes.items()},
     )
     files = {path, Path(__file__), *map(Path, study["routes"].values())}
+    if "evaluation_resolved_episodes" in study:
+        files.add(Path(study["evaluation_resolved_episodes"]))
     for scenario in routes.values():
         files.update((scenario.vehicle_path, scenario.dock_path, scenario.task_path))
     manifest: dict[str, Any] = {
@@ -705,7 +758,6 @@ def run_study(path: Path, experiment_id: str) -> None:
     manifest_path = results / "manifest.yaml"
     write_yaml(manifest_path, manifest)
     mixed = study.get("training_protocol") == "mixed"
-    selected_arms = tuple(study["arms"])
     jobs = [
         (route, seed, arm)
         for route in (("mixed",) if mixed else routes)
@@ -721,7 +773,7 @@ def run_study(path: Path, experiment_id: str) -> None:
             print(f"Training {name}; monitor {figures / 'live.html'}", flush=True)
             checkpoint_dir = artifacts / name
             env = (
-                MixedRouteEnv(routes, shaping, config.max_episode_steps)
+                MixedRouteEnv(routes, shaping, config.max_episode_steps, arm=arm)
                 if mixed
                 else SpeedAblationEnv(
                     routes[route], arm, shaping, config.max_episode_steps
@@ -843,7 +895,7 @@ def run_study(path: Path, experiment_id: str) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=SINGLE_CONFIG)
+    parser.add_argument("--config", type=Path, default=REVERSE_CONFIG)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="verify setup; never train")
     mode.add_argument(
@@ -852,16 +904,17 @@ def main() -> None:
     args = parser.parse_args()
     if args.check:
         study, config, shaping, routes, episodes = prepare(args.config)
-        preflight(config, shaping, routes, episodes)
+        preflight(config, shaping, routes, episodes, tuple(study["arms"]))
         if study.get("training_protocol") == "mixed":
-            env = MixedRouteEnv(routes, shaping, config.max_episode_steps)
+            arm = study["arms"][0]
+            env = MixedRouteEnv(routes, shaping, config.max_episode_steps, arm=arm)
             try:
                 observed = [
                     env.reset(seed=seed)[1]["training_route"]
                     for seed in (0, None, None)
                 ]
                 assert observed == ["straight", "arc30", "straight"]
-                print("One signed-speed policy; alternating route resets passed.")
+                print(f"One {LABELS[arm].lower()} policy. Alternating resets passed.")
             finally:
                 env.close()
         return

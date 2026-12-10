@@ -1,0 +1,10 @@
+experiment_id: 20261209-1636_submission_gymnasium-replays
+backend: 2d
+purpose: Submission recordings and outcome checks for the selected checkpoints
+plan: configs/experiments/20261209-1636_submission_mujoco-replays.yaml
+resolved_cases: results/20261209-1636_submission_gymnasium-replays/resolved_cases.yaml
+resolved_cases_sha256: c54330c8af934c345b9bdf5bcba0b2900249d9c185a57312afa74799a97a3709
+checkpoint_catalog: models/best_policies/catalog.yaml
+evaluation: deterministic single replay per listed controller and frozen case
+command: python scripts/record_submission_3d.py --backend 2d --run --workers 6
+video: {layout: close-up and full route, playback_multiplier: 4, frame_stride: 10}

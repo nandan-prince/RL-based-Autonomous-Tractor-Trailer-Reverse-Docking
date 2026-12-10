@@ -1,0 +1,12 @@
+experiment_id: 20261210-0815_service-center-40_long-routes
+status: complete
+definition: configs/experiments/20261210-0815_service-center-40_long-routes.yaml
+base_revision: 63b303c
+worktree: local campus implementation
+platform: Darwin arm64
+python: 3.11.0
+mujoco: 3.17.0
+export_command: .venv/bin/python .venv/bin/mjpython scripts/export_service_center_demo.py --campus --record
+summary: summary.json
+rollouts: metrics.csv
+artifacts: reports/presentation/figures/ltl_service_center_40

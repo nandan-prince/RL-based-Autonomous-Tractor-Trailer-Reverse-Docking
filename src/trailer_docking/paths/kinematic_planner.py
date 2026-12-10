@@ -58,7 +58,8 @@ import heapq
 import json
 import os
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
+from concurrent.futures import CancelledError
 from dataclasses import dataclass
 from itertools import pairwise
 from math import ceil, cos, floor, hypot, pi, sin, tan
@@ -520,6 +521,7 @@ def plan_kinematic_route(
     limits_steering: float = 0.5,
     limits_articulation: float = 0.6,
     settings: PlannerSettings = DEFAULT_SETTINGS,
+    should_cancel: Callable[[], bool] | None = None,
 ) -> PlannedRoute:
     """Plan a feasible, collision-checked route from *state* into the dock.
 
@@ -529,9 +531,12 @@ def plan_kinematic_route(
     bodies must stay inside; without it the search is confined to a padded
     box around the start and the dock.
 
-    Raises :class:`KinematicPlanningError` when the search finds no route.
+    Raises :class:`KinematicPlanningError` when the search finds no route, or
+    :class:`CancelledError` when the caller requests cancellation.
     """
 
+    if should_cancel is not None and should_cancel():
+        raise CancelledError
     model = _Model(vehicle)
     unit = model.trailer_length
     step = settings.step_fraction * unit
@@ -690,6 +695,8 @@ def plan_kinematic_route(
     expansions = 0
     found: Key | None = None
     while frontier:
+        if should_cancel is not None and should_cancel():
+            raise CancelledError
         _, _, current = heapq.heappop(frontier)
         if current in closed:
             continue

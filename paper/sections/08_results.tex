@@ -313,6 +313,22 @@ NMPC fails, against one and seven the other way. Levels 4 and 5 exceed the
 one sourced accuracy figure \cite{suzuki2021articulated}, the observer is not
 a tuned estimator, and NMPC weights were not retuned for noise.
 
+Replay \path{20261209-2310_comparison_mujoco_noise_slide_pair} transferred
+one level-5 episode (seed 820000) to MuJoCo with the same controllers and
+noise settings. NMPC stalled at 59.0\,s, and the PPO that docked in the
+2D replay collided at 52.0\,s in MuJoCo. The noise sweep in
+Table~\ref{tab:noise} is based on 2D trials.
+The shared collision check reported a trailer overlap with the rear-wall
+safety margin. Disabling the MuJoCo side-wall contacts altered the
+trajectory and produced the same failure category at 44.2\,s
+(\path{20261209-2319_ppo_noise_wall_diagnostic}).
+A selected illustration at the same noise level used seed 820002,
+on which PPO docked at 70.8\,s in MuJoCo and NMPC stalled at 118.6\,s
+(\path{20261209-2326_comparison_mujoco_noise_docking_example}). This
+seed was the lowest among 16 eligible archived 2D seeds for which PPO
+docked in MuJoCo. The selected recording demonstrates that a successful
+3D maneuver is possible under this condition.
+
 \begin{table}[ht]
   \centering
   \caption{Successes of 100 under measurement noise (level 0 is exact state).}
@@ -352,6 +368,64 @@ not repeated on variant S. Mean policy time
 per step was $29\,\mathrm{ms}$ for NMPC, $0.24\,\mathrm{ms}$ for PPO, and
 $0.06\,\mathrm{ms}$ for LQR against a $100\,\mathrm{ms}$ control period,
 measured as per-episode means on a machine running other jobs.
+
+\subsection{Submission replay audit}
+
+The visual replay package
+\path{20261209-1636_submission_gymnasium-replays} applied frozen starts and
+routes to 11 archived PPO checkpoints and the configured NMPC controllers
+in Gymnasium. On the ten matched compact starts, NMPC docked ten times and
+the 90-degree PPO docked seven times. PPO left the workspace on the offset
+straight start and both mirrored 90-degree starts. On the selected full-size
+detour, B2, B3, B4, and NMPC all docked. On each of the two S-curve probes,
+B4 collided and NMPC reached its time limit. The package includes two of
+the original robustness-study seeds to illustrate the high-noise failure
+mode on video. They are repetitions from the original study. The
+submission replays illustrate individual outcomes under the listed
+conditions and do not estimate success rates over a new test distribution.
+
+\subsection{Compact speed-control pilot}
+
+A separate Gymnasium experiment
+\path{20261209-1605_ppo_compact-signed-speed-mixed-v1}
+trained one PPO policy from scratch on alternating straight and
+two-sided 30-degree routes with a signed speed target. The final policy
+docked on 10 of 100 straight starts and none of the 100 arc starts. Forward
+motion occurred in all 190 timeouts and in zero of the ten docks.
+This observation motivated a follow-up with a target confined to
+$[-0.20, 0]\,\mathrm{m/s}$, using the same compact reward and archived
+evaluation cases. Training and evaluation of the reverse-only policy are
+pending.
+
+\subsection{Shared full-size yard comparison}
+
+The presentation comparison uses the B0r fixed-reverse PPO, the variant-Q
+(B3) variable-speed PPO, and maneuver NMPC from
+\path{20261208-1410_comparison_maneuver-feature-ladder}. On the same
+100 open-yard starts, both PPO policies docked in all episodes. Their mean
+times were 73.09 and 52.08\,s, respectively. The policies use different
+references and were trained on different layouts, so the time difference
+describes complete controller setups. On the hard layouts, the two PPO
+policies and maneuver NMPC docked in 39, 84, and 94 of 100 trials,
+respectively. The variable-speed policy is the same checkpoint evaluated
+in the measurement-noise sweep.
+
+The paired replay \path{20261209-2251_ppo_policy2_quarter_arc_transfer}
+applied that checkpoint without retraining to a full-size, 12\,m-radius
+quarter arc with a tangent straight approach. On the single frozen
+positive-side start, the rig docked in 55.4\,s in Gymnasium and 58.4\,s in
+MuJoCo, with zero forward travel in either backend. On the same physical
+start and reference path, fixed-reverse B0r docked in 110.4\,s in Gymnasium
+and 114.5\,s in MuJoCo
+(\path{20261209-2300_ppo_policy1_quarter_arc_transfer}). This single-start
+comparison replays both selected controllers across simulators.
+For the reflected start and route
+(\path{20261209-2342_ppo_policy2_mirrored_quarter_arc} and
+\path{20261209-2342_ppo_policy1_mirrored_quarter_arc}),
+both selected policies again docked in both backends. Fixed-reverse PPO
+took 110.4\,s in Gymnasium and 114.7\,s in MuJoCo. Variable-speed PPO took
+56.0\,s and 59.0\,s, respectively. All four mirrored runs recorded zero
+forward travel.
 
 Success is credited on entering the tolerance region at any speed. In traced
 episodes the PPO policy entered it at the $1.00\,\mathrm{m/s}$ limit with

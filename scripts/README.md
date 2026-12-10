@@ -1,8 +1,7 @@
 # Scripts
 
-No scripts live here yet; training and evaluation are run through package
-entry points listed below. This directory is
-reserved for thin command-line entry points such as:
+Training and evaluation use the package entry points listed below. This
+directory holds command-line entry points such as:
 
 - training PPO
 - evaluating one or more controllers
@@ -39,6 +38,90 @@ Recording is kept outside controller implementations and writes regenerable
 media under the ignored `artifacts/` tree by convention.
 
 See the root README for platform-specific MuJoCo 3D viewer commands.
+
+For the 40-door campus and the original preplanned demonstration, see
+the [LTL service-center guide](../docs/design/ltl-service-center.md).
+
+## Live MuJoCo controller comparison
+
+On macOS, launch the full-size rig in placement mode from the repository root.
+
+```bash
+.venv/bin/python .venv/bin/mjpython scripts/view_quarter_arc_live.py --place
+```
+
+Add `--obstacles` to load the saved two-obstacle detour layout. Launch without
+flags for the fixed 90° route. On other platforms, run the script directly with
+the virtual environment's Python.
+
+| Key | What it does |
+| --- | --- |
+| `E` | Start editing the rig pose. |
+| `Up` / `Page Down` | Move the trailer tail 1 m away from or toward the dock. |
+| `Left` / `Right` | Move the trailer tail laterally by 1 m. |
+| `Down` | Hide or show all plots. |
+| `6` / `7` | Decrease or increase trailer yaw by 15°. |
+| `8` / `9` | Decrease or increase the hitch angle by 5°. |
+| `P` | Ask Hybrid A* for a route from the edited pose to the dock. |
+| `Enter` | Run or pause the controller. |
+| `Esc` | Close the viewer and its control panels. |
+| `1` / `2` / `3` / `4` | Select fixed-speed PPO, learned-speed PPO, maneuver NMPC, or B4 PPO. |
+| `R` | Reset to the current route's starting pose. |
+| `M` | Return to a fixed 90° route and switch its side. |
+| `N` | Bring the separate Sensor Noise panel forward or reopen it. |
+| `.` / `F8` | Show the door and trailer-start controls in the 40-door campus. |
+| `[` / `]` | Lower or raise position noise by 0.05 m. |
+| `-` / `=` | Lower or raise angular noise by 0.25°. |
+
+The route setup panel follows the rig's site coordinates as you place it.
+Choose a free door and click **Select door and plan from live pose** to use
+the current rig position. Use **Plan with entered pose** to supply coordinates
+manually. Planning and editing preserve the camera. Press F9 to change the
+camera preset explicitly.
+
+Switching controllers resets the run and reuses the planned route and starting
+pose. The viewer reports invalid poses or planner failure. Policy 1 uses fixed
+reverse speed, so it cannot execute a route's forward segments.
+
+For newly placed starts, the viewer first searches with a shorter straight
+connector to the planned route. If that search fails, it retries with the
+standard connector limit.
+
+The **MuJoCo Sensor Noise** window opens beside the viewer. Edit either field
+and click **Apply to next run**. The panel confirms whether the values are
+active or queued, and the viewer shows the active noise. The next fresh
+episode starts with the queued values. Press `R` to reset to the same start
+and route, or press `Enter` once the current episode finishes to replay it.
+A pause and resume preserves the current episode's noise. Use
+`--no-noise-panel` to start with the keyboard controls alone.
+
+To initialize the controls at specific values, use the following command.
+
+```bash
+.venv/bin/python .venv/bin/mjpython scripts/view_quarter_arc_live.py --place \
+  --noise-position-m 0.40 --noise-angle-deg 0.50 --seed 820000
+```
+
+The inputs are Gaussian standard deviations. Position applies to independent
+measurements on each axis. The angular standard deviation applies to separate
+draws for tractor heading and hitch angle. An omitted input defaults to zero.
+Two zeros give exact state. Custom startup values cannot be combined with
+`--noise-level`. The viewer displays the active values throughout the run.
+
+The startup presets range from `--noise-level 0` through `--noise-level 5`.
+Each run restarts the observer and seeded noise stream.
+Measured pose is noisy while planning, physics, and scoring use the true state.
+
+The charts occupy a compact 2×2 grid in the upper-right and keep recording
+while hidden. The speed chart shows
+the target and simulated speed for the last 12 simulated seconds. Negative
+speed means reverse. The three tracking charts show signed tractor and trailer
+heading errors and the trailer-tail lateral offset relative to the route. Their
+shared distance axis starts at zero and accumulates the true trailer-tail motion
+in both directions. Under sensor noise, the charts overlay the controller's
+filtered estimates on the true errors. The histories clear between runs. Long
+tracking histories are sampled for display to fit MuJoCo's figure buffer.
+Use `--no-tracking-plots` to bypass tracking-chart telemetry and show only speed.
 
 ## Compact PPO signed-speed policy
 

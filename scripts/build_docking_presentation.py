@@ -1,4 +1,4 @@
-"""Create the Group 20 final study deck and its reusable figures."""
+"""Rebuild the earlier compact study deck and its reusable figures."""
 
 # ruff: noqa: RUF001
 
@@ -37,6 +37,10 @@ NMPC_ID = "20261205-0159_comparison_docking-baseline-pilot-exact-mirrors"
 LADDER_ID = "20261208-1410_comparison_maneuver-feature-ladder"
 YARD_ID = "20261205-1837_comparison_maneuver-final-test"
 NOISE_ID = "20261205-0026_comparison_maneuver-robustness"
+COMPACT_SPEED_ID = "20261209-1605_ppo_compact-signed-speed-mixed-v1"
+COMPACT_SPEED_CURVES = (
+    ROOT / "reports/presentation" / COMPACT_SPEED_ID / "mixed_learning_curves.png"
+)
 REWARD_CONFIG = "configs/environments/gymnasium_open_arc_alignment_proximity_v1.yaml"
 REVERSE_CLIP = (
     SNAP
@@ -610,6 +614,14 @@ def build():
     before, after = (cells["open", rung, "ppo"] for rung in ("b0r", "b1"))
     write_rows(DATA / "yard_feature_study_metrics.csv", list(cells.values()))
     speed = speed_figure(before, after)
+    speed_results = json.loads(
+        (ROOT / "results" / COMPACT_SPEED_ID / "summary.json").read_text()
+    )
+    straight, arc = (
+        speed_results[route]["arms"]["signed_speed"]["seeds"]["0"]
+        for route in ("straight", "arc30")
+    )
+    timeouts = sum(item["outcomes"].get("time_limit", 0) for item in (straight, arc))
     yard = json.loads((SNAP / "results" / YARD_ID / "summary.json").read_text())
     (DATA / "hard_layout_heldout_summary.json").write_text(
         json.dumps(yard, indent=2) + "\n"
@@ -684,6 +696,16 @@ def build():
                     "04_speed_action_open_yard",
                     f"controller-worktree/results/{LADDER_ID}/metrics.csv",
                     "Open-yard test, PPO B0r vs B1; time conditional on docking",
+                ),
+                (
+                    "Compact signed-speed held-out scores (editable slide text)",
+                    f"results/{COMPACT_SPEED_ID}/summary.json",
+                    "Final checkpoint from one seed, 100 held-out starts per route",
+                ),
+                (
+                    COMPACT_SPEED_CURVES.stem,
+                    f"results/{COMPACT_SPEED_ID}/training/mixed_signed_speed_seed0.csv",
+                    "Archived six-panel figure, trailing up to 50 episodes per route",
                 ),
                 (
                     "05_obstacle_maneuver_sequence",
@@ -1021,23 +1043,92 @@ estimate broad held-out robustness.
 
     s = page(
         deck,
-        "Adding speed control made successful runs faster",
+        "Compact test: vary reverse speed",
         "Action-space extension",
-        "6:25–7:40",
+        "6:25–7:08",
         """
-For the next experiment we moved to the full-size service-center
-simulation. The fixed-reverse control sets speed in the task and the
-policy supplies steering rate. With the new action space, a retrained PPO
-policy supplies steering rate plus signed target speed, so it can slow,
-stop, and move forward as well as reverse. To see the speed addition on
-its own, compare the B0r and B1 selected runs. Both use the redesigned
-yard reward and predefined entry path. Across the same 100 open-yard
-episodes, fixed reverse docked in 100 and the speed-enabled policy in 98.
-Among successful episodes, mean time fell from 73.09 to 37.22 seconds.
-That is about 49 percent less maneuver time. So the evidence here is
-more control flexibility and faster successful maneuvers. It does not
-show that adding a speed action raises the probability of docking.
-These are selected trained variants, and time is conditional on success.
+The original compact PPO controlled steering rate at one fixed reverse
+speed. Our first speed test also allowed forward motion. Every timeout
+included forward motion, while every successful trial stayed in reverse.
+That association motivated a narrower test. We now map the second
+output to the reverse-to-stop range and keep the compact reward,
+observations and routes from the signed-speed run. The reverse-only
+training is pending. Next is the completed full-size yard experiment,
+which uses a redesigned reward.
+""",
+    )
+    text(
+        s,
+        0.68,
+        1.57,
+        12.0,
+        0.34,
+        "Compact 2D • straight and mirrored 30° • one policy • training pending",
+        16,
+        MUTED,
+    )
+    modes = (
+        ("Fixed reverse", "[steering rate]", "Target speed fixed at −0.20 m/s"),
+        (
+            "Variable reverse speed",
+            "[steering rate, target speed]",
+            "Target speed from −0.20 m/s to a stop",
+        ),
+    )
+    for i, (label, outputs, speed_range) in enumerate(modes):
+        x = 0.68 + 6.10 * i
+        box(s, x, 2.10, 5.88, 1.37, PALE)
+        text(s, x + 0.16, 2.22, 5.53, 0.28, label, 15, TEAL, True)
+        text(s, x + 0.16, 2.56, 5.53, 0.37, outputs, 21, INK, True)
+        text(s, x + 0.16, 3.06, 5.53, 0.27, speed_range, 14, MUTED)
+    text(
+        s,
+        0.69,
+        3.72,
+        11.9,
+        0.32,
+        "Steering rate: ±0.30 rad/s in both modes • commands every 0.10 s",
+        15,
+        MUTED,
+    )
+    box(s, 0.68, 4.27, 11.98, 1.18, WARM)
+    text(s, 0.85, 4.43, 11.55, 0.34, "Why restrict the speed range?", 17, RUST, True)
+    text(
+        s,
+        0.85,
+        4.88,
+        11.55,
+        0.36,
+        f"In the signed-speed pilot, all {timeouts} timeouts included forward motion.",
+        16,
+        INK,
+    )
+    text(
+        s,
+        0.69,
+        5.72,
+        11.95,
+        0.46,
+        "Next: a full-size yard with a redesigned reward and variable speed.",
+        17,
+        INK,
+        True,
+    )
+    caption(s, "Reverse-only test keeps the signed-speed pilot's reward and starts.")
+
+    s = page(
+        deck,
+        "Full-size yard: redesigned reward and variable speed",
+        "Separate full-size yard study",
+        "7:08–7:40",
+        """
+We moved to a full-size yard with a redesigned reward. Compare the selected
+B0r and B1 runs, both with that reward and the predefined entry path.
+Across the same 100 open-yard episodes, fixed reverse docked in 100 and
+the speed-enabled policy in 98. Among successful episodes, mean time
+fell from 73.09 to 37.22 seconds, about 49 percent. The next step adds
+planned routes and obstacles, where a forward pull-up can set up the
+reverse approach.
 """,
     )
     box(s, 0.67, 1.62, 12.0, 0.73, PALE)
@@ -1047,7 +1138,7 @@ These are selected trained variants, and time is conditional on success.
         1.80,
         11.48,
         0.36,
-        "Fixed reverse: [steering rate]  →  PPO: [steering rate, signed target speed]",
+        "B0r fixed reverse vs. B1 signed speed • same redesigned yard reward",
         18,
         TEAL,
         True,
@@ -1116,12 +1207,11 @@ The demo layout and checkpoint differ from the quantitative test.
         "Takeaways",
         "8:32–9:00",
         """
-Wrap up with three facts. PPO learned the reverse task; reward and
-docking improved, but they do not move in lockstep. On the same compact
-starts, NMPC docked more reliably. Speed control made successful open-yard
-maneuvers faster, and obstacle avoidance required a planned route as
-well. The next test is unseen curves and recovery states on both
-approach sides. Hand over for the shared two-minute Q&A and transition.
+Reward improved before docking stabilized. NMPC docked more reliably on
+the matched compact starts. Restricting the compact action to reverse
+speed is the next test. In the full-size yard, the signed-speed policy
+completed its successful maneuvers faster. A planned route gave the
+vehicle a pull-up around the obstacle. Hand over for Q&A and transition.
 """,
     )
     for i, (heading, detail) in enumerate(
@@ -1135,8 +1225,8 @@ approach sides. Hand over for the shared two-minute Q&A and transition.
                 "Mirrored 90° starts exposed a weakness in PPO.",
             ),
             (
-                "Speed control helped shorten successful maneuvers",
-                "Route planning helped when the direct approach was blocked.",
+                "Speed control and route planning addressed different tasks",
+                "Yard docks were faster among successes. Routes avoided obstacles.",
             ),
         )
     ):
@@ -1265,7 +1355,37 @@ are stress tests. The curves show only the recorded filtered runs.
     )
     photo(s, noise_graph, 0.68, 2.02, 12.0, 4.15)
     caption(s, "Zero-mean noise affects measured position, heading and hitch angle.")
-    deck.save(OUT / "Autonomous Trailer Docking.pptx")
+
+    s = page(
+        deck,
+        "Compact signed-speed training curves",
+        "Q&A backup",
+        "Backup",
+        """
+The two curves describe route families within one jointly trained policy.
+Rolling training scores improved late, but deterministic evaluation of
+the final checkpoint timed out on all 30-degree starts. The forward
+distance plot is cumulative within each episode. The evaluation CSV
+records many short forward segments on the timed-out cases.
+""",
+    )
+    text(
+        s,
+        0.68,
+        1.53,
+        12,
+        0.33,
+        "Straight and two-sided 30° starts • trailing 50 training episodes per route",
+        16,
+        MUTED,
+    )
+    photo(s, COMPACT_SPEED_CURVES, 0.68, 1.96, 12.0, 4.43)
+    caption(
+        s,
+        f"Held-out docks: {straight['docks']}/{straight['episodes']} straight; "
+        f"{arc['docks']}/{arc['episodes']} on the 30° arc. One training seed.",
+    )
+    deck.save(OUT / "Autonomous Trailer Docking - Compact Study.pptx")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,55 @@
+{
+  "media": "reports/presentation/media/20261210-0833_campus_high-noise-paired-demo",
+  "combined": "reports/presentation/media/20261210-0833_campus_high-noise-paired-demo/01_nmpc_then_02_ppo.mp4",
+  "outcomes": {
+    "ppo": {
+      "controller": "ppo",
+      "seed": 820001,
+      "outcome": "success",
+      "terminal_reason": "success",
+      "steps": 2341,
+      "time_s": 234.10000000038968,
+      "tail_to_goal_m": 0.20551757134469398,
+      "route_remaining_m": 0.1865617496469527,
+      "solve_failures": null,
+      "wall_seconds": 7.276930416934192,
+      "initial_true_state": [
+        -62.5,
+        88.135,
+        -3.141592653589793,
+        -3.141592653589793
+      ],
+      "initial_estimate": [
+        -62.729950218925104,
+        87.60638407562479,
+        3.1180513868989,
+        0.06109951995803575
+      ]
+    },
+    "nmpc": {
+      "controller": "nmpc",
+      "seed": 820001,
+      "outcome": "stalled",
+      "terminal_reason": "time_limit",
+      "steps": 3948,
+      "time_s": 394.800000001157,
+      "tail_to_goal_m": 7.4892247666190945,
+      "route_remaining_m": 7.484715677217941,
+      "solve_failures": 2,
+      "wall_seconds": 77.8815447918605,
+      "initial_true_state": [
+        -62.5,
+        88.135,
+        -3.141592653589793,
+        -3.141592653589793
+      ],
+      "initial_estimate": [
+        -62.729950218925104,
+        87.60638407562479,
+        3.1180513868989,
+        0.06109951995803575
+      ]
+    }
+  },
+  "route_length_m": 217.15647409880097
+}

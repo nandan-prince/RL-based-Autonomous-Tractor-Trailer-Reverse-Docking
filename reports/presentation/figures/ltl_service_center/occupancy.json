@@ -1,0 +1,338 @@
+[
+  {
+    "id": "01",
+    "availability": "occupied",
+    "occupied": true,
+    "center_m": [
+      0.0,
+      -21.349999999999998
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      -21.349999999999998,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "02",
+    "availability": "occupied",
+    "occupied": true,
+    "center_m": [
+      0.0,
+      -17.08
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      -17.08,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "03",
+    "availability": "occupied",
+    "occupied": true,
+    "center_m": [
+      0.0,
+      -12.809999999999999
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      -12.809999999999999,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "04",
+    "availability": "occupied",
+    "occupied": true,
+    "center_m": [
+      0.0,
+      -8.54
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      -8.54,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "05",
+    "availability": "free",
+    "occupied": false,
+    "center_m": [
+      0.0,
+      -4.27
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      -4.27,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "06",
+    "availability": "assigned",
+    "occupied": false,
+    "center_m": [
+      0.0,
+      0.0
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      0.0,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "07",
+    "availability": "free",
+    "occupied": false,
+    "center_m": [
+      0.0,
+      4.27
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      4.27,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "08",
+    "availability": "occupied",
+    "occupied": true,
+    "center_m": [
+      0.0,
+      8.54
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      8.54,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "09",
+    "availability": "free",
+    "occupied": false,
+    "center_m": [
+      0.0,
+      12.809999999999999
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      12.809999999999999,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "10",
+    "availability": "occupied",
+    "occupied": true,
+    "center_m": [
+      0.0,
+      17.08
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      17.08,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "11",
+    "availability": "free",
+    "occupied": false,
+    "center_m": [
+      0.0,
+      21.349999999999998
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      21.349999999999998,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  },
+  {
+    "id": "12",
+    "availability": "occupied",
+    "occupied": true,
+    "center_m": [
+      0.0,
+      25.619999999999997
+    ],
+    "approach_heading_rad": 0.0,
+    "goal_pose": [
+      0.75,
+      25.619999999999997,
+      0.0
+    ],
+    "opening_width_height_m": [
+      2.74,
+      2.74
+    ],
+    "scoring_envelope_width_depth_m": [
+      3.7,
+      18.0
+    ],
+    "tolerances_m_rad": [
+      0.25,
+      0.2,
+      0.05236
+    ]
+  }
+]

@@ -1,0 +1,37 @@
+study: compact-ppo-variable-reverse-mixed-v1
+training_protocol: mixed
+backend: 2d
+init: scratch
+routes:
+  straight: configs/scenarios/speed_ablation_straight_v1.yaml
+  arc30: configs/scenarios/speed_ablation_arc30_v1.yaml
+arms: [variable_reverse]
+training_seeds: [0]
+evaluation_resolved_episodes: results/20261209-1605_ppo_compact-signed-speed-mixed-v1/resolved_episodes.yaml
+evaluation:
+  straight: {seed: 410000, episodes: 100}
+  arc30: {seed: 420000, episodes: 100}
+ppo:
+  total_timesteps: 2000000
+  max_episode_steps: 2000
+  learning_rate: 0.0001
+  n_steps: 1024
+  batch_size: 256
+  n_epochs: 10
+  gamma: 0.99
+  gae_lambda: 0.95
+  clip_range: 0.2
+  normalize_advantage: true
+  entropy_coefficient: 0.0
+  value_coefficient: 0.5
+  max_grad_norm: 0.5
+  checkpoint_interval: 100000
+  device: cpu
+reward:
+  gaussian_tracking_weights: [1.0, 16.414031750058722, 1.0]
+  gaussian_alignment_penalty: 0.20
+  dock_proximity: 30.0
+  dock_proximity_radius_m: 2.0
+monitoring:
+  rolling_episodes: 50
+  refresh_seconds: 15
