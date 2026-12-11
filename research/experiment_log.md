@@ -700,3 +700,31 @@ checkpoint, reward and simulator-transfer experiments. The report includes
 the original graphics extracted from slides 4, 8, 12 and 13 of the final
 presentation. The reproduction guide maps the added tables and figures to
 historical evidence and run manifests. The submitted results are unchanged.
+
+## 2026-12-10 — Submission packaging on merged main
+
+No new experiment. After pull requests 10 and 11 were merged, the repository
+and report were arranged against the course submission guidelines.
+
+- Report (`paper/sections/final_report.tex`, mirrored to the Overleaf copy
+  and ZIP under `reports/phase2/`): added objectives, scope and significance
+  to the Introduction; added a table of algorithms considered with the
+  reason each was or was not used; rewrote the code-submission block with
+  the canonical repository URL, the tag `v1.0-final-report`, setup steps,
+  seeds and weight locations; added limitations and future work to the
+  Conclusion.
+- Repository: added `requirements.txt` (the pins formerly in
+  `requirements-report.txt`, which now includes it); restructured the top of
+  `README.md` into a submission table and numbered reproduction steps;
+  replaced the outdated status list; restored `scripts/evaluate_ladder.py`.
+- Checked: `reproduce_final_report.py figures` reprints the archived counts
+  (hard layouts 39 / 84 / 94; noise 70 versus 18); a one-episode
+  `evaluate` run and a one-episode ladder run complete on Windows with
+  Python 3.12; citation and reference check passes.
+- Compiled: the report builds with pdfLaTeX (MiKTeX 25.12) from the Overleaf
+  copy to 9 pages with no undefined citations or references and no overfull
+  boxes; `reports/phase2/group20-final-report.pdf` was rebuilt from it.
+- Not done: the tag does not exist until it is created on the final commit.
+  The study PDFs in `research/papers/` were untracked and ignored (local
+  copies kept); earlier commits still contain them. The reasons in the
+  algorithm table are worded by one author and need both authors' review.

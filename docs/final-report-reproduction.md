@@ -7,12 +7,12 @@ Overleaf source. Run the commands below from the repository root.
 ## Setup
 
 ```sh
-git clone https://github.com/princeixr/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking.git
+git clone https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking.git
 cd RL-based-Autonomous-Tractor-Trailer-Reverse-Docking
-# Check out the submission revision printed in the final report when published.
+git checkout v1.0-final-report
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-report.txt
+python -m pip install -r requirements.txt
 python -m pip install --no-deps -e .
 ```
 
@@ -157,12 +157,21 @@ The [arc replay script](../scripts/record_policy2_quarter_arc.py) accepts
 Use a fresh working copy and a new run ID when recording, since these
 scripts protect existing media or evidence directories.
 
+## Feature-ladder counts
+
+The rung-wise counts quoted in the report (B0r, B1, B2, B3 on hard layouts,
+and the B0r to B1 time change) come from the archived
+[feature-ladder package](../results/20261208-1410_comparison_maneuver-feature-ladder/).
+To rerun them with the shipped weights:
+
+```sh
+python scripts/evaluate_ladder.py --all --output runs/final-report-replay/ladder
+```
+
 ## Final submission revision
 
-The public origin exists. The final report and latest demonstrations were
-prepared in the working tree and still need a submission revision on that
-remote. Before publishing, audit the tracked local study PDFs in
-`research/papers/` for redistribution rights, confirm all linked evidence
-and model bundles are included, and verify the repository and revision from
-a signed-out session. Enter the published revision in the report's code
-submission block before handing in the PDF.
+The submitted version is the tag `v1.0-final-report` on the
+[public repository](https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking). The report's code
+submission block names the same tag. On Windows, create the environment with
+`py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1`; the remaining
+commands are the same.

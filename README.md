@@ -2,30 +2,129 @@
 
 ![Overhead view of a tractor-trailer reversing toward a loading dock](docs/assets/reverse-docking.png)
 
-A simulation-based research project for safely reversing a tractor–trailer into
-a logistics-center loading dock. The project compares trajectory-aware PPO and
-NMPC in a shared 2D Gymnasium task, then evaluates transfer to a dimensionally
-matched 3D MuJoCo model. A successful, reproducible 2D comparison is the core
-deliverable; 3D evaluation is the planned extension.
+A simulation-based course project (MSML 642, Group 20) on reversing a
+tractor–semitrailer into a logistics-center loading dock. It compares
+trajectory-aware PPO with NMPC on a shared 2D Gymnasium task and checks
+selected runs in a dimensionally matched 3D MuJoCo model.
 
-## Project goal
+## Submission
 
-The core research question is whether a PPO controller using path-relative
-preview information can reliably reverse a tractor–trailer into a loading dock
-and how it compares with NMPC under varied starting poses, trailer lengths,
-dock dimensions, and observation noise.
+| Item | Location |
+| --- | --- |
+| Final report (PDF) | [reports/phase2/group20-final-report.pdf](reports/phase2/group20-final-report.pdf) |
+| Report source (IEEE LaTeX) | [paper/](paper/), Overleaf copy in [reports/phase2/](reports/phase2/) |
+| Presentation | [Group20_Presentation.pdf](Group20_Presentation.pdf) |
+| Submitted version | tag `v1.0-final-report` |
+| Dependencies with versions | [requirements.txt](requirements.txt) |
+| Model weights | [models/](models/), described in [models/README.md](models/README.md) |
+| Experiment configurations | [configs/experiments/](configs/experiments/) |
+| Archived per-episode results | [results/](results/) |
+| Claim-to-evidence map | [docs/final-report-reproduction.md](docs/final-report-reproduction.md) |
 
-The six-week core scope is intentionally focused on:
+No external data set or download is needed. Starts and yard layouts are
+generated from the versioned YAML files and fixed seeds, and the policy
+weights used for the reported results are in the repository.
 
-- A verified low-speed tractor–trailer model
-- Fixed or simply generated docking references
-- A classical trajectory-tracking baseline
-- A trajectory-aware PPO controller
-- Collision and jackknife detection
-- Quantitative held-out evaluation
-- One reproducible 3D reverse-docking demonstration
+## Reproduce the reported results
 
-LiDAR mapping, visual dock-number recognition, advanced global planning, and dynamic obstacles are stretch goals rather than critical-path requirements.
+Run every command from the repository root. Python 3.11 or 3.12.
+
+### 1. Setup
+
+Linux or macOS:
+
+```bash
+git clone https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking.git
+cd RL-based-Autonomous-Tractor-Trailer-Reverse-Docking
+git checkout v1.0-final-report
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m pip install --no-deps -e .
+```
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking.git
+cd RL-based-Autonomous-Tractor-Trailer-Reverse-Docking
+git checkout v1.0-final-report
+py -3.12 -m venv .venv
+.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+python -m pip install --no-deps -e .
+```
+
+### 2. Rebuild the main table and curves from the archived episodes
+
+```bash
+python scripts/reproduce_final_report.py figures
+```
+
+This reads the per-episode CSV files under `results/` and rewrites the yard
+comparison table (`paper/figures/final_nominal_table.tex`) and the training
+and noise curves, and prints the dock counts quoted in the report.
+
+### 3. Run the system and repeat the 2D evaluation with the shipped weights
+
+One episode, as a smoke test (a few seconds):
+
+```bash
+python scripts/reproduce_final_report.py evaluate --condition open --method p2 --episodes 1 --output runs/replay/smoke.json
+```
+
+The full yard table is 100 episodes for each of `--condition open|obst|hard`
+and `--method p1|p2|nmpc`. The noise sweep is `--condition L0` to `L5` with
+`--method p2|nmpc`. Give each run a new `--output` file. The loops are
+written out in the [reproduction guide](docs/final-report-reproduction.md).
+NMPC runs take much longer than PPO runs.
+
+The feature-ladder counts quoted in the report (rungs B0 to B4, NMPC and LQR)
+are repeated with:
+
+```bash
+python scripts/evaluate_ladder.py --all --output runs/replay/ladder
+```
+
+The interactive viewers and the control UI are described under
+[Demo](#demo).
+
+### 4. Train
+
+Policy 1 (fixed reverse speed) trained with seeds 0 to 2 and seed 2 was
+selected on validation. Policy 2 (learned speed) is seed 0 of the obstacle
+training configuration.
+
+```bash
+python -m trailer_docking.training.cli train --scenario configs/scenarios/yard_maneuver_train_b0r_v1.yaml --purpose report-b0r --backend 2d --device cpu --seed 2 --timesteps 2000000 --max-episode-steps 1500 --n-steps 2048 --batch-size 256 --n-epochs 10 --gamma 0.995 --gae-lambda 0.95 --clip-range 0.2 --entropy-coefficient 0 --learning-rate 0.0003 --eval-episodes 0
+```
+
+```bash
+python -m trailer_docking.training.cli train --scenario configs/scenarios/yard_maneuver_train_q_v1.yaml --purpose yardman8-q-s0 --backend 2d --device cpu --seed 0 --timesteps 2000000 --max-episode-steps 1500 --n-steps 2048 --batch-size 256 --n-epochs 10 --gamma 0.995 --gae-lambda 0.95 --clip-range 0.2 --entropy-coefficient 0 --learning-rate 0.0003 --eval-episodes 50
+```
+
+Training on a different machine can give different weights with the same
+seed, so the reported numbers are tied to the shipped weights.
+
+### 5. Seeds and parameters
+
+| What | Value |
+| --- | --- |
+| Yard table evaluation seeds | 900000 to 900099 |
+| Noise sweep evaluation seeds | 820000 to 820099 |
+| Validation seeds used for checkpoint selection | 890000 onward |
+| Training seeds | 0, 1, 2 per configuration |
+| Reported weights | `models/ladder_b0r_fixed_speed_new_reward.dockpolicy.zip` (Policy 1), `models/ladder_b3_obstacle_training.dockpolicy.zip` (Policy 2) |
+| Hyperparameters, reward terms, host and versions per run | `manifest.yaml` in each `results/<experiment-id>/` |
+
+### 6. Tests
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -q --ignore=tests/unit/ui/test_ui_window.py
+```
+
+The ignored test opens a desktop window.
 
 ## Repository structure
 
@@ -42,7 +141,10 @@ LiDAR mapping, visual dock-number recognition, advanced global planning, and dyn
 │   └── papers/                 # Local reading copies; see copyright note
 ├── results/                    # Compact, traceable experiment evidence
 ├── paper/                      # Living IEEE-format LaTeX report
-├── scripts/                    # Reserved for thin entry points (none yet)
+├── models/                     # Policy weights used for the reported results
+├── reports/                    # Final report PDF, Overleaf copy, earlier phase reports
+├── scripts/                    # Evaluation, figure, recording and viewer entry points
+├── requirements.txt            # Pinned dependencies
 ├── src/trailer_docking/
 │   ├── core/                   # Shared state, dynamics, geometry, and configuration
 │   ├── paths/                  # Reference paths, tracking errors, and previews
@@ -106,57 +208,18 @@ These systems reinforce the project’s modular design: perception and localizat
 
 ## Current status
 
-- Project proposal completed
-- Six-week work plan defined
-- Literature set collected and indexed
-- Initial 2D/MuJoCo repository architecture created
-- Frozen version-1 vehicle and dock specification created
-- Shared vehicle state, command, geometry, strict configuration, provenance,
-  command supervision, and conformance validation implemented
-- First MuJoCo vehicle, nominal dock scene, and shared-contract adapter
-  implemented and generated from the YAML specifications; validated against the
-  specification and direct low-speed 2D simulator trajectories
-- Canonical 2D kinematic backend implemented with generalized signed hitch
-  offsets, acceleration-limited speed, steering-rate control, fixed-step RK4,
-  rigid geometry reconstruction, and a common simulator protocol
-- Reference paths, preview observations, collision, jackknife, docking success,
-  deterministic scenarios, decomposed rewards, and Gymnasium API implemented
-- Keyboard-controlled 2D Gymnasium and MuJoCo 3D/top-down viewers available
-- Full-size 2D service-center yard available with a 200 m by 100 m paved area,
-  20 loading doors along the bottom x-axis, a 14 m semitrailer, and an open
-  color-highlighted active loading zone without collidable side walls; its
-  soft/terminal articulation thresholds are 35/60 degrees
-- Shared controller interface and explicit fixed-reference reset support added
-- Straight-path trajectory-error LQR and basic fixed-speed NMPC controllers
-  implemented with a common headless/interactive rollout runner
-- PPO training framework on the shared Gymnasium task: one control UI that
-  sets truck dimensions, limits, dock size, physics, start ranges, domain
-  randomization, static obstacles, and the route planner, runs repeated
-  training on the 2D or 3D simulator, tests each run, and exports the best
-  policy as a portable bundle that can be loaded in a fresh simulator
-- NMPC selectable through the same training CLI and UI integration hook; PPO,
-  LQR, and NMPC share the fixed-reverse steering-rate plant contract
-- Fingerprinted resolved episodes freeze geometry, start state, and reference
-  path once for paired controller/backend comparisons
-- PPO rollout and optimization hyperparameters plus every reward term are
-  explicit validated configuration values and are recorded with each run
-- The current version-2 PPO task adds dense trailer-tail and heading-error
-  improvement rewards while preserving the original version-1 task for
-  reproducible comparison; whether it learns faster remains untested
-- LQR/NMPC settings, train/validation/test seed ownership, formal comparison
-  evidence, and a gated three-stage PPO curriculum are versioned and tested
-- Three smooth predefined curve templates, deterministic mixed-path sampling,
-  a shortened straight-to-curved PPO curriculum, and a controlled multi-seed
-  reward-study runner are implemented and software-tested
-- These are working infrastructure and vertical slices, not comparative
-  results: the full curved curriculum, reward study, curved/randomized
-  validation, and frozen held-out experiment remain to be run
-- Living IEEE-format LaTeX report updated through the combined controller and
-  learning-pipeline milestone
+The project is complete for the course submission. The 2D kinematic
+simulator, the Gymnasium task, the MuJoCo model and service-center scenes,
+the LQR and NMPC baselines, PPO training, the feature-ladder study, the
+yard comparison, the sensor-noise sweep and the selected MuJoCo replays are
+implemented and reported. The 3D evidence is limited to selected replays;
+the quantitative comparison is in 2D. Limits and open items are stated in
+the report's Discussion and Conclusion and in
+[research/open_questions.md](research/open_questions.md).
 
-## Teammate handoff: install and test
+## Development install and test
 
-Pull this branch, enter the repository root, and create a clean environment:
+For development, install every optional extra into a clean environment:
 
 ```bash
 python3 -m venv .venv
@@ -699,15 +762,6 @@ a controller-performance result. The 3D task uses the same observation,
 reward, and event definitions as 2D, but agreement of its episode events with
 2D has not been validated.
 
-## Final report and reproduction
-
-The [final report and Overleaf source](reports/phase2/) cover the compact
-development, full-size PPO and NMPC comparisons, matched sensor-noise sweep,
-and selected MuJoCo demonstrations. The
-[reproduction guide](docs/final-report-reproduction.md) provides pinned
-dependencies, training and evaluation commands, checkpoint locations, and
-the command that rebuilds the report's table and curves from archived trials.
-
 ## Team workflow
 
 Development should use short feature branches and reviewed pull requests:
@@ -724,8 +778,6 @@ gh pr create --fill
 ## Copyright note
 
 The papers used for study remain the property of their respective authors and
-publishers. Local study copies are currently tracked under `research/papers/`;
-their presence in this working repository is not permission to redistribute
-them. Audit each license and remove any copy that cannot be shared before making
-the repository public. The research index provides stable publisher or
-author-hosted links for citation and sharing.
+publishers. Local study copies under `research/papers/` are ignored by Git and
+are not part of this repository. The [research index](research/README.md)
+provides stable publisher or author-hosted links for citation.
