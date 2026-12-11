@@ -73,8 +73,15 @@ def main():
     )
     parser.add_argument("--dock-door", type=int, help="override the assigned door")
     parser.add_argument("--record", action="store_true", help="also export a 4x MP4")
+    parser.add_argument(
+        "--isometric-still",
+        action="store_true",
+        help="render one full-campus still of the planned start",
+    )
     parser.add_argument("--hide-route", action="store_true")
     args = parser.parse_args()
+    if args.isometric_still and (not args.campus or args.record):
+        parser.error("--isometric-still requires --campus and cannot record a rollout")
     if args.output is None:
         name = "ltl_service_center_40" if args.campus else "ltl_service_center"
         args.output = ROOT / "reports/presentation/figures" / name
@@ -119,6 +126,21 @@ def main():
         stack.callback(renderer.close)
         start = env.task_env.simulator.data
         sync_model(model, data, start)
+        route = () if args.hide_route else planned.path.points
+        if args.isometric_still:
+            center = yard.to_dock(Point2D(-yard.terminal_depth / 2, 0))
+            camera = camera_for(((center.x, center.y, 0), 390, 225, -35.2644))
+            model.vis.global_.orthographic = 1
+            # Orthographic fovy is the vertical span in metres.
+            model.vis.global_.fovy = 235
+            camera.orthographic = 1
+            # Tight depth bounds separate the asphalt from the ground plane.
+            model.vis.map.znear = 100 / model.stat.extent
+            model.vis.map.zfar = 700 / model.stat.extent
+            output = args.output / "yard_terminal_isometric.png"
+            Image.fromarray(renderer.render(data, route, camera=camera)).save(output)
+            print(output)
+            return
         variants = [("yard", renderer, data)]
         if not args.campus:
             _, legacy, _, _ = open_episode("2", "positive", seed=SEED)
@@ -131,7 +153,6 @@ def main():
         specs = yard.cameras()
         overhead = camera_for(specs["terminal_overhead"])
         overhead.orthographic = 1
-        route = () if args.hide_route else planned.path.points
         for label in ("terminal_aerial", "dock_approach"):
             camera = camera_for(specs[label])
             for variant, graphics, frame in variants:

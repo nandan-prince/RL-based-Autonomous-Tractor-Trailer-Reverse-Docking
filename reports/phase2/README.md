@@ -1,13 +1,16 @@
 # Group 20 final report and Phase 2 archive
 
-- [Final IEEE report PDF](group20-final-report.pdf)
-- [Standalone Overleaf project ZIP](group20-final-overleaf.zip)
+- [Unpacked Overleaf project](group20-final-overleaf/)
+- [Overleaf project ZIP](group20-final-overleaf.zip)
+- [Compiled IEEE report](group20-final-report.pdf)
 - [Editable repository source](../../paper/main.tex)
 - [Code and result reproduction](../../docs/final-report-reproduction.md)
 
-In Overleaf, create a project with **Upload Project**, select the ZIP, and
-compile `main.tex` with **pdfLaTeX**. The ZIP includes the bibliography and
-all figures used by the report.
+For an existing Overleaf project, upload the contents of
+\`group20-final-overleaf/\`, keeping the \`sections/\` and \`figures/\`
+folders. Set \`main.tex\` as the main document and use **pdfLaTeX**. To create
+a fresh Overleaf project in one step, choose **Upload Project** and select
+the ZIP. The unpacked folder and ZIP contain the same report sources.
 
 ## Phase 2 progress archive
 

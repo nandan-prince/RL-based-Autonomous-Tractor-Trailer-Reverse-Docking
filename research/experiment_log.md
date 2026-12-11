@@ -691,3 +691,12 @@ were exercised through the report replay command. The first open-yard
 Policy 1 trial and the first L5 trial for each of Policy 2 and NMPC matched
 the archived termination and control-step counts (593, 409, and 870).
 The 100-trial cells in the report use the original episode archives.
+
+## 2026-12-10 — Expanded final report
+
+The expanded final manuscript restores the Phase 1 plant parity and perturbed
+straight controller acceptance results and the Phase 2 PPO training,
+checkpoint, reward and simulator-transfer experiments. The report includes
+the original graphics extracted from slides 4, 8, 12 and 13 of the final
+presentation. The reproduction guide maps the added tables and figures to
+historical evidence and run manifests. The submitted results are unchanged.

@@ -33,13 +33,30 @@ contains the SHA-256 checksums of their embedded policy files.
 python scripts/reproduce_final_report.py figures
 ```
 
-This generates the LaTeX nominal table and the training and noise plots under
-`paper/figures/`. The campus image is copied from the presentation figure
-set and cropped to the yard. Build the paper with Overleaf's pdfLaTeX compiler or run
+This regenerates the LaTeX nominal table and equivalent training and noise
+plots from raw episodes. The expanded paper uses the exact charts and
+simulation stills embedded in the final presentation. The Overleaf project
+includes extracted copies. The source is
+[Group20_Presentation.pdf](../Group20_Presentation.pdf), slides 4, 8, 12 and 13.
+The Phase 1 and Phase 2 figures come from the repository's
+[historical IEEE source and figures](../reports/phase1/ieee/).
+
+The full-campus isometric still is rendered from the Door 10 planned
+starting pose. Generate it on macOS and refresh the report figures with:
+
+```sh
+MUJOCO_GL=cgl python scripts/export_service_center_demo.py --campus --dock-door 10 --isometric-still
+python scripts/reproduce_final_report.py figures
+```
+
+Build with Overleaf's pdfLaTeX compiler or run
 `cd paper && latexmk -pdf main.tex` in a TeX Live installation.
 
 | Report evidence | Source |
 | --- | --- |
+| Phase 1 plant parity and classical acceptance | [Plant evidence](../reports/phase1/evidence_summary.json), [controller evidence](../reports/phase1/controller_evidence_summary.json) and [historical figures](../reports/phase1/ieee/figures/) |
+| Phase 2 straight and curved pilots | [Aligned PPO](../results/20261125-2331_ppo_ppo-ui-run-1-of-1/), [nearby gentle-curve diagnostic](../results/20261126-1223_comparison_gentle-curve-nearby-diagnostic/), [matched MuJoCo transfer](../results/20261126-1942_comparison_gentle-curve-ppo-transfer-pilot/), [short-arc checkpoint campaign](../results/20261126-1316_ppo_ppo-ui-campaign/) |
+| Phase 2 shaping pilots | [Recovery](../results/20261126-1348_ppo_arc30-recovery-campaign/), [matched gated control](../results/20261126-1358_ppo_arc30-recovery-control-campaign/), [heading and near-dock factorial](../results/20261204-0436_ppo_arc30-pose-ablation/) |
 | Compact training curve | [Archived compact metrics and manifest](../results/20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1/) |
 | Policy 2 training curve | [Variant-Q seed-0 training run](../results/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/) |
 | Nominal comparison and B0r–B1 speed check | [Feature-ladder episodes, manifest and seed selection](../results/20261208-1410_comparison_maneuver-feature-ladder/) |

@@ -6,6 +6,7 @@ import json
 from dataclasses import asdict, replace
 from math import radians
 from pathlib import Path
+from shutil import copyfile
 from statistics import mean
 
 import yaml
@@ -154,7 +155,6 @@ def generate(output):
 
     matplotlib.use("Agg")
     from matplotlib import pyplot as plt
-    from PIL import Image
 
     plt.rcParams.update(
         {
@@ -169,8 +169,7 @@ def generate(output):
     plot_noise(plt, output)
     plot_training(plt, output)
     campus = ROOT / "reports/presentation/figures/ltl_service_center_40"
-    with Image.open(campus / "yard_terminal_overhead.png") as view:
-        view.crop((190, 68, 1250, 800)).save(output / "final_campus.png")
+    copyfile(campus / "yard_terminal_isometric.png", output / "final_campus.png")
 
 
 def evaluate(args):
