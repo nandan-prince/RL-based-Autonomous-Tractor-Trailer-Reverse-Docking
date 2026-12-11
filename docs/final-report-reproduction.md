@@ -1,8 +1,10 @@
-# Group 20 final report reproduction
+# Experimental manuscript reproduction
 
-The [final paper](../paper/main.tex) follows the final presentation. The
-[final report folder](../reports/final) contains the compiled report and standalone
-Overleaf source. Run the commands below from the repository root.
+The [manuscript](../paper/main.tex) describes the full-size yard study.
+The [submission folder](../reports/final/) contains the PDF and
+Overleaf source. Historical Phase 1 and Phase 2 figures and results
+are indexed in the [phase archive](../reports/archive/phase-history/).
+Run the commands below from the repository root.
 
 ## Setup
 
@@ -33,13 +35,22 @@ contains the SHA-256 checksums of their embedded policy files.
 python scripts/reproduce_final_report.py figures
 ```
 
-This regenerates the LaTeX nominal table and equivalent training and noise
-plots from raw episodes. The expanded paper uses the exact charts and
-simulation stills embedded in the final presentation. The Overleaf project
-includes extracted copies. The source is
-[Group20_Presentation.pdf](../Group20_Presentation.pdf), slides 4, 8, 12 and 13.
-The Phase 1 and Phase 2 figures come from the repository's
-[historical IEEE source and figures](../reports/phase1/ieee/).
+The paper uses the full-size learned-speed training trace and the paired
+noise sweep. The figure command also writes
+`paper/figures/final_paired_analysis.csv` with matched docking outcomes,
+20,000-resample percentile intervals, and differences in time among starts
+where both methods docked. The revised analysis code is in the manuscript
+source revision. The existing experiment archive is identified by tag
+`v1.0-final-report`.
+
+The 2D and 3D environment views are from the presentation PDF.
+The compact training curve remains with the historical report.
+
+The six-panel Door 10 sequence pairs the full-campus isometric image
+with five frames from `service_center_policy2.mp4` at 8, 17, 26, 34 and
+40 seconds of playback. The isometric view uses the same planned start
+and route as that video. Panel labels report simulator time. Both
+sources are in the [campus render folder](../reports/presentation/figures/ltl_service_center_40/).
 
 The full-campus isometric still is rendered from the Door 10 planned
 starting pose. Generate it on macOS and refresh the report figures with:
@@ -168,10 +179,14 @@ To rerun them with the shipped weights:
 python scripts/evaluate_ladder.py --all --output runs/final-report-replay/ladder
 ```
 
-## Final submission revision
+## Submitted revision
 
 The submitted version is the tag `v1.0-final-report` on the
-[public repository](https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking). The report's code
-submission block names the same tag. On Windows, create the environment with
-`py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1`; the remaining
-commands are the same.
+[public repository](https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking).
+It contains the manuscript, the paired analysis, the experiment
+definitions, the archived rollouts and the checkpoint bundles, and the
+report's code submission block names the same tag. On Windows, create the
+environment with `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1`;
+the remaining commands are the same. The standalone Overleaf ZIP contains
+the manuscript, bibliography and publication figures. The study PDFs under
+`research/papers/` are local copies that are ignored by Git.

@@ -12,15 +12,6 @@ The final study compares two trained PPO configurations with maneuver NMPC
 in a full-size yard. Selected 3D runs show how the controllers behave when
 wheel actuation and contact are simulated explicitly.
 
-The objective is a reproducible comparison under matched starts, layouts,
-plant limits and success criteria, reported as dock counts, maneuver time and
-failure type. The scope is low-speed docking of one tractor and one
-semitrailer among static obstacles, in simulation, with ground-truth or
-synthetically perturbed state. Perception, dynamic obstacles and hardware
-are outside the study. The comparison matters because a learned tracker and
-an optimizing tracker fail in different ways, and a yard operator would
-weigh a collision differently from a stall.
-
 \section{Literature Survey}
 Yan \emph{et al.} \cite{yan2024trajectory} formulate articulated reverse
 tracking in terms of trajectory-relative tractor heading, trailer heading
@@ -64,46 +55,6 @@ uncertain geometry and sensor noise in hardware-in-the-loop experiments
 \cite{you2023integral}. The question here is how a trajectory-aware learned
 policy and maneuver NMPC behave under matched docking starts, layout
 difficulty and a shared state-estimation protocol.
-
-\subsection{Algorithms considered and selection}
-Table~\ref{tab:algorithms} lists the alternatives we considered. Only PPO,
-NMPC and LQR were implemented and evaluated, so the other rows record why
-an option was set aside and make no claim about its performance on this
-task.
-
-\begin{table}[t]
- \centering
- \caption{Algorithms considered. The first three were implemented.}
- \label{tab:algorithms}
- \footnotesize
- \begin{tabular}{@{}p{0.27\columnwidth}p{0.68\columnwidth}@{}}
- \toprule
- Option & Decision and reason \\
- \midrule
- PPO \cite{schulman2017ppo} & Selected learned controller. Continuous
- bounded actions, clipped updates, a maintained implementation
- \cite{raffin2021sb3}, and the algorithm of the closest prior work
- \cite{yan2024trajectory}. \\
- NMPC \cite{moradi2022nmpc} & Selected model-based comparator. Enforces
- steering, steering-rate and articulation limits over a horizon. \\
- Trajectory-error LQR & Kept as a simple second baseline and as a check
- of signs and actuation. \\
- Recurrent PPO & Not used. The simulator supplies full state and path
- preview, so memory was not required. \\
- Imitation or offline RL \cite{menz2026imitation} & Not used. Needs
- demonstrations, which would come from a controller under comparison. \\
- Off-policy actor--critic & Not evaluated. PPO was fixed in the proposal. \\
- Graph search with RL \cite{ma2025hierarchical} & Not used. Targets
- multi-lane routing. Hybrid A* \cite{dolgov2010path} supplies routes
- here. \\
- Tube NMPC \cite{kayacan2015tube}, learned NMPC
- \cite{park2024nmpcapprox} & Reviewed, not implemented. They target model
- uncertainty and solve time, which were not the limiting factors. \\
- Geometric curves without search & Used only for predefined routes.
- They ignore obstacles and trailer clearance. \\
- \bottomrule
- \end{tabular}
-\end{table}
 
 \section{Methodology}
 \input{sections/final_phase1_methods}
@@ -185,41 +136,19 @@ research reference. Moradi and Mehrandezh informed the NMPC formulation,
 which we implemented for the shared vehicle interface.
 
 \subsection{Code submission and reproducibility}
-\label{sec:reproduction}
-\textbf{Public GitHub repository:}\\
-\url{https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking}
+\textbf{Public GitHub repository}\\
+\href{https://github.com/princeixr/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking}
+{Group 20 tractor--trailer docking repository}
 
-\textbf{Final commit hash or release tag:}\\
-Tag \texttt{\submissiontag}. The commit it names is shown on the
-repository's tags page.
+\textbf{Final commit hash or release tag}\\
+\emph{Pending publication of the final submission revision.}
 
-\textbf{Setup and reproduction instructions:}\\
-The repository \texttt{README.md} gives the full procedure and
-\path{docs/final-report-reproduction.md} maps each reported number to its
-archived evidence. In short, with Python 3.11 or 3.12:
-\begin{enumerate}
- \raggedright
- \item Clone the repository and check out the tag:\\
- \texttt{git checkout \submissiontag}
- \item Install the pinned dependencies and the package:\\
- \texttt{pip install -r requirements.txt}\\
- \texttt{pip install -{}-no-deps -e .}
- \item Rebuild Table~\ref{tab:nominal} and the training and noise curves
- from the archived episodes:\\
- \texttt{python scripts/\allowbreak reproduce\_final\_report.py figures}
- \item Rerun a 2D evaluation with the shipped weights:\\
- \texttt{python scripts/\allowbreak reproduce\_final\_report.py evaluate}\\
- with \texttt{-{}-condition}, \texttt{-{}-method} and
- \texttt{-{}-output}.
- \item Retrain:\\
- \texttt{python -m trailer\_docking.training.cli train}\\
- with the arguments listed in the reproduction guide.
-\end{enumerate}
-No external data set is needed. The policy weights used for the reported
-results are in \texttt{models/}. Evaluation seeds are 900000--900099 for the
-yard table and 820000--820099 for the noise sweep, and training seeds and
-hyperparameters are in the run manifests under \texttt{results/}.
-Versioned configurations are under \texttt{configs/experiments/}.
+\textbf{Setup and reproduction instructions}\\
+The README and the reproduction guide at
+\path{docs/final-report-reproduction.md} specify setup, training, rollout,
+and figure commands. Policy bundles are in \texttt{models/}.
+Versioned configurations and episode CSVs are under
+\texttt{configs/experiments/} and \texttt{results/}.
 
 \section{Results}
 \input{sections/final_phase_results}
@@ -342,8 +271,3 @@ docked more often on hard layouts, and PPO docked more often under the
 strongest tested sensor noise. Selected MuJoCo runs demonstrate route
 tracking and docking with explicit contacts, while failed transfers show
 why 2D success rates and 3D demonstrations answer different questions.
-The main limitations are one selected checkpoint per configuration, a
-simulated noise model, and 3D evidence limited to selected replays. Future
-work is a paired 3D evaluation over many starts, several training seeds per
-configuration, and estimators and noise models that include bias and
-latency.

@@ -1,8 +1,10 @@
 # Phase 2 progress archive
 
-[The original progress source](main.tex) and the evidence below document
-the Phase 2 recovery experiments. The final cumulative submission is in the
-[final report folder](../final/).
+[Original Phase 2 source](main.tex) and the evidence below document the
+compact recovery experiments. The earlier cumulative PDF and Overleaf
+files are preserved in the [historical archive](../archive/phase-history/).
+The [current experimental submission](../final/) focuses on the
+full-size comparisons and selected MuJoCo replays.
 
 ## Evidence
 

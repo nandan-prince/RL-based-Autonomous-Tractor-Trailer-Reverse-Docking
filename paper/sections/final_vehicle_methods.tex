@@ -1,0 +1,124 @@
+\subsection{Vehicle and simulation contract}
+\label{sec:vehicle-methods}
+We use a right-handed dock frame whose origin is the center of the rear
+wall. The positive longitudinal direction points out of the bay. The state
+contains the tractor rear-axle position $(x,y)$, tractor and trailer
+headings $\psi_t,\psi_r$, steering angle $\delta$ and signed longitudinal
+speed $v$. Articulation is the wrapped difference $\alpha=\psi_t-\psi_r$.
+Rigid offsets locate the hitch, trailer axle, and trailer docking point.
+For tractor wheelbase $L_t$, hitch-to-trailer-axle length $L_r$, and the
+nominal on-axle hitch, the planar no-slip equations are
+\begin{align}
+ \dot{x}&=v\cos\psi_t, & \dot{y}&=v\sin\psi_t,\\
+ \dot{\psi}_t&=v\tan(\delta)/L_t, &
+ \dot{\psi}_r&=(v/L_r)\sin(\alpha),\\
+ \dot{\delta}&=u_\delta .
+\end{align}
+A negative $v$ denotes reverse. For a straight tractor, small articulation
+satisfies $\dot{\alpha}\simeq -(v/L_r)\alpha$, illustrating why articulation
+grows in reverse without corrective steering. The shared supervisor clips
+steering rate, steering angle, and speed, and limits longitudinal
+acceleration when tracking a speed target.
+
+The full-size tractor has a 3.80\,m wheelbase. The hitch-to-trailer-axle
+distance is 9.00\,m and the trailer body measures $14.00\times2.55$\,m.
+The bay interior is $3.70\times18.00$\,m. The steering angle and steering
+rate are limited to 0.50\,rad and 0.30\,rad/s. The soft and hard
+articulation thresholds are $35^\circ$ and $60^\circ$, and the longitudinal
+acceleration limit is $1\,\mathrm{m/s^2}$.
+
+Commands update every 0.10\,s. The planar Gymnasium plant advances by
+five 0.02\,s fourth-order Runge--Kutta (RK4) substeps while a command is
+held. Its geometry and collision tests use planar tractor and trailer
+footprints, dock walls and static obstacles. The generated MuJoCo
+\cite{todorov2012mujoco} model uses 0.002\,s physics steps, rigid bodies,
+an explicit hitch hinge, Ackermann steering, driven rear wheels and
+ground contact. Named sites and the adapter reconstruct the same
+controller-facing physical state. Thin wheel-center collision shapes
+avoid excessive rigid-wheel scrub at low speed. Geometry comes from
+shared YAML specifications. MuJoCo gains, damping and contact behavior
+are simulator-specific modeling choices.
+
+A successful episode requires the trailer docking point to be within
+0.25\,m longitudinally and 0.20\,m laterally of the target and the trailer
+heading within $3^\circ$. The complete trailer must be in the bay without
+collision or jackknife. The target is 0.75\,m out from the rear wall.
+Success is credited at the first qualifying pose, including at nonzero
+speed. Collision, jackknife, and workspace exit have explicit failure
+labels. A stall truncates an episode after 15\,s without reducing its best
+remaining path distance by more than 0.05\,m.
+
+\subsection{Reference paths, preview and the shared controller loop}
+Reference polylines are stored from the goal outward. Projecting the
+trailer docking point onto the route gives a signed lateral error and
+remaining along-route distance. Local reference tangents define tractor
+and trailer heading errors through the motion-direction convention.
+Preview samples give the controller information about upcoming bends
+before the trailer reaches them. The PPO input contains lateral error,
+sine and cosine of both heading errors, articulation and its rate,
+steering, speed, remaining distance, dock-pose error, and three local
+preview points at 2, 5 and 10\,m. The maneuver configuration includes
+the active gear and distance to a gear change.
+
+The fixed-speed PPO configuration uses a predefined entry route.
+For planned routes we implemented Hybrid A* using articulated kinematic motion primitives
+\cite{dolgov2010path}. The search expands from a straight pose near the
+bay back toward the initial rig pose. Reversing the resulting sequence
+produces a route toward the bay with an explicit gear for each segment
+and a straight final leg. It checks swept clearance and articulation,
+and rechecks the assembled route using vehicle footprints. The tracking
+task locks projection to the active leg near direction changes. In the
+interactive campus the same vehicle and path interface supports 40
+doors, with each selected door defining the local goal frame.
+
+At a control boundary the simulator supplies state and path context.
+PPO maps its observation to a normalized action. NMPC uses the physical
+state and path to predict vehicle motion. Both send steering and, when
+enabled, longitudinal commands through the shared interface. The
+simulator advances the plant, returns the new state and evaluates safety
+and docking independently of the PPO reward. Nominal localization uses
+the simulator state. The measurement-noise experiments corrupt the
+controller's inputs while retaining true state for scoring.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.35\textwidth,height=2.14in,keepaspectratio]{figures/final_deck_yard_2d.jpg}
+\hfill
+\includegraphics[width=0.60\textwidth,height=2.14in,keepaspectratio]{figures/final_deck_yard_3d.jpg}
+\caption{Yard views from the final presentation. Gymnasium exposes the
+route, footprint and dock geometry in 2D. MuJoCo renders the corresponding
+articulated docking task with three-dimensional contact geometry.}
+\label{fig:shared-environment}
+\end{figure*}
+
+\subsection{Maneuver NMPC}
+At each 0.10\,s update, NMPC predicts 80 steps (8\,s). Let $z_k$ be the
+prediction state, $u_k=(u_{\delta,k},a_k)$ the steering rate and
+longitudinal acceleration, and $\rho_k$ the route reference. The
+controller minimizes
+\begin{align}
+ \min_{\{z_k,u_k\}}\quad&
+ \sum_{k=0}^{H-1}\!\left(q(z_k,\rho_k)+r(u_k,z_k,\rho_k)\right)
+ +5q(z_H,\rho_H)\\
+ \mathrm{s.t.}\quad & z_0=\hat z,\quad
+ z_{k+1}=F_{\mathrm{RK4}}(z_k,u_k),\nonumber\\
+ & \delta_k,\,\alpha_k,\,v_k,\,u_{\delta,k},\,a_k
+ \ \text{within their hard limits}.\nonumber
+\end{align}
+The tracking cost uses trailer docking-point position, trailer and
+tractor headings, articulation, and steering with respective
+weights 20, 15, 0.5, 0.8 and 0.15. The running cost adds steering rate
+(weight 0.03), speed error (600), acceleration (0.05) and excess of the
+soft articulation threshold (200). The signed speed reference slows
+toward gear changes and the dock. Bounds on speed are $-1$ to
+$+2\,\mathrm{m/s}$.
+
+The directly transcribed problem uses CasADi and IPOPT
+\cite{andersson2019casadi}. NMPC applies the first steering rate and
+converts the first acceleration to a signed speed target. It shifts the
+previous solution to initialize the next solve. The route planner checks
+obstacles and the task evaluates contact. Moradi and Mehrandezh
+\cite{moradi2022nmpc} also optimize steering and vehicle speed, and
+explicitly handle obstacles inside their nonlinear local planner. Our
+experiment uses a separate planner and tracker to expose a common
+route interface to PPO and NMPC.

@@ -701,6 +701,15 @@ the original graphics extracted from slides 4, 8, 12 and 13 of the final
 presentation. The reproduction guide maps the added tables and figures to
 historical evidence and run manifests. The submitted results are unchanged.
 
+## Experimental manuscript revision
+
+The active manuscript focuses on the full-size test suites and selected
+MuJoCo replays. The historical archive indexes compact-development results
+and earlier submission files. All new quantitative findings are derived
+from archived trial rows. The paired analysis verifies matching starts
+and reports 20,000-resample percentile intervals and time differences on
+jointly successful starts. No checkpoint or archived trial changed.
+
 ## 2026-12-10 — Submission packaging on merged main
 
 No new experiment. After pull requests 10 and 11 were merged, the repository
@@ -730,3 +739,19 @@ and report were arranged against the course submission guidelines.
   The study PDFs in `research/papers/` were untracked and ignored (local
   copies kept); earlier commits still contain them. The reasons in the
   algorithm table are worded by one author and need both authors' review.
+
+## 2026-12-11 — Reconcile submission packaging with the revised manuscript
+
+No new experiment. The revised experimental manuscript (pull request 13)
+was merged into the packaging branch. Its layout is kept: the submitted
+report is `reports/final/final-submission.pdf` with the Overleaf copy in
+`reports/final/overleaf/`, and the earlier cumulative report is under
+`reports/archive/phase-history/`. The packaging edits made to the earlier
+report text are superseded by the revised manuscript, which has its own
+algorithm table and limitations. Two things were added to the revised
+manuscript: the availability section is titled Contribution and lists the
+changes made on top of the libraries, and a code-submission block gives the
+repository URL, the tag and numbered setup and reproduction steps. The PDF
+was rebuilt with pdfLaTeX (7 pages, no undefined references, no overfull
+boxes) and the Overleaf copy and ZIP match `paper/`.
+
