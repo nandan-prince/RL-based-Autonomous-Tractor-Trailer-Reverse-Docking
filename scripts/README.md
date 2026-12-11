@@ -125,10 +125,21 @@ Use `--no-tracking-plots` to bypass tracking-chart telemetry and show only speed
 
 ## Compact PPO signed-speed policy
 
-For the current one-policy training handoff, use the
-[single-policy runbook](../docs/experiments/compact-ppo-speed-ablation-handoff.md).
-The module defaults to that single mixed-route policy. The separate
-ablation below is available only with its explicit config.
+Train one variable-reverse policy on straight and mirrored 30° routes.
+From the repository root, use the environment configured below and check
+the scenario before launching training.
+
+```bash
+.venv/bin/python -m trailer_docking.training.speed_ablation \
+  --config configs/training/ppo_compact_variable_reverse_mixed_v1.yaml --check
+
+experiment_id="$(date +%Y%m%d-%H%M)_ppo_compact-variable-reverse"
+.venv/bin/python -u -m trailer_docking.training.speed_ablation \
+  --config configs/training/ppo_compact_variable_reverse_mixed_v1.yaml \
+  --experiment-id "$experiment_id"
+```
+
+The separate ablation below uses its own configuration.
 
 ## Compact PPO speed-control ablation
 

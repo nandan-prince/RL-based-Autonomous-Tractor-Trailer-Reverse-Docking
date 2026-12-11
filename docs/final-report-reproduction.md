@@ -1,17 +1,15 @@
-# Experimental manuscript reproduction
+# Experimental report reproduction
 
-The [manuscript](../paper/main.tex) describes the full-size yard study.
-The [submission folder](../reports/final/) contains the PDF and
-Overleaf source. Historical Phase 1 and Phase 2 figures and results
-are indexed in the [phase archive](../reports/archive/phase-history/).
-Run the commands below from the repository root.
+The [final report](../reports/final/final-submission.pdf) documents the
+full-size yard study. The [Phase 1 report](../reports/phase1/phase1-report.pdf)
+and [Phase 2 report](../reports/phase2/phase2-report.pdf) document the earlier
+development and evaluation. Run the commands below from the repository root.
 
 ## Setup
 
 ```sh
 git clone https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking.git
 cd RL-based-Autonomous-Tractor-Trailer-Reverse-Docking
-git checkout v1.0-final-report
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
@@ -32,36 +30,25 @@ contains the SHA-256 checksums of their embedded policy files.
 ## Regenerate the published table and curves from archived episodes
 
 ```sh
-python scripts/reproduce_final_report.py figures
+python scripts/reproduce_final_report.py figures --output runs/final-report-figures
 ```
 
-The paper uses the full-size learned-speed training trace and the paired
-noise sweep. The figure command also writes
-`paper/figures/final_paired_analysis.csv` with matched docking outcomes,
-20,000-resample percentile intervals, and differences in time among starts
-where both methods docked. The revised analysis code is in the manuscript
-source revision. The existing experiment archive is identified by tag
-`v1.0-final-report`.
+This regenerates the nominal table and training and noise plots from
+archived episodes. The command also writes `final_paired_analysis.csv`
+with matched outcomes, bootstrap intervals, and time differences for
+starts on which both methods completed docking.
 
-The 2D and 3D environment views are from the presentation PDF.
-The compact training curve remains with the historical report.
-
-The six-panel Door 10 sequence pairs the full-campus isometric image
-with five frames from `service_center_policy2.mp4` at 8, 17, 26, 34 and
-40 seconds of playback. The isometric view uses the same planned start
-and route as that video. Panel labels report simulator time. Both
-sources are in the [campus render folder](../reports/presentation/figures/ltl_service_center_40/).
-
-The full-campus isometric still is rendered from the Door 10 planned
-starting pose. Generate it on macOS and refresh the report figures with:
+The [final presentation](../reports/presentation/Group20_Presentation.pdf)
+provides the 2D and 3D simulator views. The Door 10 sequence combines the
+full-campus isometric view with frames at 8, 17, 26, 34, and 40 seconds
+of playback. The source files are in the
+[campus render folder](../reports/presentation/figures/ltl_service_center_40/).
+Generate the full-campus view from the planned start on macOS with:
 
 ```sh
 MUJOCO_GL=cgl python scripts/export_service_center_demo.py --campus --dock-door 10 --isometric-still
-python scripts/reproduce_final_report.py figures
+python scripts/reproduce_final_report.py figures --output runs/final-report-figures
 ```
-
-Build with Overleaf's pdfLaTeX compiler or run
-`cd paper && latexmk -pdf main.tex` in a TeX Live installation.
 
 | Report evidence | Source |
 | --- | --- |
@@ -168,12 +155,10 @@ The [arc replay script](../scripts/record_policy2_quarter_arc.py) accepts
 Use a fresh working copy and a new run ID when recording, since these
 scripts protect existing media or evidence directories.
 
-## Feature-ladder counts
+## Rerun the feature ladder
 
-The rung-wise counts quoted in the report (B0r, B1, B2, B3 on hard layouts,
-and the B0r to B1 time change) come from the archived
+Use the shipped weights and the experiment definitions in the
 [feature-ladder package](../results/20261208-1410_comparison_maneuver-feature-ladder/).
-To rerun them with the shipped weights:
 
 ```sh
 python scripts/evaluate_ladder.py --all --output runs/final-report-replay/ladder
@@ -181,12 +166,7 @@ python scripts/evaluate_ladder.py --all --output runs/final-report-replay/ladder
 
 ## Submitted revision
 
-The submitted version is the tag `v1.0-final-report` on the
-[public repository](https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking).
-It contains the manuscript, the paired analysis, the experiment
-definitions, the archived rollouts and the checkpoint bundles, and the
-report's code submission block names the same tag. On Windows, create the
-environment with `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1`;
-the remaining commands are the same. The standalone Overleaf ZIP contains
-the manuscript, bibliography and publication figures. The study PDFs under
-`research/papers/` are local copies that are ignored by Git.
+Tag `v1.0-final-report` identifies the archived experiment definitions,
+rollouts, and checkpoint bundles used in the report. The revised analysis
+is available on this branch and in commit
+`4e7b85a3489bca0d8fb375b9013d97d4c6866cdf`.

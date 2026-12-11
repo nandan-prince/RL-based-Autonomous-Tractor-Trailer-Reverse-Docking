@@ -160,7 +160,6 @@ wait for the merge or branch from `chris/rl-ui-reconcile`.
 
 | Path | What it is |
 |---|---|
-| `AGENTS.md` | Project rules: scope, fairness, documentation, experiment records. Read first |
 | `docs/design/vehicle-and-environment-specification.md` | Frozen conventions, geometry, state and command contracts, limits, timing, section 10 kinematic equations, section 11.1 docking success |
 | `configs/vehicles/compact_semitrailer_v1.yaml`, `configs/environments/nominal_dock_v1.yaml`, `configs/environments/gymnasium_docking_v1.yaml` | Frozen vehicle, dock, and task values. Never edit; override through a `Scenario` |
 | `src/trailer_docking/core/` | `VehicleState`, `VehicleCommand`, `Pose2D`, `Point2D`, geometry, strict config loading |
@@ -298,8 +297,8 @@ offset starts. A working NMPC should do no worse than it anywhere.
 - Do not tune on the seeds used for the reported comparison. Campaign tests
   start at evaluation seed 100000 by default; pick a different, documented
   seed range for the final held-out comparison and use it for both methods.
-- A result is report-ready only when it has an experiment ID with a manifest
-  (AGENTS.md section 6.1). `train --method nmpc` writes one. Results written
+- A result is report-ready only when it has an experiment ID with a manifest.
+  `train --method nmpc` writes one. Results written
   during development go under an output root outside the repository or stay
   uncommitted; commit only runs that are meant as evidence.
 - Keep failed and infeasible runs. A solver failure is a result to categorize,

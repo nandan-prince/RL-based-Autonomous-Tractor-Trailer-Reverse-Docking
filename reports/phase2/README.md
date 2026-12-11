@@ -1,10 +1,8 @@
-# Phase 2 progress archive
+# Phase 2 experiment evidence
 
-[Original Phase 2 source](main.tex) and the evidence below document the
-compact recovery experiments. The earlier cumulative PDF and Overleaf
-files are preserved in the [historical archive](../archive/phase-history/).
-The [current experimental submission](../final/) focuses on the
-full-size comparisons and selected MuJoCo replays.
+The [Phase 2 submission](phase2-report.pdf) documents the PPO tracking and
+recovery experiments. The [final report](../final/final-submission.pdf)
+covers the full-size yard study.
 
 ## Evidence
 

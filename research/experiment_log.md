@@ -754,4 +754,3 @@ changes made on top of the libraries, and a code-submission block gives the
 repository URL, the tag and numbered setup and reproduction steps. The PDF
 was rebuilt with pdfLaTeX (7 pages, no undefined references, no overfull
 boxes) and the Overleaf copy and ZIP match `paper/`.
-

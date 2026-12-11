@@ -1,17 +1,7 @@
-# Cumulative IEEE / Overleaf course report
+# Compact simulator and controller evidence
 
-This is the existing IEEE report, extended in place with Phase 2 PPO progress.
-It retains the Phase 1 environment and classical-controller evidence.
-
-## Compile in Overleaf
-
-1. Update the existing Overleaf project with the contents of this directory.
-2. Set `main.tex` as the main document.
-3. Use the pdfLaTeX compiler. The project uses the standard `IEEEtran` class
-   and BibTeX; no custom class or local package is required.
-
-The included `figures/` directory is sufficient to compile the report. The
-large MP4 files are deliberately not part of the Overleaf project.
+Figures and commands supporting the [Phase 1 submission](../phase1-report.pdf)
+and the [Phase 2 submission](../../phase2/phase2-report.pdf).
 
 ## Evidence provenance
 
