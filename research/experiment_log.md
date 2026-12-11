@@ -700,3 +700,12 @@ checkpoint, reward and simulator-transfer experiments. The report includes
 the original graphics extracted from slides 4, 8, 12 and 13 of the final
 presentation. The reproduction guide maps the added tables and figures to
 historical evidence and run manifests. The submitted results are unchanged.
+
+## Experimental manuscript revision
+
+The active manuscript focuses on the full-size test suites and selected
+MuJoCo replays. The historical archive indexes compact-development results
+and earlier submission files. All new quantitative findings are derived
+from archived trial rows. The paired analysis verifies matching starts
+and reports 20,000-resample percentile intervals and time differences on
+jointly successful starts. No checkpoint or archived trial changed.

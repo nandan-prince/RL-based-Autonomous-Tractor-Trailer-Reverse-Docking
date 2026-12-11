@@ -16,7 +16,6 @@ RESULTS = ROOT / "results"
 SCENARIOS = ROOT / "configs/scenarios"
 NOMINAL = "20261208-1410_comparison_maneuver-feature-ladder"
 NOISE = "20261205-0026_comparison_maneuver-robustness"
-COMPACT_TRAINING = "20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1"
 YARD_TRAINING = "20261204-1235_ppo_yardman8-q-s0-run-1-of-1"
 GROUPS = {"open": "Open yard", "obst": "Obstacles", "hard": "Hard layouts"}
 METHODS = {
@@ -116,38 +115,114 @@ def plot_noise(plt, output):
 def plot_training(plt, output):
     import numpy as np
 
-    compact = RESULTS / COMPACT_TRAINING / "metrics.csv"
-    yard = RESULTS / YARD_TRAINING / "metrics.csv"
-    fig, axes = plt.subplots(2, 2, figsize=(3.47, 2.75), layout="constrained")
-    for column, (source, title) in enumerate(
-        ((compact, "Compact 30°"), (yard, "Yard Policy 2"))
+    rows = read_rows(RESULTS / YARD_TRAINING / "metrics.csv")
+    steps = np.array([int(row["timesteps"]) for row in rows]) / 1e6
+    success = np.array([row["success"] == "True" for row in rows])
+    returns = [float(row["total_reward"]) for row in rows]
+    fig, axes = plt.subplots(1, 2, figsize=(6.4, 2.2), layout="constrained")
+    for axis, values, label, color in zip(
+        axes,
+        (returns, 100 * success),
+        ("Episode return", "Docking success (%)"),
+        ("#205a48", "#a83f29"),
+        strict=True,
     ):
-        rows = read_rows(source)
-        steps = np.array([int(row["timesteps"]) for row in rows]) / 1e6
-        success = [100 * (row["success"] == "True") for row in rows]
-        metrics = ([float(row["total_reward"]) for row in rows], success)
-        print(
-            title,
-            "first/last 100 docks:",
-            sum(success[:100]) // 100,
-            sum(success[-100:]) // 100,
+        axis.plot(
+            steps[99:], np.convolve(values, np.full(100, 0.01), "valid"), color=color
         )
-        for index, values in enumerate(metrics):
-            ax = axes[index, column]
-            ax.plot(
-                steps[99:],
-                np.convolve(values, np.full(100, 0.01), "valid"),
-                color=("#205a48", "#a83f29")[index],
-            )
-            ax.grid(alpha=0.24)
-            if index == 0:
-                ax.set_title(title)
-            else:
-                ax.set(xlabel="Steps (millions)", ylim=(-4, 104))
-    axes[0, 0].set_ylabel("Return")
-    axes[1, 0].set_ylabel("Docks (%)")
+        axis.grid(alpha=0.24)
+        axis.set(xlabel="Training steps (millions)", ylabel=label, xlim=(0, 2.01))
+    axes[1].set_ylim(-3, 103)
+    print(
+        "Yard learned-speed PPO, first/last 100 docks:",
+        sum(success[:100]),
+        sum(success[-100:]),
+    )
     fig.savefig(output / "final_training.pdf")
     plt.close(fig)
+
+
+def paired_analysis(output):
+    import numpy as np
+
+    nominal = read_rows(RESULTS / NOMINAL / "episodes_test.csv")
+    raw = read_rows(RESULTS / NOISE / "episodes_noise_raw.csv")
+    filtered = read_rows(RESULTS / NOISE / "episodes_noise_filtered.csv")
+    rng = np.random.default_rng(642)
+    resample = rng.integers(0, 100, size=(20000, 100))
+    comparisons = []
+
+    def score(condition, first, second, first_label, second_label):
+        a = {int(row["seed"]): row for row in first}
+        b = {int(row["seed"]): row for row in second}
+        assert sorted(a) == sorted(b) and len(a) == 100
+        for seed in a:
+            columns = (
+                ("episode_fingerprint",)
+                if "start_x" not in a[seed]
+                else ("layout", "start_x", "start_y", "start_trailer_yaw")
+            )
+            assert all(a[seed][key] == b[seed][key] for key in columns)
+        delta = np.array(
+            [
+                int(a[seed]["success"] == "True") - int(b[seed]["success"] == "True")
+                for seed in sorted(a)
+            ]
+        )
+        time_differences = [
+            float(a[seed]["time"]) - float(b[seed]["time"])
+            for seed in a
+            if a[seed]["success"] == b[seed]["success"] == "True"
+        ]
+        low, high = np.percentile(100 * delta[resample].mean(axis=1), (2.5, 97.5))
+        result = {
+            "condition": condition,
+            "first": first_label,
+            "second": second_label,
+            "only_first": sum(delta == 1),
+            "only_second": sum(delta == -1),
+            "difference_pp": round(float(100 * delta.mean()), 1),
+            "bootstrap_low_pp": round(float(low), 1),
+            "bootstrap_high_pp": round(float(high), 1),
+            "shared_successes": len(time_differences),
+            "shared_success_delta_s": round(mean(time_differences), 2),
+        }
+        comparisons.append(result)
+
+    for condition in GROUPS:
+        p1, p2, nmpc = (
+            [
+                row
+                for row in nominal
+                if (row["condition"], row["rung"], row["method"])
+                == (condition, rung, method)
+            ]
+            for rung, method, _ in METHODS.values()
+        )
+        score(condition, p2, p1, "Learned-speed PPO", "Fixed-speed PPO")
+        score(condition, p2, nmpc, "Learned-speed PPO", "NMPC")
+
+    for level in noise_settings()[0]:
+        source, condition = (
+            (raw, "noise-L0") if level == "L0" else (filtered, f"filtered-{level}")
+        )
+        ppo, nmpc = (
+            [
+                row
+                for row in source
+                if (row["condition"], row["case"], row["method"])
+                == (condition, "heldout", method)
+            ]
+            for method in ("ppo", "nmpc")
+        )
+        score(level, ppo, nmpc, "Learned-speed PPO", "NMPC")
+
+    with (output / "final_paired_analysis.csv").open(
+        "w", encoding="utf-8", newline=""
+    ) as stream:
+        writer = csv.DictWriter(stream, fieldnames=list(comparisons[0]))
+        writer.writeheader()
+        writer.writerows(comparisons)
 
 
 def generate(output):
@@ -168,6 +243,7 @@ def generate(output):
     nominal_table(output)
     plot_noise(plt, output)
     plot_training(plt, output)
+    paired_analysis(output)
     campus = ROOT / "reports/presentation/figures/ltl_service_center_40"
     copyfile(campus / "yard_terminal_isometric.png", output / "final_campus.png")
 

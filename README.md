@@ -701,9 +701,10 @@ reward, and event definitions as 2D, but agreement of its episode events with
 
 ## Final report and reproduction
 
-The [final report and Overleaf source](reports/phase2/) cover the compact
-development, full-size PPO and NMPC comparisons, matched sensor-noise sweep,
-and selected MuJoCo demonstrations. The
+The [experimental paper and Overleaf source](reports/final/) cover the
+full-size PPO and NMPC comparisons, paired sensor-noise sweep, and selected
+MuJoCo demonstrations. The [historical archive](reports/archive/phase-history/)
+holds the compact development reports. The
 [reproduction guide](docs/final-report-reproduction.md) provides pinned
 dependencies, training and evaluation commands, checkpoint locations, and
 the command that rebuilds the report's table and curves from archived trials.

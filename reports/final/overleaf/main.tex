@@ -1,0 +1,39 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+
+\title{Trajectory-Aware Control for Tractor--Semitrailer Reverse Docking}
+\author{\IEEEauthorblockN{Nandan Prince and Chris Pedretti}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Reverse docking a tractor--semitrailer requires coordinated steering and
+speed control while keeping the trailer aligned and clear of obstacles.
+We compare fixed-speed and learned-speed versions of trajectory-aware
+Proximal Policy Optimization (PPO) with maneuver nonlinear model
+predictive control (NMPC). The controllers are evaluated on matched
+simulated starts across yard layouts and sensor-noise conditions, with
+selected maneuvers replayed in MuJoCo to examine transfer to a
+contact-based simulator. Learned-speed PPO docked faster in the open
+yard, while NMPC completed more hard-layout trials. Under strong sensor
+noise, learned-speed PPO docked more often. Its failures were
+collisions, while NMPC primarily stalled. These results show why
+docking success, maneuver time, and failure mode should be evaluated
+together when comparing controllers for articulated vehicles.
+\end{abstract}
+
+\begin{IEEEkeywords}
+articulated vehicles, reverse docking, model predictive control,
+reinforcement learning, sensor noise
+\end{IEEEkeywords}
+
+\input{sections/final_report}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

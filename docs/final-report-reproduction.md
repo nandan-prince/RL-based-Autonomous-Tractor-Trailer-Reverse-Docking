@@ -1,15 +1,17 @@
-# Group 20 final report reproduction
+# Experimental manuscript reproduction
 
-The [final paper](../paper/main.tex) follows the final presentation. The
-[Phase 2 folder](../reports/phase2) contains the compiled report and standalone
-Overleaf source. Run the commands below from the repository root.
+The [manuscript](../paper/main.tex) describes the full-size yard study.
+The [submission folder](../reports/final/) contains the PDF and
+Overleaf source. Historical Phase 1 and Phase 2 figures and results
+are indexed in the [phase archive](../reports/archive/phase-history/).
+Run the commands below from the repository root.
 
 ## Setup
 
 ```sh
 git clone https://github.com/princeixr/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking.git
 cd RL-based-Autonomous-Tractor-Trailer-Reverse-Docking
-# Check out the submission revision printed in the final report when published.
+# Use the revision containing the revised analysis to rebuild this manuscript.
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-report.txt
@@ -33,13 +35,22 @@ contains the SHA-256 checksums of their embedded policy files.
 python scripts/reproduce_final_report.py figures
 ```
 
-This regenerates the LaTeX nominal table and equivalent training and noise
-plots from raw episodes. The expanded paper uses the exact charts and
-simulation stills embedded in the final presentation. The Overleaf project
-includes extracted copies. The source is
-[Group20_Presentation.pdf](../Group20_Presentation.pdf), slides 4, 8, 12 and 13.
-The Phase 1 and Phase 2 figures come from the repository's
-[historical IEEE source and figures](../reports/phase1/ieee/).
+The paper uses the full-size learned-speed training trace and the paired
+noise sweep. The figure command also writes
+`paper/figures/final_paired_analysis.csv` with matched docking outcomes,
+20,000-resample percentile intervals, and differences in time among starts
+where both methods docked. The revised analysis code is in the manuscript
+source revision. The existing experiment archive is identified by tag
+`v1.0-final-report`.
+
+The 2D and 3D environment views are from the presentation PDF.
+The compact training curve remains with the historical report.
+
+The six-panel Door 10 sequence pairs the full-campus isometric image
+with five frames from `service_center_policy2.mp4` at 8, 17, 26, 34 and
+40 seconds of playback. The isometric view uses the same planned start
+and route as that video. Panel labels report simulator time. Both
+sources are in the [campus render folder](../reports/presentation/figures/ltl_service_center_40/).
 
 The full-campus isometric still is rendered from the Door 10 planned
 starting pose. Generate it on macOS and refresh the report figures with:
@@ -157,12 +168,12 @@ The [arc replay script](../scripts/record_policy2_quarter_arc.py) accepts
 Use a fresh working copy and a new run ID when recording, since these
 scripts protect existing media or evidence directories.
 
-## Final submission revision
+## Experiment and manuscript revisions
 
-The public origin exists. The final report and latest demonstrations were
-prepared in the working tree and still need a submission revision on that
-remote. Before publishing, audit the tracked local study PDFs in
-`research/papers/` for redistribution rights, confirm all linked evidence
-and model bundles are included, and verify the repository and revision from
-a signed-out session. Enter the published revision in the report's code
-submission block before handing in the PDF.
+Tag `v1.0-final-report` identifies the archived experiment definitions,
+rollouts, and checkpoint bundles. Use the source revision containing this
+guide and the revised manuscript to regenerate the paired analysis and
+compile the current paper. The publisher PDFs in `research/papers/` are
+historical study copies and have a separate redistribution audit. The
+standalone Overleaf ZIP contains the manuscript, bibliography and
+publication figures.
