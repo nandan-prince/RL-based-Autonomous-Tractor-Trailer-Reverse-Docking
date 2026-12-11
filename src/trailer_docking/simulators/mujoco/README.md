@@ -111,18 +111,16 @@ These are recorded with their evidence in `research/decisions.md` (D-007):
 
 ## Read these sources in order
 
-1. Repository [`AGENTS.md`](../../../../AGENTS.md) for development, evidence,
-   and report-update rules.
-2. The frozen
+1. The frozen
    [`vehicle-and-environment-specification.md`](../../../../docs/design/vehicle-and-environment-specification.md)
    for frames, equations, geometry, limits, hierarchy, and change control.
-3. [`compact_semitrailer_v1.yaml`](../../../../configs/vehicles/compact_semitrailer_v1.yaml)
+2. [`compact_semitrailer_v1.yaml`](../../../../configs/vehicles/compact_semitrailer_v1.yaml)
    for the machine-readable vehicle authority.
-4. [`nominal_dock_v1.yaml`](../../../../configs/environments/nominal_dock_v1.yaml)
+3. [`nominal_dock_v1.yaml`](../../../../configs/environments/nominal_dock_v1.yaml)
    for the machine-readable dock authority.
-5. The repository [`architecture.md`](../../../../docs/design/architecture.md)
+4. The repository [`architecture.md`](../../../../docs/design/architecture.md)
    for simulator boundaries and dependency direction.
-6. `trailer_docking.core.state`, `core.geometry`, and `core.config` for the
+5. `trailer_docking.core.state`, `core.geometry`, and `core.config` for the
    Python contracts the adapter must consume and produce.
 
 The submitted proposal explains motivation and scope, but it does not override

@@ -4,16 +4,26 @@
 # Generated proposal intermediate
 docs/proposal/*.ps
 
-# Generated LaTeX intermediates and local paper build
-paper/*.aux
-paper/*.bbl
-paper/*.blg
-paper/*.fdb_latexmk
-paper/*.fls
-paper/*.log
-paper/*.out
-paper/*.pdf
-paper/*.synctex.gz
+# Local coding-agent instructions and configuration
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+/.agents/
+/.codex/
+/.claude/
+/.cursor/
+/.windsurf/
+/CODEX_SERVICE_CENTER_BUILD_PROMPT.md
+/docs/experiments/compact-ppo-speed-ablation-handoff.md
+
+# Local report sources, Overleaf packages, and superseded submissions
+/paper/
+/reports/archive/
+/reports/final/overleaf/
+/reports/final/final-submission-overleaf.zip
+/reports/phase1/ieee/main.tex
+/reports/phase1/ieee/references.bib
+/reports/phase2/main.tex
 
 # Python
 __pycache__/
