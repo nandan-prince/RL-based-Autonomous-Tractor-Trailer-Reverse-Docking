@@ -11,8 +11,8 @@ selected runs in a dimensionally matched 3D MuJoCo model.
 
 | Item | Location |
 | --- | --- |
-| Final report (PDF) | [reports/phase2/group20-final-report.pdf](reports/phase2/group20-final-report.pdf) |
-| Report source (IEEE LaTeX) | [paper/](paper/), Overleaf copy in [reports/phase2/](reports/phase2/) |
+| Final report (PDF) | [reports/final/group20-final-report.pdf](reports/final/group20-final-report.pdf) |
+| Report source (IEEE LaTeX) | [paper/](paper/), Overleaf copy in [reports/final/](reports/final/) |
 | Presentation | [Group20_Presentation.pdf](Group20_Presentation.pdf) |
 | Submitted version | tag `v1.0-final-report` |
 | Dependencies with versions | [requirements.txt](requirements.txt) |

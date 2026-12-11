@@ -1,7 +1,7 @@
 # Group 20 final report reproduction
 
 The [final paper](../paper/main.tex) follows the final presentation. The
-[Phase 2 folder](../reports/phase2) contains the compiled report and standalone
+[final report folder](../reports/final) contains the compiled report and standalone
 Overleaf source. Run the commands below from the repository root.
 
 ## Setup

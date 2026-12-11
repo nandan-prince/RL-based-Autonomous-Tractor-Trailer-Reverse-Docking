@@ -707,7 +707,7 @@ No new experiment. After pull requests 10 and 11 were merged, the repository
 and report were arranged against the course submission guidelines.
 
 - Report (`paper/sections/final_report.tex`, mirrored to the Overleaf copy
-  and ZIP under `reports/phase2/`): added objectives, scope and significance
+  and ZIP under `reports/final/`): added objectives, scope and significance
   to the Introduction; added a table of algorithms considered with the
   reason each was or was not used; rewrote the code-submission block with
   the canonical repository URL, the tag `v1.0-final-report`, setup steps,
@@ -723,7 +723,9 @@ and report were arranged against the course submission guidelines.
   Python 3.12; citation and reference check passes.
 - Compiled: the report builds with pdfLaTeX (MiKTeX 25.12) from the Overleaf
   copy to 9 pages with no undefined citations or references and no overfull
-  boxes; `reports/phase2/group20-final-report.pdf` was rebuilt from it.
+  boxes; `reports/final/group20-final-report.pdf` was rebuilt from it. The final
+  report, Overleaf copy and ZIP were moved from `reports/phase2/` to
+  `reports/final/`; `reports/phase2/` keeps only the Phase 2 progress archive.
 - Not done: the tag does not exist until it is created on the final commit.
   The study PDFs in `research/papers/` were untracked and ignored (local
   copies kept); earlier commits still contain them. The reasons in the

@@ -6,5 +6,5 @@ named `final_*`. Earlier section drafts and Phase 2 progress notes document the
 project's development.
 
 Use pdfLaTeX in Overleaf or run `latexmk -pdf main.tex` in this directory.
-The [Phase 2 folder](../reports/phase2) has the unpacked Overleaf source, a matching ZIP, and the compiled PDF. The [reproduction guide](../docs/final-report-reproduction.md)
+The [final report folder](../reports/final) has the unpacked Overleaf source, a matching ZIP, and the compiled PDF. The [reproduction guide](../docs/final-report-reproduction.md)
 maps report claims to evidence and rebuild commands.
