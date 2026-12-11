@@ -1,0 +1,14 @@
+# Record of a completed tuning run; see research/experiment_log.md.
+experiment_id: 20261204-1257_nmpc_maneuver-speed-weight-tuning
+kind: controller-tuning
+purpose: >
+  Choose the maneuver NMPC speed-tracking weight after it stalled at the
+  start of off-route reverse legs.
+scenario: configs/scenarios/yard_maneuver_train_l_v1.yaml
+backend: 2d
+episodes: 40
+episode_seed: 600000
+parameter: trailer_docking.controllers.nmpc.MANEUVER_SPEED_WEIGHT
+values: [2, 30, 100, 300, 600, 1000]
+selected: 600
+status: development evidence; tuning episodes are disjoint from the evaluation seeds

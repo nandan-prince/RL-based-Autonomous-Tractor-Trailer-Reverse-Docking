@@ -1,0 +1,23 @@
+experiment_id: 20261204-1106_comparison_yard-maneuver-l
+kind: paired-controller-comparison
+status: complete
+finished: '2026-12-04T11:08:00-05:00'
+configuration_path: configs/experiments/20261204-1106_comparison_yard-maneuver-l.yaml
+methods: [ppo, nmpc, lqr]
+backends: [2d]
+episodes_per_split: 50
+episode_seeds: {train: 300000, heldout: 200000}
+policies:
+  yardman7-l-s0: 20261204-0941_ppo_yardman7-l-s0-campaign
+  yardman7-l-s1: 20261204-0941_ppo_yardman7-l-s1-campaign
+  yardman7-l-s2: 20261204-0941_ppo_yardman7-l-s2-campaign
+controller_configuration: configs/controllers/maneuver_controllers_v1.yaml
+git:
+  commit: 1e1b8e970ce697b64748cbbd0847e7bee80170f1
+  dirty: true
+  note: run on the uncommitted working tree that was committed next on chris/maneuver-obstacle-reward
+  src_configs_diff_sha256: 63cddcff94114cfdfb98ac9aa1e1f2ba9576cb28396932f28c876a745dbd8a17
+script: evaluate_paired.py (development script, copied for provenance; arguments were repo, output, 50, study root; CLASSICAL_VARIANT=l)
+metrics_path: metrics.csv
+summary_path: summary.json
+notes_path: notes.md

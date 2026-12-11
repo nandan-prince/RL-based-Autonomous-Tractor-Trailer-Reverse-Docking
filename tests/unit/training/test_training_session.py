@@ -1,4 +1,5 @@
 import csv
+import json
 import time
 
 import numpy as np
@@ -17,8 +18,26 @@ from trailer_docking.training import (
     run_docking_test,
 )
 from trailer_docking.training.environment import ScenarioDockingEnv
+from trailer_docking.training.metrics import DIAGNOSTIC_COLUMNS
 
 TINY = {"n_steps": 64, "batch_size": 32, "max_episode_steps": 40}
+
+
+def test_completed_episode_is_written_before_training_finishes(
+    aligned_scenario: Scenario, tmp_path
+) -> None:
+    session = TrainingSession(aligned_scenario, output_root=tmp_path)
+    session._reserve_directories()
+    session._initialize_metrics()
+    session._record_episode(
+        40, {"termination_reason": "time_limit", "is_success": False}, 40, 2.5
+    )
+    metrics = next(tmp_path.glob("results/*/metrics.csv"))
+    with metrics.open(encoding="utf-8", newline="") as stream:
+        rows = list(csv.DictReader(stream))
+    assert len(rows) == 1
+    assert rows[0]["timesteps"] == "40"
+    assert rows[0]["outcome"] == "time_limit"
 
 
 def test_tiny_training_run_writes_the_experiment_package(
@@ -92,6 +111,9 @@ def test_tiny_training_run_writes_the_experiment_package(
     assert manifest["ppo_hyperparameters"] == {
         "policy": "MlpPolicy",
         "learning_rate": config.learning_rate,
+        "learning_rate_final_fraction": 1.0,
+        "n_envs": 1,
+        "normalize_reward": False,
         "n_steps": config.n_steps,
         "batch_size": config.batch_size,
         "n_epochs": config.n_epochs,
@@ -117,13 +139,21 @@ def test_tiny_training_run_writes_the_experiment_package(
         "success",
         "steps",
         "total_reward",
+        *DIAGNOSTIC_COLUMNS,
     ]
     assert rows[-1]["timesteps"] == "240"
     assert float(rows[0]["total_reward"]) == pytest.approx(history[0].total_reward)
+    assert float(rows[0]["final_dock_distance_m"]) >= 0.0
+    reward_terms = json.loads(rows[0]["reward_terms"])
+    assert sum(reward_terms.values()) == pytest.approx(history[0].total_reward)
 
     policy = load_policy(final)
     tested = run_docking_test(aligned_scenario, policy, max_episode_steps=5)
     assert tested[0].steps == 5
+    assert tested[0].diagnostics is not None
+    assert sum(tested[0].diagnostics.reward_terms.values()) == pytest.approx(
+        tested[0].total_reward
+    )
     env = ScenarioDockingEnv(aligned_scenario)
     action = policy(np.zeros(env.observation_space.shape, dtype=np.float32))
     env.close()
@@ -184,10 +214,7 @@ def test_training_can_warm_start_from_safe_policy_weights(
     assert second.progress.experiment_id is not None
     manifest = yaml.safe_load(
         (
-            tmp_path
-            / "results"
-            / second.progress.experiment_id
-            / "manifest.yaml"
+            tmp_path / "results" / second.progress.experiment_id / "manifest.yaml"
         ).read_text(encoding="utf-8")
     )
     assert manifest["initial_policy_path"] == checkpoint.as_posix()
@@ -258,5 +285,67 @@ def test_failing_environment_factory_reports_failure(
     assert manifest["error"] == "simulator exploded"
     assert manifest["episodes"] == 0
     assert (results / "metrics.csv").read_text(encoding="utf-8").splitlines() == [
-        "index,timesteps,outcome,success,steps,total_reward"
+        ",".join(
+            (
+                "index",
+                "timesteps",
+                "outcome",
+                "success",
+                "steps",
+                "total_reward",
+                *DIAGNOSTIC_COLUMNS,
+            )
+        )
     ]
+
+
+def test_parallel_normalized_decayed_run_reports_task_rewards(
+    aligned_scenario: Scenario, tmp_path
+) -> None:
+    pytest.importorskip("stable_baselines3")
+    from trailer_docking.training.session import _linear_rate
+
+    assert _linear_rate(1e-3, 1e-4, 1.0) == pytest.approx(1e-3)
+    assert _linear_rate(1e-3, 1e-4, 0.0) == pytest.approx(1e-4)
+
+    plain = TrainingSession(
+        aligned_scenario,
+        TrainingConfig(total_timesteps=128, purpose="plain", **TINY),
+        output_root=tmp_path,
+    )
+    plain.start()
+    plain.join(120)
+    config = TrainingConfig(
+        total_timesteps=256,
+        purpose="parallel",
+        n_envs=2,
+        normalize_reward=True,
+        learning_rate_final_fraction=0.1,
+        **TINY,
+    )
+    session = TrainingSession(aligned_scenario, config, output_root=tmp_path)
+    session.start()
+    session.join(120)
+
+    progress = session.progress
+    assert progress.error is None
+    assert progress.status == "finished"
+    # Two copies of 40-step episodes over 128 steps each: three episodes apiece.
+    history = session.episode_history
+    assert len(history) == 6
+    assert all(record.steps == 40 for record in history)
+    # Reported returns are the task's own, on the scale of an ordinary run,
+    # not the normalized values the optimizer is given.
+    reference = abs(plain.episode_history[0].total_reward)
+    assert reference > 0.0
+    assert all(
+        0.2 * reference < abs(record.total_reward) < 5.0 * reference
+        for record in history
+    )
+    results = tmp_path / "results" / progress.experiment_id
+    manifest = yaml.safe_load((results / "manifest.yaml").read_text(encoding="utf-8"))
+    assert manifest["ppo_hyperparameters"]["n_envs"] == 2
+    assert manifest["ppo_hyperparameters"]["normalize_reward"] is True
+    assert manifest["ppo_hyperparameters"]["learning_rate_final_fraction"] == 0.1
+    policy = load_policy(progress.checkpoint_path)
+    assert run_docking_test(aligned_scenario, policy, episodes=1, max_episode_steps=20)

@@ -55,6 +55,7 @@ def test_registry() -> None:
             "quarter_arc",
             "arc_30",
             "astar",
+            "hybrid_astar",
             "curve_gentle",
             "curve_early",
             "curve_late",
@@ -70,7 +71,10 @@ def test_registry() -> None:
 
 
 @pytest.mark.parametrize(
-    "planner", sorted(PLANNERS.keys() - {"centerline", "quarter_arc", "arc_30"})
+    # The kinematic planner meets the start within a tolerance and may add
+    # manoeuvring length; tests/unit/paths/test_kinematic_planner.py covers it.
+    "planner",
+    sorted(PLANNERS.keys() - {"centerline", "quarter_arc", "arc_30", "hybrid_astar"}),
 )
 @pytest.mark.parametrize(
     "start", [(10.0, 0.0), (10.0, 1.0), (13.0, -2.5), (9.0, 4.0), (6.5, 0.1)]

@@ -60,6 +60,90 @@ final policy, versus $0.93$ and $5.78\,\mathrm{m}$ with the recovery
 term. Neither condition recovered into the specified lateral corridor
 on the straight leg at the checked checkpoints.
 
+The paired balanced-tracking pilot
+\path{20261204-0219_ppo_arc30-balanced-reward-campaign} and its
+gated-only control each completed 60,416 additional steps. Neither
+arm docked or recovered into the specified lateral band at the four
+checkpoints evaluated on 20 matched validation starts. The final
+balanced policy tracked the full arc within the $0.5\,\mathrm{m}$
+corridor on all starts, but mean straight-approach lateral error was
+$10.92\,\mathrm{m}$ versus $3.72\,\mathrm{m}$ for the control. The
+single-seed pilot did not demonstrate improved straight-approach recovery.
+
+In \path{20261204-0436_ppo_arc30-pose-ablation}, all four arms completed
+60,416 training steps. Across 20 matched validation starts, final mean
+arc coverage within the $0.5\,\mathrm{m}$ corridor was 100\% for the
+baseline, 37\% with heading gating alone, 100\% with near-dock shaping
+alone, and 39\% with both changes. No evaluated checkpoint docked or
+entered the $1\,\mathrm{m}$ scoring region while within the heading and
+articulation tolerances. This single-seed full-route result leaves the
+effect of near-dock shaping on the final maneuver unresolved.
+
+A longer combined-reward run
+\path{20261204-0446_ppo_arc30-heading-near-dock-live-run-1-of-1}
+reached 120,832 additional steps. Median terminal docking-point
+distance fell from $28.17\,\mathrm{m}$ at 60,000 steps to
+$2.26\,\mathrm{m}$ at the final checkpoint. Six of 20 final replays
+entered the scoring region while aligned, and all exited the
+workspace. A matched longer-budget control is needed to attribute
+the improvement to the reward changes.
+
+The Gaussian-reward pilot
+\path{20261204-1511_ppo_arc30-paper-gaussian-live-run-1-of-1}
+completed 120,832 environment steps and 124 training episodes from the same
+initial weights. Five exploratory training episodes passed within
+$1\,\mathrm{m}$ of the dock with the specified alignment. The last
+50 episodes all exited the workspace and none entered that region.
+On 20 matched deterministic starts, median terminal rear-point distance
+was $4.87\,\mathrm{m}$ at 60,000 steps and $15.99\,\mathrm{m}$ at the
+final checkpoint. Every checked replay exited the workspace. This
+single-seed result shows transient improvement followed by regression.
+
+The alignment-weighted progress run
+\path{20261204-1620_ppo_arc30-alignment-progress-run-1-of-1}
+reduced median terminal distance from $12.96\,\mathrm{m}$ in the first
+50 exploratory episodes to $3.04\,\mathrm{m}$ in the last 50. Its
+40,000-step checkpoint recovered after a straight-approach drift on
+all 20 matched validation starts and had $0.66\,\mathrm{m}$ mean
+straight-approach lateral error. The final checkpoint recovered on five
+starts and jackknifed on 15. None of the seven evaluated checkpoints
+docked. The intermediate checkpoint showed the smallest median final
+distance ($3.69\,\mathrm{m}$) on this validation set.
+
+For the distance-only dock-proximity condition
+\path{20261204-1636_ppo_arc30-alignment-proximity-run-1-of-1},
+the 120,000-step checkpoint had the smallest median terminal distance
+($2.19\,\mathrm{m}$) across the seven checkpoints on the same 20
+validation starts. The final checkpoint at 120,832 steps had
+a median terminal distance of $18.51\,\mathrm{m}$. All checked
+validation episodes ended in workspace exits. This checkpoint
+comparison measures approach behavior on one training seed.
+At the closest point in each replay, median tail distance and absolute dock
+heading error were $1.16\,\mathrm{m}$ and $1.23^\circ$ at 80,000 steps,
+and $0.44\,\mathrm{m}$ and $23.86^\circ$ at 120,000 steps. Three
+120,000-step replays entered the positional tolerance window, and none met
+the position and heading tolerances simultaneously.
+
+A longer proximity run
+\path{20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1}
+first docked during stochastic training at 943,000 environment steps.
+The trailing 50 training episodes contained 21 docks near 1.44 million
+steps and four near 1.51 million steps. In the interim deterministic
+evaluation, each of the 1.26, 1.44, and 1.50 million-step checkpoints
+reached within $1\,\mathrm{m}$ while aligned on all 20 matched starts,
+but all replays exited the workspace. At 1.26 million steps every
+replay reached the dock pose tolerance, while the full trailer
+footprint remained outside the required clearance at those poses.
+
+Subsequent checkpoint replays from the same ongoing run produced
+20 docks on the 20 validation starts at 1.56 million steps in both
+Gymnasium and MuJoCo, using identical weights without retraining.
+Median docking time was 79.0\,s in Gymnasium and 79.1\,s in MuJoCo.
+At 1.70 million steps the policy docked on none of the same Gymnasium
+starts, while the 1.94 million-step checkpoint docked on the same
+17 starts in both plants. The results describe checkpoint sensitivity
+and zero-shot transfer for one open-bay scenario and training seed.
+
 A weights-only warm start from the final aligned policy was trained on
 small lateral and heading offsets against a straight centerline in the
 same open bay. The validation result for
@@ -142,5 +226,232 @@ randomized starts, or obstacle-constrained prediction.
 These engineering checks establish internal consistency and low-speed model
 behavior; they do not establish real-vehicle physical fidelity or controller
 performance.
-Numerical controller results, plots, confidence intervals, and failure
+Numerical controller results for the compact primary task, plots, and failure
 categories will be added only from saved experiment IDs.
+
+\subsection{Maneuver variant: harder layouts with a one-time test}
+
+Experiment \texttt{20261204-1905\_comparison\_yard-maneuver-hard-layouts} evaluates the maneuver variant on variant S in
+the 2D plant with exact state. Choices were made on 100 validation episodes
+and the test episodes were then run once. On validation, the maneuver NMPC
+succeeded on 95 of 100 episodes, LQR on 36, and the PPO policy trained on the
+easier variant Q, without retraining, on 80. Table~\ref{tab:hardtrain} gives
+validation success for every PPO training seed. The ``new'' settings are 8
+environment copies, learning-rate decay to $10\,\%$, a KL limit of 0.03, and
+reward normalization.
+
+\begin{table}[ht]
+  \centering
+  \caption{Variant S: validation successes of 100 for each PPO seed.}
+  \label{tab:hardtrain}
+  \begin{tabular}{p{0.44\columnwidth}p{0.22\columnwidth}p{0.20\columnwidth}}
+    \toprule
+    Training arm & Final checkpoint & Best scored \\
+    \midrule
+    Scratch, earlier settings, $3\times10^{6}$ steps & 0, 0, 0, 66, 0 & 66 \\
+    Warm start, earlier settings, $2\times10^{6}$ & 58, 18, 39 & 84, 91, 82 \\
+    Scratch, new settings, $3\times10^{6}$ & 0, 0, 0 & -- \\
+    Warm start, new settings, $2\times10^{6}$ & 23, 13, 0 & 67, 81, 87 \\
+    Staged headings, new settings, $3.5\times10^{6}$ & 87, 8, 83 & 89, 8, 85 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+The entries frozen before the test were the checkpoint with the highest
+validation success among the 146 scored (warm start, earlier settings,
+$1.2\times10^{6}$ steps), the final checkpoint of every staged seed, the
+variant-Q policy, and both classical controllers unchanged.
+Table~\ref{tab:hardtest} gives the test result. NMPC and the selected PPO
+checkpoint disagree on five episodes (three and two), so the test does not
+separate them. The selected checkpoint is one of 146; the final checkpoints
+in Table~\ref{tab:hardtrain} show that a training run does not reliably
+deliver such a policy, and the new settings did not change that. Staged
+training produced the only good final checkpoints, in two of three seeds, but
+its first stage ended without training successes and each stage restarts the
+optimizer, schedule, and normalization, so the cause is not isolated. Seeds
+0--2 with eight copies share most first-episode starts and are not fully
+independent. Failed warm-start checkpoints still drive the route: in the 33
+scored checkpoints with at least 50 collisions, 2279 of the 2337 collisions
+occur $0.45$--$0.70\,\mathrm{m}$ beyond the docking point, at the rear wall.
+
+\begin{table}[ht]
+  \centering
+  \caption{Variant S: test successes of 100, run once, with Wilson $95\,\%$ intervals.}
+  \label{tab:hardtest}
+  \begin{tabular}{p{0.46\columnwidth}cc}
+    \toprule
+    Method & Successes & Interval (\%) \\
+    \midrule
+    NMPC & 97 & 91.6--99.0 \\
+    PPO, validation-selected & 96 & 90.2--98.4 \\
+    PPO, staged, seeds 0, 1, 2 & 91, 12, 91 & \\
+    PPO, variant Q, not retrained & 88 & 80.2--93.0 \\
+    LQR & 50 & 40.4--59.6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Maneuver variant: robustness sweeps}
+
+Experiment \texttt{20261205-0026\_comparison\_maneuver-robustness} applies conditions that no method was trained or
+tuned for, on 100 held-out variant-P episodes in the 2D plant. The PPO policy
+is the best seed of the variant-Q campaign, so these results describe one
+policy. The episode set had earlier been used to choose that policy and the
+conditions were chosen while inspecting results; this is development
+evidence.
+
+Table~\ref{tab:noise} gives success under measurement noise. Level $k$ has
+position standard deviations of 0.02, 0.05, 0.10, 0.20, and
+$0.40\,\mathrm{m}$ and heading and articulation standard deviations of 0.1,
+0.25, 0.5, 1, and $2^\circ$. The observer gain of 0.1 was the best of three
+values for NMPC on 30 separate episodes at level 3. Fed raw measurements at
+levels 1--3, NMPC fails by stalling near the end of the route, with a
+steering-rate RMS about twice its noise-free value; at levels 4 and 5 it
+mostly collides or jackknifes. Behind the observer it is level with the PPO policy through
+level 3; at levels 4 and 5 the PPO policy succeeds on 30 and 59 episodes that
+NMPC fails, against one and seven the other way. Levels 4 and 5 exceed the
+one sourced accuracy figure \cite{suzuki2021articulated}, the observer is not
+a tuned estimator, and NMPC weights were not retuned for noise.
+
+\begin{table}[ht]
+  \centering
+  \caption{Successes of 100 under measurement noise (level 0 is exact state).}
+  \label{tab:noise}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lcccccc}
+    \toprule
+    Method & 0 & 1 & 2 & 3 & 4 & 5 \\
+    \midrule
+    NMPC, raw & 99 & 97 & 74 & 2 & 0 & 0 \\
+    NMPC, observer & -- & 99 & 98 & 98 & 70 & 18 \\
+    PPO, raw & 100 & 100 & 100 & 100 & 94 & 45 \\
+    PPO, observer & -- & 100 & 100 & 100 & 99 & 70 \\
+    LQR, raw & 49 & 46 & 42 & 33 & 0 & 0 \\
+    LQR, observer & -- & 50 & 49 & 49 & 44 & 23 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+With the plant's hitch-to-axle length changed to 7, 8, 10, and
+$11\,\mathrm{m}$ while NMPC and LQR keep the nominal $9\,\mathrm{m}$, NMPC
+succeeded on 0, 1, 64, and 47 of 100 episodes, the PPO policy on 91, 100, 99,
+and 96, and LQR on 33, 47, 54, and 59. Starts and routes are generated for the true
+length, so only the controllers' internal model is wrong and each length is
+its own episode set. This comparison is confounded: the PPO
+observation is computed from the true trailer geometry, whereas NMPC
+reconstructs the trailer rear from its believed length. It shows the
+sensitivity of this NMPC to that parameter, not a controlled difference
+between the methods.
+
+With its cruise fraction raised from the configured 0.6 to 0.8 and 1.0, NMPC
+succeeded on 100 and 100 episodes in mean times of 62.8 and
+$51.9\,\mathrm{s}$; the PPO policy took $52.1\,\mathrm{s}$ and NMPC at 0.6
+took $81.9\,\mathrm{s}$. On this episode set the shorter PPO maneuver time
+therefore reflects the configured cruise fraction; the matched-speed run was
+not repeated on variant S. Mean policy time
+per step was $29\,\mathrm{ms}$ for NMPC, $0.24\,\mathrm{ms}$ for PPO, and
+$0.06\,\mathrm{ms}$ for LQR against a $100\,\mathrm{ms}$ control period,
+measured as per-episode means on a machine running other jobs.
+
+Success is credited on entering the tolerance region at any speed. In traced
+episodes the PPO policy entered it at the $1.00\,\mathrm{m/s}$ limit with
+$6.3\,\mathrm{cm}$ mean lateral error (30 successes), NMPC at
+$0.48\,\mathrm{m/s}$ (8), and LQR at $0.54\,\mathrm{m/s}$ (3), both with
+under $1\,\mathrm{mm}$.
+
+Two further PPO training arms did not produce a usable policy; neither has
+a control arm. Three seeds warm-started from the
+variant-Q policy and trained for $1.5\times10^{6}$ steps on variant U ended
+at 23, 0, and 1 of 100 at nominal conditions, where the starting policy
+scores 100; their checkpoints at $10^{5}$ steps scored 47, 99, and 100.
+Three seeds trained from scratch for $3\times10^{6}$ steps on variant V,
+without route information, succeeded on 0 of 100 episodes each, with 89--98
+episodes stalled.
+\subsection{Maneuver variant: continued training and true-length baselines}
+
+Experiment \texttt{20261205-1135\_ppo\_maneuver-finetune-stability} is
+development evidence on the same held-out and validation episodes as the two
+preceding subsections. Every PPO run warm-starts from the one variant-Q
+policy, with seeds 0--2.
+
+As a control for the degraded warm starts above, that policy was trained for
+a further $1.5\times10^{6}$ steps on its own, unchanged task. At the learning
+rate used so far, $3\times10^{-4}$, the three seeds scored 93, 42, and 42 of
+100 at the end, with intermediate checkpoints as low as 6; the starting
+policy scores 100. At $3\times10^{-5}$, the only lower value tried and chosen
+beforehand, all twelve scored checkpoints lay between 98 and 100. An optional
+penalty on speed above an envelope near the dock (variant W) did not prevent
+the degradation at $3\times10^{-4}$ (final 100, 6, and 54) and did not make
+the traced policies arrive slowly ($0.82$--$1.00\,\mathrm{m/s}$), so it does
+not test whether a slow arrival would help.
+
+With $3\times10^{-5}$ on variant S, the three final checkpoints succeeded on
+91, 81, and 88 of the 100 validation episodes and all twelve scored
+checkpoints lay between 78 and 91. The corresponding final checkpoints in
+Table~\ref{tab:hardtrain} were 58, 18, and 39; the starting policy scores 80
+and NMPC 95 on these episodes. The validation episodes had been used for
+selection before and the first test episodes are spent; a second test set
+is reported in the next subsection. With the same rate on variant U, every seed
+scored 0 of 100 at $5\times10^{5}$ steps and at the end, in every condition;
+training success fell from above 90\% to at most 2\% between about
+$1.6\times10^{5}$ and $4\times10^{5}$ steps in all three seeds. The cause is
+not diagnosed.
+
+The trailer-length sweep was repeated on the same resolved episodes with the
+NMPC and LQR models set to the plant's length. NMPC then succeeded on 93, 95,
+99, and 97 of 100 at 7, 8, 10, and $11\,\mathrm{m}$, against 91, 100, 99, and
+96 for the PPO policy (discordant episodes 5/3, 0/5, 0/0, and 2/1), and LQR
+on 52, 56, 49, and 46. The earlier difference between NMPC and PPO under a
+changed trailer length is therefore attributable to NMPC's wrong model
+length. The true length is an upper bound on what an online estimate could
+provide; no estimator was implemented.
+\subsection{Maneuver variant: policy selection and a second test set}
+
+Experiment \texttt{20261205-1837\_comparison\_maneuver-final-test} selected
+one PPO policy and ran it once on new test episodes; no training was done.
+Five candidates, all descended from the one variant-Q policy, were ranked by
+variant-S validation success, with ties broken by success on the held-out
+variant-P episodes and then in favor of a final checkpoint. The three
+low-rate final checkpoints of the preceding subsection scored 100, 100, and
+100 of 100 on the held-out variant-P episodes and the checkpoint selected in
+Table~\ref{tab:hardtest} scored 99. The low-rate seed-0 final checkpoint
+(validation 91) was selected; it tied with the earlier selection on
+validation and won the tie-break by one episode. The rule was written down
+after these scores were seen and before any test run, and the choice was
+recorded with checksums before the test.
+
+The second test set has twelve new variant-S layouts from the same generator
+and acceptance rule as the first, disjoint from every other scenario file,
+and a new episode seed. Every method replayed the same 100 resolved episodes
+(Table~\ref{tab:finaltest}). The selected policy and NMPC disagree on five
+episodes, two in favor of NMPC and three in favor of PPO, which is no
+evidence of a difference. The other two seeds of the selected policy's
+training arm scored 86 and 87, with NMPC ahead on the discordant episodes 7
+to 1 and 6 to 1, so the selected policy is not the typical outcome of that
+training recipe. The earlier selection scored 95; it lost the tie-break
+before the test and is reported for completeness. Successful PPO runs took
+$73\,\mathrm{s}$ on average against $116\,\mathrm{s}$ for NMPC, a difference
+that on the easier layouts was removed by raising the NMPC cruise fraction;
+no matched-speed run was made here. On the variant-P layouts with new start
+poses, NMPC succeeded on 99 of 100 episodes, the selected policy on 100, and
+LQR on 57; those layouts were used throughout development. This test set is
+now spent, the intervals are about six points wide on each side, and all PPO
+candidates share one starting policy.
+
+\begin{table}[ht]
+  \centering
+  \caption{Second variant-S test set: successes of 100, run once, with Wilson $95\,\%$ intervals.}
+  \label{tab:finaltest}
+  \begin{tabular}{p{0.46\columnwidth}cc}
+    \toprule
+    Method & Successes & Interval (\%) \
+    \midrule
+    NMPC & 92 & 85.0--95.9 \
+    PPO, selected & 93 & 86.3--96.6 \
+    PPO, earlier selection & 95 & 88.8--97.9 \
+    PPO, low-rate seeds 1, 2 & 86, 87 & \
+    PPO, variant Q, not retrained & 82 & 73.3--88.3 \
+    LQR & 30 & 21.9--39.6 \
+    \bottomrule
+  \end{tabular}
+\end{table}

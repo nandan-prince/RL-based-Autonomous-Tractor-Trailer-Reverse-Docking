@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import csv
 import sys
+from math import hypot, radians
 from pathlib import Path
 from statistics import mean
 
@@ -60,6 +61,9 @@ def main() -> None:
         "mean_straight_approach_error_m",
         "straight_drifted_gt_0_5_m",
         "straight_recovered_to_0_3_m",
+        "closest_aligned_dock_distance_m",
+        "final_dock_distance_m",
+        "final_dock_heading_error_rad",
     )
     stream = (
         args.output.open("x", encoding="utf-8", newline="")
@@ -91,11 +95,27 @@ def main() -> None:
                 errors = []
                 approach_errors = []
                 drifted = recovered = False
+                closest_aligned = None
                 while True:
                     observation, _, ended, truncated, info = env.step(
                         policy(observation)
                     )
                     tracking = env.task_env.tracking
+                    dock_distance = hypot(
+                        info["docking_error_longitudinal"],
+                        info["docking_error_lateral"],
+                    )
+                    dock_heading = abs(info["docking_error_yaw"])
+                    if (
+                        dock_heading <= radians(15)
+                        and abs(env.state.articulation_angle) <= radians(20)
+                        and not (info["collision"] or info["out_of_bounds"])
+                    ):
+                        closest_aligned = (
+                            dock_distance
+                            if closest_aligned is None
+                            else min(closest_aligned, dock_distance)
+                        )
                     error = abs(tracking.lateral_error)
                     coverage = min(
                         max((route.length - tracking.progress) / arc_length, 0.0), 1.0
@@ -130,6 +150,9 @@ def main() -> None:
                         ),
                         "straight_drifted_gt_0_5_m": drifted,
                         "straight_recovered_to_0_3_m": recovered,
+                        "closest_aligned_dock_distance_m": closest_aligned,
+                        "final_dock_distance_m": dock_distance,
+                        "final_dock_heading_error_rad": dock_heading,
                     }
                 )
                 stream.flush()

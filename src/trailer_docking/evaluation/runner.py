@@ -125,7 +125,10 @@ def run_episode(
             step_index=environment.episode_steps,
         )
         started = perf_counter()
-        action = validate_controller_action(controller.act(context))
+        action = validate_controller_action(
+            controller.act(context),
+            int(np.prod(environment.action_space.shape or (1,))),
+        )
         compute_seconds += perf_counter() - started
         observation, reward, terminated, truncated, info = environment.step(action)
         total_reward += reward
@@ -191,9 +194,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         raise SystemExit("--frame-stride must be positive")
     vehicle_path, dock_path, task_path = SCENARIOS[args.scenario]
     render_mode: Literal["human", "rgb_array"] | None = (
-        "rgb_array" if args.record is not None else (
-        None if args.no_render else "human"
-        )
+        "rgb_array"
+        if args.record is not None
+        else (None if args.no_render else "human")
     )
     environment = TrailerDockingEnv(
         vehicle_path=vehicle_path,
@@ -203,8 +206,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         render_mode=render_mode,
     )
     start_x = (
-        environment.dock.geometry.interior_depth
-        + environment.settings.start_standoff
+        environment.dock.geometry.interior_depth + environment.settings.start_standoff
     )
     path: ReferencePath = straight_reference(
         environment.dock.geometry.target_position,

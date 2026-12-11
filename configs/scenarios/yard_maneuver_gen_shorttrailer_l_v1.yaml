@@ -1,0 +1,115 @@
+# Zero-shot generalization test, task variant L: held-out obstacle layouts with
+# trailer hitch-to-axle 7.5 m instead of 9.0 m. Evaluation only; never train on this file.
+name: yard-maneuver-gen-shorttrailer-l-v1
+vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+dock_path: configs/environments/service_center_dock_v1.yaml
+task_path: configs/environments/service_center_maneuver_l_v1.yaml
+overrides:
+  trailer_variant: null
+  dock_interior_width: null
+  dock_interior_depth: null
+  tractor_wheelbase: null
+  tractor_body_width: null
+  trailer_hitch_to_axle: 7.5
+  trailer_rear_overhang: null
+  trailer_body_width: null
+  steering_angle_max: null
+  steering_rate_max: null
+  reverse_speed: null
+  path_lateral_weight: null
+  path_heading_weight: null
+  reward_progress: null
+  reward_time: null
+  reward_lateral_improvement: null
+  reward_lateral_deviation_multiplier: null
+  reward_heading_improvement: null
+  reward_articulation: null
+  reward_steering_rate: null
+  reward_success: null
+  reward_collision: null
+  reward_jackknife: null
+  reward_out_of_bounds: null
+  tractor_chassis_mass: null
+  trailer_body_mass: null
+  ground_friction: null
+start:
+  standoff:
+  - 12.0
+  - 25.0
+  lateral:
+  - -6.0
+  - 6.0
+  trailer_yaw:
+  - -0.3
+  - 0.3
+  articulation:
+  - -0.05
+  - 0.05
+randomization:
+  trailer_hitch_to_axle: null
+  observation_noise_std: 0.0
+  reference_planners: null
+planner: hybrid_astar
+obstacles: []
+action_mode: maneuver
+obstacle_layouts:
+- - x: 7.75
+    y: 10.0
+    length: 14.0
+    width: 2.6
+    yaw: 0.0
+    height: 4.0
+  - x: 23.0
+    y: -7.0
+    length: 6.0
+    width: 2.5
+    yaw: 0.2
+    height: 3.0
+- - x: 7.75
+    y: -10.0
+    length: 14.0
+    width: 2.6
+    yaw: 0.0
+    height: 4.0
+  - x: 26.0
+    y: 6.5
+    length: 1.5
+    width: 1.5
+    yaw: 0.0
+    height: 2.0
+  - x: 21.0
+    y: 9.0
+    length: 1.5
+    width: 1.5
+    yaw: 0.0
+    height: 2.0
+- - x: 24.0
+    y: 8.5
+    length: 2.4
+    width: 1.2
+    yaw: -0.5
+    height: 2.0
+  - x: 24.0
+    y: -8.5
+    length: 2.4
+    width: 1.2
+    yaw: 0.5
+    height: 2.0
+- - x: 20.0
+    y: 20.0
+    length: 14.0
+    width: 2.6
+    yaw: 0.0
+    height: 4.0
+  - x: 20.0
+    y: -20.0
+    length: 14.0
+    width: 2.6
+    yaw: 0.0
+    height: 4.0
+  - x: 28.0
+    y: 6.0
+    length: 1.5
+    width: 1.5
+    yaw: 0.0
+    height: 2.0

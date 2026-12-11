@@ -1,0 +1,40 @@
+experiment_id: 20261208-1410_comparison_maneuver-feature-ladder
+kind: feature-ladder-comparison
+status: complete
+date: '2026-12-08'
+configuration_path: configs/experiments/20261208-1410_comparison_maneuver-feature-ladder.yaml
+backends: [2d]
+deterministic: true
+episodes_per_cell: 100
+episode_seeds: {pilot: 880000, validation: 890000, test: 900000}
+conditions:
+  open: yard_maneuver_heldout_p_v1 starts with all obstacles removed, step limit 1500
+  obst: yard_maneuver_heldout_p_v1 (24 obstacle layouts), step limit 1500
+  hard: yard_maneuver_test2_s_v1 (12 hard layouts, wide starts), step limit 2500
+controller_configuration: configs/controllers/maneuver_controllers_v1.yaml
+training:
+  runs: 12 (rungs b0, b0r, b1, b2; seeds 0, 1, 2), listed in training_runs.csv
+  settings: 2,000,000 steps, learning rate 3e-4, gamma 0.995, n_steps 2048, batch 256, entropy 0.0, step limit 1500
+  earlier_policies:
+    b3: results/20261204-1235_ppo_yardman8-q-s0-run-1-of-1 (2,000,000 steps, learning rate 3e-4)
+    b4: 20261205-1224_ppo_yardman13lr-s-s0 (b3 continued 2,000,000 steps at 3e-5; D-035)
+software: {python: 3.12.0, torch: 2.15.0+cpu, stable_baselines3: 2.9.2, casadi: 3.8.2, numpy: 2.5.4, gymnasium: 1.4.0}
+git:
+  commit: adc09dc75831af71ef933cee5814402324cdc58f
+  branch: chris/maneuver-obstacle-reward
+  dirty: true
+  note: >-
+    Uncommitted at run time: the four ladder scenario files and UI audit
+    changes (display callbacks for obstacles and routes, drawing, messages,
+    bundle titles). No plant, reward, observation, planner or controller code
+    differs from the commit. The UI changes were made in two rounds, one
+    before training and one between training and the test.
+files:
+  metrics.csv: per set, condition, rung and method, with Wilson 95 % intervals
+  paired_test.csv: discordant episode counts for selected pairs on the test set
+  training_runs.csv: the 12 training runs with validation scores and policy checksums
+  frozen_choice.txt: per-rung choices and checksums, written before the test
+  episodes_*.csv: per-episode records of test, validation and the two pilots
+large_artifacts:
+  checkpoints_and_run_manifests: runs/improve1/ladder/train (ignored, local)
+  shipped_bundles: models/ladder_*.dockpolicy.zip, models/yard_maneuver_ppo_selected.dockpolicy.zip

@@ -1,0 +1,1385 @@
+{
+ "episodes_per_split": 200,
+ "episode_seeds": {
+  "train": 400000,
+  "heldout": 500000
+ },
+ "methods": {
+  "nmpc-w600": {
+   "train": {
+    "episodes": 200,
+    "successes": 198,
+    "outcomes": {
+     "success": 198,
+     "time_limit": 2
+    },
+    "mean_abs_lateral_success": 0.0006542054571617056,
+    "mean_abs_yaw_success": 0.0005625268365599896,
+    "mean_time_success": 82.69696969696994,
+    "mean_max_articulation": 0.5044913088987887,
+    "mean_policy_ms": 27.970523081517047
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 195,
+    "outcomes": {
+     "success": 195,
+     "collision": 1,
+     "time_limit": 4
+    },
+    "mean_abs_lateral_success": 0.0002515680972818018,
+    "mean_abs_yaw_success": 0.00023723688436130304,
+    "mean_time_success": 83.65846153846162,
+    "mean_max_articulation": 0.4782443896648791,
+    "mean_policy_ms": 26.833942964834915
+   }
+  },
+  "lqr": {
+   "train": {
+    "episodes": 200,
+    "successes": 101,
+    "outcomes": {
+     "success": 101,
+     "jackknife": 86,
+     "time_limit": 9,
+     "collision": 4
+    },
+    "mean_abs_lateral_success": 0.0005022161117517575,
+    "mean_abs_yaw_success": 0.0006841629333863634,
+    "mean_time_success": 79.8079207920799,
+    "mean_max_articulation": 0.7194710148547265,
+    "mean_policy_ms": 0.054194424431740974
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 97,
+    "outcomes": {
+     "time_limit": 8,
+     "jackknife": 87,
+     "success": 97,
+     "collision": 8
+    },
+    "mean_abs_lateral_success": 0.002020967402663588,
+    "mean_abs_yaw_success": 0.000806912575578539,
+    "mean_time_success": 81.99793814433018,
+    "mean_max_articulation": 0.7292156671063927,
+    "mean_policy_ms": 0.05415990161044752
+   }
+  },
+  "nmpc-w2": {
+   "train": {
+    "episodes": 200,
+    "successes": 159,
+    "outcomes": {
+     "success": 159,
+     "time_limit": 41
+    },
+    "mean_abs_lateral_success": 0.00040687521336907264,
+    "mean_abs_yaw_success": 0.0003527913716293763,
+    "mean_time_success": 81.19056603773629,
+    "mean_max_articulation": 0.496965902155088,
+    "mean_policy_ms": 34.145499055775346
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 167,
+    "outcomes": {
+     "success": 167,
+     "time_limit": 33
+    },
+    "mean_abs_lateral_success": 7.808256524662645e-06,
+    "mean_abs_yaw_success": 8.601106665083492e-05,
+    "mean_time_success": 82.81437125748522,
+    "mean_max_articulation": 0.47932959757876664,
+    "mean_policy_ms": 30.439860286241085
+   }
+  },
+  "L-s0": {
+   "train": {
+    "episodes": 200,
+    "successes": 171,
+    "outcomes": {
+     "success": 171,
+     "time_limit": 27,
+     "collision": 2
+    },
+    "mean_abs_lateral_success": 0.07206103123887693,
+    "mean_abs_yaw_success": 0.007456662045606351,
+    "mean_time_success": 52.12923976608404,
+    "mean_max_articulation": 0.31123584444762037,
+    "mean_policy_ms": 0.2233525279663879
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 157,
+    "outcomes": {
+     "collision": 7,
+     "success": 157,
+     "time_limit": 36
+    },
+    "mean_abs_lateral_success": 0.08276995486228189,
+    "mean_abs_yaw_success": 0.01070428243112154,
+    "mean_time_success": 53.18343949044817,
+    "mean_max_articulation": 0.2991344905420468,
+    "mean_policy_ms": 0.22412429901794348
+   }
+  },
+  "L-s1": {
+   "train": {
+    "episodes": 200,
+    "successes": 176,
+    "outcomes": {
+     "success": 176,
+     "collision": 5,
+     "time_limit": 18,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": 0.05787028478653451,
+    "mean_abs_yaw_success": 0.008289800345026351,
+    "mean_time_success": 51.09488636363855,
+    "mean_max_articulation": 0.3647769863194243,
+    "mean_policy_ms": 0.22169321587994287
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 128,
+    "outcomes": {
+     "collision": 53,
+     "success": 128,
+     "time_limit": 16,
+     "jackknife": 3
+    },
+    "mean_abs_lateral_success": 0.04261747020157849,
+    "mean_abs_yaw_success": 0.01172315488007989,
+    "mean_time_success": 52.26171875000241,
+    "mean_max_articulation": 0.35886378223202803,
+    "mean_policy_ms": 0.2200080455515228
+   }
+  },
+  "L-s2": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 72,
+     "time_limit": 125,
+     "collision": 3
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.5255089355669421,
+    "mean_policy_ms": 0.2236075902857217
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "collision": 2,
+     "jackknife": 74,
+     "time_limit": 124
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.5283713228178606,
+    "mean_policy_ms": 0.2211910865370489
+   }
+  },
+  "L-s3": {
+   "train": {
+    "episodes": 200,
+    "successes": 104,
+    "outcomes": {
+     "success": 104,
+     "time_limit": 31,
+     "collision": 65
+    },
+    "mean_abs_lateral_success": 0.08833984394216313,
+    "mean_abs_yaw_success": 0.014167907389445336,
+    "mean_time_success": 54.19615384615596,
+    "mean_max_articulation": 0.42677248880828533,
+    "mean_policy_ms": 0.20602543000113654
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 93,
+    "outcomes": {
+     "collision": 75,
+     "success": 93,
+     "time_limit": 31,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": 0.07846304367301207,
+    "mean_abs_yaw_success": 0.012876075532263892,
+    "mean_time_success": 54.61827956989479,
+    "mean_max_articulation": 0.41729186243443833,
+    "mean_policy_ms": 0.20767451411485638
+   }
+  },
+  "L-s4": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 194,
+     "jackknife": 6
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.2482044146734126,
+    "mean_policy_ms": 0.2028238344244873
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 191,
+     "jackknife": 9
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.261176341407213,
+    "mean_policy_ms": 0.20328352854180987
+   }
+  },
+  "L-curr-s0": {
+   "train": {
+    "episodes": 200,
+    "successes": 51,
+    "outcomes": {
+     "success": 51,
+     "time_limit": 104,
+     "collision": 45
+    },
+    "mean_abs_lateral_success": 0.05765778386193101,
+    "mean_abs_yaw_success": 0.009518130770744817,
+    "mean_time_success": 36.954901960784525,
+    "mean_max_articulation": 0.24007543601737072,
+    "mean_policy_ms": 0.21182713602458236
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 30,
+    "outcomes": {
+     "collision": 66,
+     "success": 30,
+     "time_limit": 104
+    },
+    "mean_abs_lateral_success": 0.024747514397376377,
+    "mean_abs_yaw_success": 0.015201983643776496,
+    "mean_time_success": 36.576666666666824,
+    "mean_max_articulation": 0.24944042958477788,
+    "mean_policy_ms": 0.21858035942611986
+   }
+  },
+  "L-curr-s1": {
+   "train": {
+    "episodes": 200,
+    "successes": 153,
+    "outcomes": {
+     "success": 153,
+     "collision": 34,
+     "time_limit": 7,
+     "jackknife": 6
+    },
+    "mean_abs_lateral_success": 0.06740542989866082,
+    "mean_abs_yaw_success": 0.011047197630251327,
+    "mean_time_success": 52.42941176470811,
+    "mean_max_articulation": 0.46553158218272833,
+    "mean_policy_ms": 0.21878206437310635
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 166,
+    "outcomes": {
+     "collision": 13,
+     "success": 166,
+     "jackknife": 14,
+     "time_limit": 7
+    },
+    "mean_abs_lateral_success": 0.1028227547022537,
+    "mean_abs_yaw_success": 0.012311965017445642,
+    "mean_time_success": 52.50421686747213,
+    "mean_max_articulation": 0.500347472284943,
+    "mean_policy_ms": 0.2179720333413844
+   }
+  },
+  "L-curr-s2": {
+   "train": {
+    "episodes": 200,
+    "successes": 93,
+    "outcomes": {
+     "success": 93,
+     "time_limit": 94,
+     "jackknife": 9,
+     "collision": 4
+    },
+    "mean_abs_lateral_success": 0.05655967249935606,
+    "mean_abs_yaw_success": 0.007288048483133863,
+    "mean_time_success": 45.901075268818516,
+    "mean_max_articulation": 0.34764945500583666,
+    "mean_policy_ms": 0.21949702620635958
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 93,
+    "outcomes": {
+     "time_limit": 94,
+     "success": 93,
+     "collision": 9,
+     "jackknife": 4
+    },
+    "mean_abs_lateral_success": 0.08934481401942983,
+    "mean_abs_yaw_success": 0.012976189682906996,
+    "mean_time_success": 46.82258064516271,
+    "mean_max_articulation": 0.345313960716653,
+    "mean_policy_ms": 0.2114172677975127
+   }
+  },
+  "P-s0": {
+   "train": {
+    "episodes": 200,
+    "successes": 190,
+    "outcomes": {
+     "success": 190,
+     "time_limit": 8,
+     "jackknife": 1,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.08355465427848346,
+    "mean_abs_yaw_success": 0.013871383656117097,
+    "mean_time_success": 52.0857894736865,
+    "mean_max_articulation": 0.3442142329928772,
+    "mean_policy_ms": 0.20245778771259965
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 186,
+    "outcomes": {
+     "success": 186,
+     "time_limit": 11,
+     "collision": 1,
+     "jackknife": 2
+    },
+    "mean_abs_lateral_success": 0.08482772324714452,
+    "mean_abs_yaw_success": 0.014159633690385393,
+    "mean_time_success": 52.62956989247548,
+    "mean_max_articulation": 0.33462834990062634,
+    "mean_policy_ms": 0.19756399370442032
+   }
+  },
+  "P-s1": {
+   "train": {
+    "episodes": 200,
+    "successes": 100,
+    "outcomes": {
+     "collision": 90,
+     "success": 100,
+     "time_limit": 10
+    },
+    "mean_abs_lateral_success": 0.10274563371776478,
+    "mean_abs_yaw_success": 0.020963657816691638,
+    "mean_time_success": 58.170000000002986,
+    "mean_max_articulation": 0.394665479680375,
+    "mean_policy_ms": 0.19438222873333996
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 96,
+    "outcomes": {
+     "collision": 88,
+     "success": 96,
+     "time_limit": 13,
+     "jackknife": 3
+    },
+    "mean_abs_lateral_success": 0.10568202678735439,
+    "mean_abs_yaw_success": 0.022756765324338412,
+    "mean_time_success": 55.92291666666939,
+    "mean_max_articulation": 0.3968145634318189,
+    "mean_policy_ms": 0.19169649328241803
+   }
+  },
+  "P-s2": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 171,
+     "jackknife": 16,
+     "collision": 13
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.24048129616212977,
+    "mean_policy_ms": 0.19798432568074772
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 179,
+     "jackknife": 10,
+     "collision": 11
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.2253235459195878,
+    "mean_policy_ms": 0.20088660052049512
+   }
+  },
+  "P-curr-s1": {
+   "train": {
+    "episodes": 200,
+    "successes": 197,
+    "outcomes": {
+     "success": 197,
+     "jackknife": 2,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 0.03928712264540855,
+    "mean_abs_yaw_success": 0.017243876456254425,
+    "mean_time_success": 54.811675126905904,
+    "mean_max_articulation": 0.3545450388880015,
+    "mean_policy_ms": 0.1997208848546711
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 196,
+    "outcomes": {
+     "success": 196,
+     "time_limit": 1,
+     "jackknife": 3
+    },
+    "mean_abs_lateral_success": 0.03973203938438254,
+    "mean_abs_yaw_success": 0.016737920927907133,
+    "mean_time_success": 55.504591836737085,
+    "mean_max_articulation": 0.3525262536564274,
+    "mean_policy_ms": 0.20052298389249856
+   }
+  },
+  "P-curr-s2": {
+   "train": {
+    "episodes": 200,
+    "successes": 155,
+    "outcomes": {
+     "success": 155,
+     "time_limit": 40,
+     "jackknife": 5
+    },
+    "mean_abs_lateral_success": 0.06415420003890973,
+    "mean_abs_yaw_success": 0.016590279392099293,
+    "mean_time_success": 49.844516129034346,
+    "mean_max_articulation": 0.352320614641199,
+    "mean_policy_ms": 0.19660408335484525
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 146,
+    "outcomes": {
+     "collision": 1,
+     "success": 146,
+     "time_limit": 50,
+     "jackknife": 3
+    },
+    "mean_abs_lateral_success": 0.0637975530898739,
+    "mean_abs_yaw_success": 0.01657805960928883,
+    "mean_time_success": 50.16986301370074,
+    "mean_max_articulation": 0.34759743235219553,
+    "mean_policy_ms": 0.1946418295476037
+   }
+  },
+  "N-s0": {
+   "train": {
+    "episodes": 200,
+    "successes": 142,
+    "outcomes": {
+     "success": 142,
+     "collision": 50,
+     "time_limit": 5,
+     "jackknife": 3
+    },
+    "mean_abs_lateral_success": 0.09044841124625123,
+    "mean_abs_yaw_success": 0.01766990261250286,
+    "mean_time_success": 57.02183098591761,
+    "mean_max_articulation": 0.39675577480539553,
+    "mean_policy_ms": 0.20704668179965455
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 113,
+    "outcomes": {
+     "time_limit": 22,
+     "success": 113,
+     "collision": 62,
+     "jackknife": 3
+    },
+    "mean_abs_lateral_success": 0.09795492698288948,
+    "mean_abs_yaw_success": 0.011690665388512551,
+    "mean_time_success": 56.53716814159509,
+    "mean_max_articulation": 0.3798195157990794,
+    "mean_policy_ms": 0.21092832170644557
+   }
+  },
+  "N-s1": {
+   "train": {
+    "episodes": 200,
+    "successes": 196,
+    "outcomes": {
+     "success": 196,
+     "time_limit": 4
+    },
+    "mean_abs_lateral_success": 0.08830823952593525,
+    "mean_abs_yaw_success": 0.009609479422381143,
+    "mean_time_success": 52.385204081634946,
+    "mean_max_articulation": 0.31383544242945627,
+    "mean_policy_ms": 0.20817343989683657
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 197,
+    "outcomes": {
+     "success": 197,
+     "time_limit": 3
+    },
+    "mean_abs_lateral_success": 0.09378640255973335,
+    "mean_abs_yaw_success": 0.014022702159588438,
+    "mean_time_success": 53.252791878174975,
+    "mean_max_articulation": 0.3132437230368404,
+    "mean_policy_ms": 0.20973145950509203
+   }
+  },
+  "N-s2": {
+   "train": {
+    "episodes": 200,
+    "successes": 146,
+    "outcomes": {
+     "success": 146,
+     "time_limit": 54
+    },
+    "mean_abs_lateral_success": 0.11073324997330838,
+    "mean_abs_yaw_success": 0.006165507830038745,
+    "mean_time_success": 49.81095890411151,
+    "mean_max_articulation": 0.31567381732013233,
+    "mean_policy_ms": 0.20794625599808483
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 132,
+    "outcomes": {
+     "collision": 5,
+     "success": 132,
+     "time_limit": 63
+    },
+    "mean_abs_lateral_success": 0.09614473457258553,
+    "mean_abs_yaw_success": 0.008625680286570769,
+    "mean_time_success": 50.08560606060806,
+    "mean_max_articulation": 0.32423221070007263,
+    "mean_policy_ms": 0.20960909044420709
+   }
+  },
+  "N-s3": {
+   "train": {
+    "episodes": 200,
+    "successes": 130,
+    "outcomes": {
+     "success": 130,
+     "collision": 64,
+     "time_limit": 6
+    },
+    "mean_abs_lateral_success": 0.1340757247189205,
+    "mean_abs_yaw_success": 0.010866313943340932,
+    "mean_time_success": 53.55230769231008,
+    "mean_max_articulation": 0.3596386803348054,
+    "mean_policy_ms": 0.21556354949254966
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 93,
+    "outcomes": {
+     "collision": 85,
+     "success": 93,
+     "time_limit": 21,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": 0.08638366683117325,
+    "mean_abs_yaw_success": 0.014071240020172519,
+    "mean_time_success": 54.550537634410986,
+    "mean_max_articulation": 0.36846977067224024,
+    "mean_policy_ms": 0.21674659222698078
+   }
+  },
+  "N-s4": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 80,
+     "time_limit": 120
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.6422092274318421,
+    "mean_policy_ms": 0.21478629707297142
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 80,
+     "time_limit": 119,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.6255060351200391,
+    "mean_policy_ms": 0.21726292018957355
+   }
+  },
+  "N-s5": {
+   "train": {
+    "episodes": 200,
+    "successes": 177,
+    "outcomes": {
+     "success": 177,
+     "time_limit": 22,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": 0.07736745738347585,
+    "mean_abs_yaw_success": 0.014513830872861885,
+    "mean_time_success": 52.116949152544606,
+    "mean_max_articulation": 0.36058375611128596,
+    "mean_policy_ms": 0.20379787103867966
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 179,
+    "outcomes": {
+     "success": 179,
+     "time_limit": 18,
+     "jackknife": 3
+    },
+    "mean_abs_lateral_success": 0.08094979489531845,
+    "mean_abs_yaw_success": 0.022898758639830343,
+    "mean_time_success": 52.427932960896214,
+    "mean_max_articulation": 0.36517403927496866,
+    "mean_policy_ms": 0.21869446693429534
+   }
+  },
+  "N-s6": {
+   "train": {
+    "episodes": 200,
+    "successes": 2,
+    "outcomes": {
+     "collision": 34,
+     "time_limit": 164,
+     "success": 2
+    },
+    "mean_abs_lateral_success": 0.10302353064175584,
+    "mean_abs_yaw_success": 0.007842355127445352,
+    "mean_time_success": 120.04999999999627,
+    "mean_max_articulation": 0.28159348870426887,
+    "mean_policy_ms": 0.21305165960672554
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 2,
+    "outcomes": {
+     "time_limit": 171,
+     "collision": 26,
+     "success": 2,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": 0.1711501643252336,
+    "mean_abs_yaw_success": 0.015175485869228986,
+    "mean_time_success": 96.6999999999979,
+    "mean_max_articulation": 0.32075871748823176,
+    "mean_policy_ms": 0.21444273762468338
+   }
+  },
+  "N-s7": {
+   "train": {
+    "episodes": 200,
+    "successes": 137,
+    "outcomes": {
+     "success": 137,
+     "collision": 55,
+     "time_limit": 8
+    },
+    "mean_abs_lateral_success": 0.12258276767165772,
+    "mean_abs_yaw_success": 0.015600786713557782,
+    "mean_time_success": 53.45912408759326,
+    "mean_max_articulation": 0.37410604790510404,
+    "mean_policy_ms": 0.21233914271080917
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 124,
+    "outcomes": {
+     "collision": 62,
+     "success": 124,
+     "time_limit": 11,
+     "jackknife": 3
+    },
+    "mean_abs_lateral_success": 0.0727822816393759,
+    "mean_abs_yaw_success": 0.013779498766056953,
+    "mean_time_success": 54.0798387096797,
+    "mean_max_articulation": 0.3612679413865832,
+    "mean_policy_ms": 0.21266344621579017
+   }
+  },
+  "N-curr-s1": {
+   "train": {
+    "episodes": 200,
+    "successes": 160,
+    "outcomes": {
+     "success": 160,
+     "time_limit": 18,
+     "collision": 20,
+     "jackknife": 2
+    },
+    "mean_abs_lateral_success": 0.04600778664753365,
+    "mean_abs_yaw_success": 0.008146760335405326,
+    "mean_time_success": 55.64812500000178,
+    "mean_max_articulation": 0.4005764652189243,
+    "mean_policy_ms": 0.21384546461346823
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 168,
+    "outcomes": {
+     "collision": 6,
+     "success": 168,
+     "time_limit": 21,
+     "jackknife": 5
+    },
+    "mean_abs_lateral_success": 0.034699196496538395,
+    "mean_abs_yaw_success": 0.011837631804142358,
+    "mean_time_success": 53.94166666666863,
+    "mean_max_articulation": 0.38126105731254695,
+    "mean_policy_ms": 0.21631149476604483
+   }
+  },
+  "N-curr-s2": {
+   "train": {
+    "episodes": 200,
+    "successes": 152,
+    "outcomes": {
+     "success": 152,
+     "time_limit": 48
+    },
+    "mean_abs_lateral_success": 0.07400208211173889,
+    "mean_abs_yaw_success": 0.0069100125320446255,
+    "mean_time_success": 50.05000000000206,
+    "mean_max_articulation": 0.31384718708661347,
+    "mean_policy_ms": 0.21056988776126392
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 149,
+    "outcomes": {
+     "time_limit": 51,
+     "success": 149
+    },
+    "mean_abs_lateral_success": 0.08665478934169915,
+    "mean_abs_yaw_success": 0.01558949997042306,
+    "mean_time_success": 49.98255033557252,
+    "mean_max_articulation": 0.29086177994278795,
+    "mean_policy_ms": 0.20862578020578773
+   }
+  },
+  "Q-s0": {
+   "train": {
+    "episodes": 200,
+    "successes": 197,
+    "outcomes": {
+     "success": 197,
+     "time_limit": 3
+    },
+    "mean_abs_lateral_success": 0.062095175980396294,
+    "mean_abs_yaw_success": 0.008516501377335544,
+    "mean_time_success": 52.572588832489636,
+    "mean_max_articulation": 0.32950039048352936,
+    "mean_policy_ms": 0.1866024823484941
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 197,
+    "outcomes": {
+     "success": 197,
+     "time_limit": 3
+    },
+    "mean_abs_lateral_success": 0.060595320415682524,
+    "mean_abs_yaw_success": 0.00840457028203641,
+    "mean_time_success": 53.308629441626806,
+    "mean_max_articulation": 0.31274874013644316,
+    "mean_policy_ms": 0.18658648502175942
+   }
+  },
+  "Q-s1": {
+   "train": {
+    "episodes": 200,
+    "successes": 146,
+    "outcomes": {
+     "success": 146,
+     "collision": 17,
+     "jackknife": 20,
+     "time_limit": 17
+    },
+    "mean_abs_lateral_success": 0.04992593613961094,
+    "mean_abs_yaw_success": 0.01243195798890324,
+    "mean_time_success": 49.9787671232896,
+    "mean_max_articulation": 0.43938521725212104,
+    "mean_policy_ms": 0.18667845460790666
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 151,
+    "outcomes": {
+     "success": 151,
+     "collision": 9,
+     "jackknife": 19,
+     "time_limit": 21
+    },
+    "mean_abs_lateral_success": 0.050926371957582026,
+    "mean_abs_yaw_success": 0.012841020894819134,
+    "mean_time_success": 51.05894039735311,
+    "mean_max_articulation": 0.42196621873732537,
+    "mean_policy_ms": 0.18614053930973498
+   }
+  },
+  "Q-s2": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 73,
+     "time_limit": 124,
+     "collision": 3
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.49050111362616894,
+    "mean_policy_ms": 0.18531413723959628
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 71,
+     "time_limit": 123,
+     "collision": 6
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.49136835429170517,
+    "mean_policy_ms": 0.18773896841792304
+   }
+  },
+  "R-s0": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 107,
+     "time_limit": 93
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.6071008888447765,
+    "mean_policy_ms": 0.19354244555299777
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 102,
+     "time_limit": 98
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.5792015175022801,
+    "mean_policy_ms": 0.19202023018822487
+   }
+  },
+  "R-s1": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 191,
+     "jackknife": 9
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.16974513521590068,
+    "mean_policy_ms": 0.18849525459535915
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 189,
+     "jackknife": 11
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.17391907916110777,
+    "mean_policy_ms": 0.19094335046346697
+   }
+  },
+  "R-s2": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 103,
+     "time_limit": 95,
+     "collision": 2
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.6001731823220195,
+    "mean_policy_ms": 0.19042995627543938
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 95,
+     "time_limit": 103,
+     "collision": 2
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.5555356094071502,
+    "mean_policy_ms": 0.19069963230290046
+   }
+  },
+  "R-s3": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 93,
+     "jackknife": 107
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.7116391390329053,
+    "mean_policy_ms": 0.19153133546448384
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 91,
+     "jackknife": 109
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.7020788946880911,
+    "mean_policy_ms": 0.19189363066783688
+   }
+  },
+  "R-s4": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 199,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.40332347003613955,
+    "mean_policy_ms": 0.18983260571665464
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 199,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.3950425669729505,
+    "mean_policy_ms": 0.18990689303534972
+   }
+  },
+  "N-ent-s4": {
+   "train": {
+    "episodes": 200,
+    "successes": 193,
+    "outcomes": {
+     "success": 193,
+     "time_limit": 7
+    },
+    "mean_abs_lateral_success": 0.0771064166313595,
+    "mean_abs_yaw_success": 0.003804774631052191,
+    "mean_time_success": 52.038341968914224,
+    "mean_max_articulation": 0.35009106296976716,
+    "mean_policy_ms": 0.20478966542076663
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 194,
+    "outcomes": {
+     "success": 194,
+     "time_limit": 5,
+     "jackknife": 1
+    },
+    "mean_abs_lateral_success": 0.08617567732559561,
+    "mean_abs_yaw_success": 0.004965546519032485,
+    "mean_time_success": 53.10670103093024,
+    "mean_max_articulation": 0.34617221396012243,
+    "mean_policy_ms": 0.20507808629049504
+   }
+  },
+  "N-ent-s6": {
+   "train": {
+    "episodes": 200,
+    "successes": 183,
+    "outcomes": {
+     "success": 183,
+     "collision": 9,
+     "time_limit": 8
+    },
+    "mean_abs_lateral_success": 0.09330772830708335,
+    "mean_abs_yaw_success": 0.01621603660088947,
+    "mean_time_success": 52.40000000000228,
+    "mean_max_articulation": 0.3503134618989164,
+    "mean_policy_ms": 0.20437710501275952
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 166,
+    "outcomes": {
+     "success": 166,
+     "collision": 27,
+     "time_limit": 7
+    },
+    "mean_abs_lateral_success": 0.1017914542852845,
+    "mean_abs_yaw_success": 0.01612338258039239,
+    "mean_time_success": 52.7265060240987,
+    "mean_max_articulation": 0.3423418313633232,
+    "mean_policy_ms": 0.21300092730140485
+   }
+  },
+  "N-ent-s0": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 200
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.3885679391933701,
+    "mean_policy_ms": 0.12411745312992674
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 200
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.37845286413555007,
+    "mean_policy_ms": 0.12431697096213254
+   }
+  },
+  "N-ent-s1": {
+   "train": {
+    "episodes": 200,
+    "successes": 179,
+    "outcomes": {
+     "success": 179,
+     "time_limit": 21
+    },
+    "mean_abs_lateral_success": 0.11522467361312445,
+    "mean_abs_yaw_success": 0.005746489471608067,
+    "mean_time_success": 52.51564245810277,
+    "mean_max_articulation": 0.2884541429357139,
+    "mean_policy_ms": 0.12267274275573035
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 170,
+    "outcomes": {
+     "collision": 2,
+     "success": 170,
+     "time_limit": 28
+    },
+    "mean_abs_lateral_success": 0.08836942376649688,
+    "mean_abs_yaw_success": 0.008108403351399628,
+    "mean_time_success": 53.30176470588468,
+    "mean_max_articulation": 0.27475427912807,
+    "mean_policy_ms": 0.1234748548010533
+   }
+  },
+  "N-ent-s2": {
+   "train": {
+    "episodes": 200,
+    "successes": 186,
+    "outcomes": {
+     "success": 186,
+     "time_limit": 12,
+     "jackknife": 2
+    },
+    "mean_abs_lateral_success": 0.07131345739755343,
+    "mean_abs_yaw_success": 0.007496015487662375,
+    "mean_time_success": 52.18010752688394,
+    "mean_max_articulation": 0.35223472044664556,
+    "mean_policy_ms": 0.12246210391606199
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 188,
+    "outcomes": {
+     "success": 188,
+     "time_limit": 10,
+     "jackknife": 2
+    },
+    "mean_abs_lateral_success": 0.111990202050617,
+    "mean_abs_yaw_success": 0.004564384283554783,
+    "mean_time_success": 52.802659574470425,
+    "mean_max_articulation": 0.34547975935976494,
+    "mean_policy_ms": 0.12426498459257035
+   }
+  },
+  "N-ent-s3": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 70,
+     "time_limit": 122,
+     "collision": 8
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.6223203665166589,
+    "mean_policy_ms": 0.12147657017728582
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "collision": 6,
+     "jackknife": 68,
+     "time_limit": 126
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.6096081080538416,
+    "mean_policy_ms": 0.12335726930915936
+   }
+  },
+  "N-ent-s5": {
+   "train": {
+    "episodes": 200,
+    "successes": 161,
+    "outcomes": {
+     "success": 161,
+     "time_limit": 32,
+     "collision": 4,
+     "jackknife": 3
+    },
+    "mean_abs_lateral_success": 0.040398010416261974,
+    "mean_abs_yaw_success": 0.014053116689793782,
+    "mean_time_success": 50.90248447205176,
+    "mean_max_articulation": 0.3808608464528219,
+    "mean_policy_ms": 0.12172733043750718
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 154,
+    "outcomes": {
+     "success": 154,
+     "time_limit": 34,
+     "collision": 8,
+     "jackknife": 4
+    },
+    "mean_abs_lateral_success": 0.03826960639488744,
+    "mean_abs_yaw_success": 0.013850123238072266,
+    "mean_time_success": 51.36818181818397,
+    "mean_max_articulation": 0.36304302428322144,
+    "mean_policy_ms": 0.12250958780465934
+   }
+  },
+  "Q-ent-s0": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 131,
+     "jackknife": 67,
+     "collision": 2
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.4405039661746709,
+    "mean_policy_ms": 0.12583666470601418
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 133,
+     "jackknife": 64,
+     "collision": 3
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.42218545530617063,
+    "mean_policy_ms": 0.11545103675151128
+   }
+  },
+  "Q-ent-s1": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 162,
+     "jackknife": 30,
+     "collision": 8
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.33750246717920135,
+    "mean_policy_ms": 0.1078639238162737
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 149,
+     "jackknife": 41,
+     "collision": 10
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.374001771452015,
+    "mean_policy_ms": 0.10734713834370656
+   }
+  },
+  "Q-ent-s2": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 73,
+     "time_limit": 124,
+     "collision": 3
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.49575993058771334,
+    "mean_policy_ms": 0.10765841639716701
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "jackknife": 67,
+     "time_limit": 125,
+     "collision": 8
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.48503765637296026,
+    "mean_policy_ms": 0.10653470053816617
+   }
+  },
+  "Q-ent-s3": {
+   "train": {
+    "episodes": 200,
+    "successes": 198,
+    "outcomes": {
+     "success": 198,
+     "jackknife": 1,
+     "time_limit": 1
+    },
+    "mean_abs_lateral_success": 0.025453302819773094,
+    "mean_abs_yaw_success": 0.01674571794350952,
+    "mean_time_success": 54.0045454545478,
+    "mean_max_articulation": 0.2775042370041781,
+    "mean_policy_ms": 0.10737012330552244
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 197,
+    "outcomes": {
+     "success": 197,
+     "jackknife": 1,
+     "time_limit": 2
+    },
+    "mean_abs_lateral_success": 0.026051996833393355,
+    "mean_abs_yaw_success": 0.015839528225623192,
+    "mean_time_success": 54.706091370560806,
+    "mean_max_articulation": 0.27250185048191633,
+    "mean_policy_ms": 0.1063626176150469
+   }
+  },
+  "Q-ent-s4": {
+   "train": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 186,
+     "jackknife": 14
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.3831215650779775,
+    "mean_policy_ms": 0.10720259404207975
+   },
+   "heldout": {
+    "episodes": 200,
+    "successes": 0,
+    "outcomes": {
+     "time_limit": 190,
+     "jackknife": 9,
+     "collision": 1
+    },
+    "mean_abs_lateral_success": null,
+    "mean_abs_yaw_success": null,
+    "mean_time_success": null,
+    "mean_max_articulation": 0.3163567593628992,
+    "mean_policy_ms": 0.10667036015395148
+   }
+  }
+ }
+}

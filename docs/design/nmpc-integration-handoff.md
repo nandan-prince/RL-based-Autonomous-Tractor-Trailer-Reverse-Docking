@@ -308,6 +308,36 @@ offset starts. A working NMPC should do no worse than it anywhere.
   geometric or LQR tracker. It plugs into the same hook; say so in the
   decision log and the paper rather than labelling it NMPC.
 
+## Directed routes and the maneuver variant (added 2026-12-03)
+
+Nothing in the fixed-reverse contract above changed. Three additions are
+relevant only if NMPC is extended beyond it:
+
+- `ReferencePath.directions` is empty for every existing planner. The new
+  `hybrid_astar` planner fills it with one driving direction per segment
+  (`-1` reverse, `+1` forward). `PathSample.direction`,
+  `ReferencePath.cusp_progresses`, and `TrackingState.direction` /
+  `.distance_to_cusp` expose it. On a forward segment the nominal heading is
+  opposite to the polyline tangent.
+- `plan_reference(name, vehicle, dock, state, obstacles, *, limits=None,
+  bounds=None)` gained two optional keyword arguments used only by
+  `hybrid_astar`. Existing calls are unaffected.
+- Scenarios with `action_mode: maneuver` expect two actions (steering rate,
+  target speed). `make_docking_controller(env)` now returns
+  `ManeuverNMPCController` for such a scenario and the unchanged
+  `BasicNMPCController` for every other one; the hook name, signature, and the
+  fixed-speed controller's behaviour are untouched. The LQR hook does the
+  same with `ManeuverLQRController`. Both were added by Chris's side at the
+  user's direction on 2026-12-03 (decision D-029); please review them, since
+  NMPC is otherwise owned on Nandan's side.
+- The maneuver NMPC adds speed as a sixth state and longitudinal acceleration
+  as a second input, bounded by the vehicle's speed and acceleration limits,
+  follows the current leg of the directed route, and uses the shared
+  `NMPCConfiguration`. Its versioned settings are
+  `configs/controllers/maneuver_controllers_v1.yaml` (baseline weights, 80-step
+  horizon); the CLI and campaign pick that file automatically for maneuver
+  scenarios when `--controller-config` is not given.
+
 ## Open points to settle together
 
 - Numerical-failure handling: what the controller returns when IPOPT does not
@@ -315,3 +345,12 @@ offset starts. A working NMPC should do no worse than it anywhere.
 - Whether NMPC uses the task's polyline reference directly or smooths it.
 - The 3D backend's event parity with 2D has not been validated, so 3D numbers
   for either controller are engineering checks until it is.
+
+
+## Maneuver NMPC speed weight (2026-12-04)
+
+`MANEUVER_SPEED_WEIGHT` in `controllers/nmpc.py` was raised from 2 to 600
+after the two-action controller was found to stop at the start of reverse
+legs that begin off the route. The tuning record is D-029's addendum in
+`research/decisions.md`. Please review: the value is a tuning choice on the
+maneuver task only and does not affect the fixed-speed controller.

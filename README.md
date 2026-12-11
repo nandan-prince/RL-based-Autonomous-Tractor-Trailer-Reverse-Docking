@@ -389,7 +389,8 @@ line in both windows. Press `P` to show or hide it.
 The route is the same one the Gymnasium task tracks: a straight line along the
 bay centreline for an aligned start, or a two-segment line through an entry
 point just outside the bay for an offset start. It is not checked for trailer
-feasibility; Reeds–Shepp or Hybrid A* planners remain optional extensions.
+feasibility. The optional `hybrid_astar` planner described below does check it
+under the kinematic model.
 
 ### 7. Open the control UI — Available
 
@@ -444,9 +445,14 @@ joined through a point just outside the opening. `astar` is a basic
 path-finding planner that routes the docking point around dock walls.
 `curve_gentle`, `curve_early`, and `curve_late` are sampled cubic templates
 with aligned endpoint tangents and different transition locations. A scenario
-may sample a configured set of those templates once per episode. All planners
+may sample a configured set of those templates once per episode. Those planners
 are geometric and do not prove that the articulated vehicle can follow the
-route safely in reverse; further planners register in
+route safely in reverse. `hybrid_astar` searches forward and reverse motions
+of the kinematic vehicle model with whole-body clearance checks against walls
+and obstacles, returns a route with a driving direction per segment, and falls
+back to `astar` when its search fails; it is used by the separately named
+maneuver scenarios (`configs/scenarios/yard_maneuver_*_v1.yaml`), in which the
+controller also commands forward/reverse speed. Further planners register in
 `paths/planners.py` and then appear in this list. The reward already
 penalizes leaving the route (squared lateral and heading deviation from it),
 and the two **Route** fields set how strongly; blank keeps the task file's

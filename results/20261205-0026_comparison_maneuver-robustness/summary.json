@@ -1,0 +1,628 @@
+{
+ "experiment_id": "20261205-0026_comparison_maneuver-robustness",
+ "results": {
+  "noise_raw|noise-L0|nmpc": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "noise_raw|noise-L0|lqr": {
+   "successes": 49,
+   "episodes": 100,
+   "wilson95": [
+    0.3942,
+    0.5865
+   ]
+  },
+  "noise_raw|noise-L0|ppo": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "noise_raw|noise-L1|nmpc": {
+   "successes": 97,
+   "episodes": 100,
+   "wilson95": [
+    0.9155,
+    0.9897
+   ]
+  },
+  "noise_raw|noise-L1|lqr": {
+   "successes": 46,
+   "episodes": 100,
+   "wilson95": [
+    0.3656,
+    0.5574
+   ]
+  },
+  "noise_raw|noise-L1|ppo": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "noise_raw|noise-L2|nmpc": {
+   "successes": 74,
+   "episodes": 100,
+   "wilson95": [
+    0.6463,
+    0.816
+   ]
+  },
+  "noise_raw|noise-L2|lqr": {
+   "successes": 42,
+   "episodes": 100,
+   "wilson95": [
+    0.328,
+    0.5179
+   ]
+  },
+  "noise_raw|noise-L2|ppo": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "noise_raw|noise-L3|nmpc": {
+   "successes": 2,
+   "episodes": 100,
+   "wilson95": [
+    0.0055,
+    0.07
+   ]
+  },
+  "noise_raw|noise-L3|lqr": {
+   "successes": 33,
+   "episodes": 100,
+   "wilson95": [
+    0.2456,
+    0.4269
+   ]
+  },
+  "noise_raw|noise-L3|ppo": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "noise_raw|noise-L4|nmpc": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "noise_raw|noise-L4|lqr": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "noise_raw|noise-L4|ppo": {
+   "successes": 94,
+   "episodes": 100,
+   "wilson95": [
+    0.8752,
+    0.9722
+   ]
+  },
+  "noise_raw|noise-L5|nmpc": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "noise_raw|noise-L5|lqr": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "noise_raw|noise-L5|ppo": {
+   "successes": 45,
+   "episodes": 100,
+   "wilson95": [
+    0.3561,
+    0.5476
+   ]
+  },
+  "noise_filter_pilot|pilot-L3-gain-0.1|nmpc": {
+   "successes": 28,
+   "episodes": 30,
+   "wilson95": [
+    0.7868,
+    0.9815
+   ]
+  },
+  "noise_filter_pilot|pilot-L3-gain-0.2|nmpc": {
+   "successes": 25,
+   "episodes": 30,
+   "wilson95": [
+    0.6644,
+    0.9266
+   ]
+  },
+  "noise_filter_pilot|pilot-L3-gain-0.4|nmpc": {
+   "successes": 20,
+   "episodes": 30,
+   "wilson95": [
+    0.4878,
+    0.8077
+   ]
+  },
+  "noise_filtered|filtered-L1|nmpc": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "noise_filtered|filtered-L1|lqr": {
+   "successes": 50,
+   "episodes": 100,
+   "wilson95": [
+    0.4038,
+    0.5962
+   ]
+  },
+  "noise_filtered|filtered-L1|ppo": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "noise_filtered|filtered-L2|nmpc": {
+   "successes": 98,
+   "episodes": 100,
+   "wilson95": [
+    0.93,
+    0.9945
+   ]
+  },
+  "noise_filtered|filtered-L2|lqr": {
+   "successes": 49,
+   "episodes": 100,
+   "wilson95": [
+    0.3942,
+    0.5865
+   ]
+  },
+  "noise_filtered|filtered-L2|ppo": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "noise_filtered|filtered-L3|nmpc": {
+   "successes": 98,
+   "episodes": 100,
+   "wilson95": [
+    0.93,
+    0.9945
+   ]
+  },
+  "noise_filtered|filtered-L3|lqr": {
+   "successes": 49,
+   "episodes": 100,
+   "wilson95": [
+    0.3942,
+    0.5865
+   ]
+  },
+  "noise_filtered|filtered-L3|ppo": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "noise_filtered|filtered-L4|nmpc": {
+   "successes": 70,
+   "episodes": 100,
+   "wilson95": [
+    0.6042,
+    0.7811
+   ]
+  },
+  "noise_filtered|filtered-L4|lqr": {
+   "successes": 44,
+   "episodes": 100,
+   "wilson95": [
+    0.3467,
+    0.5377
+   ]
+  },
+  "noise_filtered|filtered-L4|ppo": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "noise_filtered|filtered-L5|nmpc": {
+   "successes": 18,
+   "episodes": 100,
+   "wilson95": [
+    0.117,
+    0.2667
+   ]
+  },
+  "noise_filtered|filtered-L5|lqr": {
+   "successes": 23,
+   "episodes": 100,
+   "wilson95": [
+    0.1584,
+    0.3215
+   ]
+  },
+  "noise_filtered|filtered-L5|ppo": {
+   "successes": 70,
+   "episodes": 100,
+   "wilson95": [
+    0.6042,
+    0.7811
+   ]
+  },
+  "trailer_mismatch|trailer-7.0|nmpc": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "trailer_mismatch|trailer-7.0|lqr": {
+   "successes": 33,
+   "episodes": 100,
+   "wilson95": [
+    0.2456,
+    0.4269
+   ]
+  },
+  "trailer_mismatch|trailer-7.0|ppo": {
+   "successes": 91,
+   "episodes": 100,
+   "wilson95": [
+    0.8377,
+    0.9519
+   ]
+  },
+  "trailer_mismatch|trailer-8.0|nmpc": {
+   "successes": 1,
+   "episodes": 100,
+   "wilson95": [
+    0.0018,
+    0.0545
+   ]
+  },
+  "trailer_mismatch|trailer-8.0|lqr": {
+   "successes": 47,
+   "episodes": 100,
+   "wilson95": [
+    0.3751,
+    0.5671
+   ]
+  },
+  "trailer_mismatch|trailer-8.0|ppo": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "trailer_mismatch|trailer-10.0|nmpc": {
+   "successes": 64,
+   "episodes": 100,
+   "wilson95": [
+    0.5424,
+    0.7273
+   ]
+  },
+  "trailer_mismatch|trailer-10.0|lqr": {
+   "successes": 54,
+   "episodes": 100,
+   "wilson95": [
+    0.4426,
+    0.6344
+   ]
+  },
+  "trailer_mismatch|trailer-10.0|ppo": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "trailer_mismatch|trailer-11.0|nmpc": {
+   "successes": 47,
+   "episodes": 100,
+   "wilson95": [
+    0.3751,
+    0.5671
+   ]
+  },
+  "trailer_mismatch|trailer-11.0|lqr": {
+   "successes": 59,
+   "episodes": 100,
+   "wilson95": [
+    0.492,
+    0.6813
+   ]
+  },
+  "trailer_mismatch|trailer-11.0|ppo": {
+   "successes": 96,
+   "episodes": 100,
+   "wilson95": [
+    0.9016,
+    0.9843
+   ]
+  },
+  "matched_speed|cruise-0.8|nmpc": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "matched_speed|cruise-0.8|lqr": {
+   "successes": 38,
+   "episodes": 100,
+   "wilson95": [
+    0.291,
+    0.4779
+   ]
+  },
+  "matched_speed|cruise-1.0|nmpc": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "matched_speed|cruise-1.0|lqr": {
+   "successes": 33,
+   "episodes": 100,
+   "wilson95": [
+    0.2456,
+    0.4269
+   ]
+  },
+  "robust_trained_ppo|noise-L0|ppo-u-s0-100k": {
+   "successes": 47,
+   "episodes": 100,
+   "wilson95": [
+    0.3751,
+    0.5671
+   ]
+  },
+  "robust_trained_ppo|noise-L0|ppo-u-s0-final": {
+   "successes": 23,
+   "episodes": 100,
+   "wilson95": [
+    0.1584,
+    0.3215
+   ]
+  },
+  "robust_trained_ppo|noise-L0|ppo-u-s1-100k": {
+   "successes": 99,
+   "episodes": 100,
+   "wilson95": [
+    0.9455,
+    0.9982
+   ]
+  },
+  "robust_trained_ppo|noise-L0|ppo-u-s1-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "robust_trained_ppo|noise-L0|ppo-u-s2-100k": {
+   "successes": 100,
+   "episodes": 100,
+   "wilson95": [
+    0.963,
+    1.0
+   ]
+  },
+  "robust_trained_ppo|noise-L0|ppo-u-s2-final": {
+   "successes": 1,
+   "episodes": 100,
+   "wilson95": [
+    0.0018,
+    0.0545
+   ]
+  },
+  "robust_trained_ppo|noise-L4|ppo-u-s0-100k": {
+   "successes": 22,
+   "episodes": 100,
+   "wilson95": [
+    0.15,
+    0.3107
+   ]
+  },
+  "robust_trained_ppo|noise-L4|ppo-u-s0-final": {
+   "successes": 44,
+   "episodes": 100,
+   "wilson95": [
+    0.3467,
+    0.5377
+   ]
+  },
+  "robust_trained_ppo|noise-L4|ppo-u-s1-100k": {
+   "successes": 84,
+   "episodes": 100,
+   "wilson95": [
+    0.7558,
+    0.899
+   ]
+  },
+  "robust_trained_ppo|noise-L4|ppo-u-s1-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "robust_trained_ppo|noise-L4|ppo-u-s2-100k": {
+   "successes": 97,
+   "episodes": 100,
+   "wilson95": [
+    0.9155,
+    0.9897
+   ]
+  },
+  "robust_trained_ppo|noise-L4|ppo-u-s2-final": {
+   "successes": 2,
+   "episodes": 100,
+   "wilson95": [
+    0.0055,
+    0.07
+   ]
+  },
+  "robust_trained_ppo|trailer-7.0|ppo-u-s0-100k": {
+   "successes": 22,
+   "episodes": 100,
+   "wilson95": [
+    0.15,
+    0.3107
+   ]
+  },
+  "robust_trained_ppo|trailer-7.0|ppo-u-s0-final": {
+   "successes": 4,
+   "episodes": 100,
+   "wilson95": [
+    0.0157,
+    0.0984
+   ]
+  },
+  "robust_trained_ppo|trailer-7.0|ppo-u-s1-100k": {
+   "successes": 86,
+   "episodes": 100,
+   "wilson95": [
+    0.7786,
+    0.9147
+   ]
+  },
+  "robust_trained_ppo|trailer-7.0|ppo-u-s1-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "robust_trained_ppo|trailer-7.0|ppo-u-s2-100k": {
+   "successes": 98,
+   "episodes": 100,
+   "wilson95": [
+    0.93,
+    0.9945
+   ]
+  },
+  "robust_trained_ppo|trailer-7.0|ppo-u-s2-final": {
+   "successes": 4,
+   "episodes": 100,
+   "wilson95": [
+    0.0157,
+    0.0984
+   ]
+  },
+  "planner_free_ppo|planner-free|ppo-v-s0-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "planner_free_ppo|planner-free|ppo-v-s1-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  },
+  "planner_free_ppo|planner-free|ppo-v-s2-final": {
+   "successes": 0,
+   "episodes": 100,
+   "wilson95": [
+    0.0,
+    0.037
+   ]
+  }
+ },
+ "raw_episode_files": {
+  "noise_raw": {
+   "local_path": "runs/improve1/robust/noise/episodes.csv",
+   "sha256": "f6e32af7906d5681866086374fdeff99155a30edc813751ff666f5280b3509a2",
+   "tracked_copy": "episodes_noise_raw.csv"
+  },
+  "noise_filter_pilot": {
+   "local_path": "runs/improve1/robust/filter-pilot/episodes.csv",
+   "sha256": "d9372bfb9a52a088982f42a91a5dc12adec5c6c70871e38d68e589e0b0c0d32a",
+   "tracked_copy": "episodes_noise_filter_pilot.csv"
+  },
+  "noise_filtered": {
+   "local_path": "runs/improve1/robust/noise-filtered/episodes.csv",
+   "sha256": "5302d9852e318521a6aad9b0a86befe373b440995e90e5ec93d16255b62f45a1",
+   "tracked_copy": "episodes_noise_filtered.csv"
+  },
+  "trailer_mismatch": {
+   "local_path": "runs/improve1/robust/mismatch/episodes.csv",
+   "sha256": "1c1f07fb6bc354deea005f4d0bddcde8f79552fda78412393fc52296b32fd5d9",
+   "tracked_copy": "episodes_trailer_mismatch.csv"
+  },
+  "matched_speed": {
+   "local_path": "runs/improve1/robust/cruise/episodes.csv",
+   "sha256": "9c437ce4332b725ccee670668160d2669c22772fd38ae8c37280b56bc0c24edf",
+   "tracked_copy": "episodes_matched_speed.csv"
+  },
+  "robust_trained_ppo": {
+   "local_path": "runs/improve1/robust/robust-ppo/episodes.csv",
+   "sha256": "a752e4e1182e3627b577c70b2bb2bf50b2fb2ce95767d75d5171628440b2aa91",
+   "tracked_copy": "episodes_robust_trained_ppo.csv"
+  },
+  "planner_free_ppo": {
+   "local_path": "runs/improve1/robust/planner-free/episodes.csv",
+   "sha256": "c59d1a93ae755843d3a7fbf34fd16f039edcf49f7cc033dca0eb2c51abf55cf6",
+   "tracked_copy": "episodes_planner_free_ppo.csv"
+  }
+ },
+ "checkpoints": {},
+ "metrics_sha256": "00368642d634f7d7be84be8ddd8dcdfca38d684e3db1fc91ea9219b492792e19"
+}

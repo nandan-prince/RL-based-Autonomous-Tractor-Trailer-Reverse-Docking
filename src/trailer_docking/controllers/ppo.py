@@ -21,9 +21,14 @@ class PPOController:
     path, tracking object, and vehicle model remain unavailable to PPO.
     """
 
-    def __init__(self, policy: Policy, *, name: str = "ppo-policy") -> None:
+    def __init__(
+        self, policy: Policy, *, name: str = "ppo-policy", action_size: int = 1
+    ) -> None:
         if not callable(policy):
             raise TypeError("policy must be callable")
+        if action_size < 1:
+            raise ValueError("action_size must be at least 1")
+        self.action_size = action_size
         if not isinstance(name, str) or not name.strip():
             raise ValueError("name must be a non-empty string")
         self.policy = policy
@@ -41,4 +46,6 @@ class PPOController:
         """The current feed-forward PPO policy has no episode memory."""
 
     def act(self, context: ControllerContext) -> ControllerAction:
-        return validate_controller_action(self.policy(context.observation))
+        return validate_controller_action(
+            self.policy(context.observation), self.action_size
+        )

@@ -25,6 +25,7 @@ import threading
 from collections import deque
 from dataclasses import dataclass, fields
 from datetime import datetime
+from functools import partial
 from hashlib import sha256
 from importlib import metadata
 from itertools import count
@@ -36,6 +37,7 @@ import yaml
 from trailer_docking.core.state import Point2D, VehicleState
 from trailer_docking.evaluation.scenarios import Scenario
 from trailer_docking.training.config import TrainingConfig
+from trailer_docking.training.metrics import DIAGNOSTIC_COLUMNS, EpisodeDiagnostics
 
 if TYPE_CHECKING:
     from stable_baselines3.common.base_class import BaseAlgorithm
@@ -73,6 +75,12 @@ class EpisodeRecord:
     success: bool
     steps: int
     total_reward: float
+    diagnostics: EpisodeDiagnostics | None = None
+
+
+EPISODE_COLUMNS = tuple(
+    item.name for item in fields(EpisodeRecord) if item.name != "diagnostics"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,6 +186,12 @@ def _git_revision() -> dict[str, Any]:
     return revision
 
 
+def _linear_rate(initial: float, final: float, remaining: float) -> float:
+    """Learning rate with the given fraction of the training budget left."""
+
+    return final + (initial - final) * remaining
+
+
 def _schedule_value(schedule: Any) -> float:
     """Initial value of an SB3 schedule, which may be a number or a callable."""
 
@@ -219,9 +233,7 @@ class TrainingSession:
         self._spectator_frame: Any = None
         # The campaign this run belongs to, recorded in its manifest.
         self._campaign_id = campaign_id
-        self._initial_policy = (
-            None if initial_policy is None else Path(initial_policy)
-        )
+        self._initial_policy = None if initial_policy is None else Path(initial_policy)
         self._hyperparameters: dict[str, Any] | None = None
         self._lock = threading.Lock()
         self._stop_requested = threading.Event()
@@ -233,6 +245,7 @@ class TrainingSession:
         self._checkpoint_path: Path | None = None
         self._spectator_state: VehicleState | None = None
         self._spectator_route: tuple[Point2D, ...] | None = None
+        self._spectator_obstacles: tuple[Any, ...] | None = None
         self._history: list[EpisodeRecord] = []
         self._recent: deque[EpisodeRecord] = deque(maxlen=RECENT_EPISODES)
         self._stopped_early = False
@@ -305,6 +318,13 @@ class TrainingSession:
             return self._spectator_route
 
     @property
+    def spectator_obstacles(self) -> tuple[Any, ...] | None:
+        """Obstacles of the training episode in progress, if reported."""
+
+        with self._lock:
+            return self._spectator_obstacles
+
+    @property
     def spectator_state(self) -> VehicleState | None:
         """Latest vehicle state seen by the training environment."""
 
@@ -335,6 +355,10 @@ class TrainingSession:
         with self._lock:
             self._spectator_route = tuple(route.points)
 
+    def _on_obstacles(self, obstacles: tuple[Any, ...]) -> None:
+        with self._lock:
+            self._spectator_obstacles = obstacles
+
     def _on_frame(self, frame: Any) -> None:
         with self._lock:
             self._spectator_frame = frame
@@ -356,7 +380,18 @@ class TrainingSession:
                 success=bool(info.get("is_success", False)),
                 steps=steps,
                 total_reward=total_reward,
+                diagnostics=info.get("episode_diagnostics"),
             )
+            assert self._results_dir is not None
+            row = {name: getattr(record, name) for name in EPISODE_COLUMNS}
+            if record.diagnostics is not None:
+                row.update(record.diagnostics.csv_row())
+            with (self._results_dir / "metrics.csv").open(
+                "a", encoding="utf-8", newline=""
+            ) as stream:
+                csv.DictWriter(
+                    stream, fieldnames=(*EPISODE_COLUMNS, *DIAGNOSTIC_COLUMNS)
+                ).writerow(row)
             self._history.append(record)
             self._recent.append(record)
 
@@ -378,25 +413,33 @@ class TrainingSession:
 
             def __init__(self) -> None:
                 super().__init__(verbose=0)
-                self._episode_reward = 0.0
-                self._episode_steps = 0
+                self._episode_reward = [0.0] * session.config.n_envs
+                self._episode_steps = [0] * session.config.n_envs
                 self._last_checkpoint = 0
 
             def _on_step(self) -> bool:
                 timesteps = int(self.num_timesteps)
                 session._set_timesteps(timesteps)
-                # One non-vectorized environment: index 0 is the only one.
-                self._episode_reward += float(self.locals["rewards"][0])
-                self._episode_steps += 1
-                if bool(self.locals["dones"][0]):
-                    session._record_episode(
-                        timesteps,
-                        self.locals["infos"][0],
-                        self._episode_steps,
-                        self._episode_reward,
-                    )
-                    self._episode_reward = 0.0
-                    self._episode_steps = 0
+                # Episodes are reported with the task's own rewards, not
+                # the normalized ones the optimizer sees.
+                training_env: Any = self.training_env
+                rewards = (
+                    training_env.get_original_reward()
+                    if session.config.normalize_reward
+                    else self.locals["rewards"]
+                )
+                for index in range(session.config.n_envs):
+                    self._episode_reward[index] += float(rewards[index])
+                    self._episode_steps[index] += 1
+                    if bool(self.locals["dones"][index]):
+                        session._record_episode(
+                            timesteps,
+                            self.locals["infos"][index],
+                            self._episode_steps[index],
+                            self._episode_reward[index],
+                        )
+                        self._episode_reward[index] = 0.0
+                        self._episode_steps[index] = 0
                 if timesteps - self._last_checkpoint >= interval:
                     self._last_checkpoint = timesteps
                     session._save_policy(self.model, f"policy_{timesteps}.zip")
@@ -479,23 +522,19 @@ class TrainingSession:
             "warm_start_resets_optimizer_and_schedules": (
                 self._initial_policy is not None
             ),
-            "metrics_path": "metrics.csv" if finished else None,
+            "metrics_path": "metrics.csv",
             "note": REWARD_NOTE,
         }
         (self._results_dir / "manifest.yaml").write_text(
             yaml.safe_dump(manifest, sort_keys=False), encoding="utf-8"
         )
 
-    def _write_metrics(self) -> None:
+    def _initialize_metrics(self) -> None:
         assert self._results_dir is not None
-        names = [item.name for item in fields(EpisodeRecord)]
         with (self._results_dir / "metrics.csv").open(
-            "w", encoding="utf-8", newline=""
+            "x", encoding="utf-8", newline=""
         ) as stream:
-            writer = csv.writer(stream)
-            writer.writerow(names)
-            for record in self.episode_history:
-                writer.writerow([getattr(record, name) for name in names])
+            csv.writer(stream).writerow((*EPISODE_COLUMNS, *DIAGNOSTIC_COLUMNS))
 
     # ------------------------------------------------------- thread target
 
@@ -507,6 +546,7 @@ class TrainingSession:
         try:
             self._started_at = _timestamp()
             self._reserve_directories()
+            self._initialize_metrics()
             self._write_manifest(STATUS_RUNNING, None, finished=False)
 
             from stable_baselines3 import PPO
@@ -514,18 +554,54 @@ class TrainingSession:
             from trailer_docking.training.environment import ScenarioDockingEnv
 
             factory = self._environment_factory or ScenarioDockingEnv
-            env = factory(
-                self.scenario,
-                max_episode_steps=self.config.max_episode_steps,
-                backend=self.config.backend,
-                on_state=self._on_state,
-                on_route=self._on_route,
-                on_frame=self._on_frame if self._live_3d else None,
-            )
+
+            def make(index: int = 0) -> Any:
+                # Only the first copy feeds the live views.
+                first = index == 0
+                return factory(
+                    self.scenario,
+                    max_episode_steps=self.config.max_episode_steps,
+                    backend=self.config.backend,
+                    on_state=self._on_state if first else None,
+                    on_route=self._on_route if first else None,
+                    on_frame=self._on_frame if first and self._live_3d else None,
+                    # Only the built-in environment is known to report the
+                    # obstacles of each episode.
+                    **(
+                        {"on_obstacles": self._on_obstacles}
+                        if first and factory is ScenarioDockingEnv
+                        else {}
+                    ),
+                )
+
+            if self.config.n_envs == 1 and not self.config.normalize_reward:
+                env = make()
+            else:
+                from stable_baselines3.common.vec_env import (
+                    DummyVecEnv,
+                    VecNormalize,
+                )
+
+                env = DummyVecEnv(
+                    [partial(make, index) for index in range(self.config.n_envs)]
+                )
+                if self.config.normalize_reward:
+                    env = VecNormalize(
+                        env,
+                        norm_obs=False,
+                        norm_reward=True,
+                        gamma=self.config.gamma,
+                    )
+            initial_rate = self.config.learning_rate
+            final_rate = initial_rate * self.config.learning_rate_final_fraction
+            learning_rate: Any = initial_rate
+            if final_rate != initial_rate:
+                # SB3 passes the fraction of the budget still remaining.
+                learning_rate = partial(_linear_rate, initial_rate, final_rate)
             model = PPO(
                 "MlpPolicy",
                 env,
-                learning_rate=self.config.learning_rate,
+                learning_rate=learning_rate,
                 n_steps=self.config.n_steps,
                 batch_size=self.config.batch_size,
                 n_epochs=self.config.n_epochs,
@@ -555,6 +631,11 @@ class TrainingSession:
             self._hyperparameters = {
                 "policy": "MlpPolicy",
                 "learning_rate": self.config.learning_rate,
+                "learning_rate_final_fraction": (
+                    self.config.learning_rate_final_fraction
+                ),
+                "n_envs": model.n_envs,
+                "normalize_reward": self.config.normalize_reward,
                 "n_steps": model.n_steps,
                 "batch_size": model.batch_size,
                 "n_epochs": model.n_epochs,
@@ -599,7 +680,6 @@ class TrainingSession:
             error = error or f"could not close the environment: {exc}"
         try:
             if self._results_dir is not None:
-                self._write_metrics()
                 self._write_manifest(status, error, finished=True)
         except Exception as exc:
             status = STATUS_FAILED

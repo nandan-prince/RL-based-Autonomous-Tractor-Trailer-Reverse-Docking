@@ -245,10 +245,7 @@ class PPORewardStudyRunner:
             identifier = base if attempt == 1 else f"{base}-{attempt}"
             target = self.output_root / "results" / identifier
             configuration = (
-                self.output_root
-                / "configs"
-                / "experiments"
-                / f"{identifier}.yaml"
+                self.output_root / "configs" / "experiments" / f"{identifier}.yaml"
             )
             if target.exists() or configuration.exists():
                 continue
@@ -291,9 +288,7 @@ class PPORewardStudyRunner:
                     {
                         "condition": record["condition"],
                         "seed": record["seed"],
-                        "training_experiment_id": record.get(
-                            "training_experiment_id"
-                        ),
+                        "training_experiment_id": record.get("training_experiment_id"),
                         "checkpoint": record.get("checkpoint"),
                         **{field: validation.get(field) for field in fields[4:]},
                     }
@@ -308,9 +303,7 @@ class PPORewardStudyRunner:
                 if item["condition"] == condition.name and "validation" in item
             ]
             rates = [float(item["validation"]["success_rate"]) for item in cells]
-            rewards = [
-                float(item["validation"]["mean_total_reward"]) for item in cells
-            ]
+            rewards = [float(item["validation"]["mean_total_reward"]) for item in cells]
             summaries.append(
                 {
                     "condition": condition.name,
@@ -339,10 +332,7 @@ class PPORewardStudyRunner:
             "updated": _timestamp(),
             "configuration": self.configuration.to_dict(),
             "configuration_fingerprint": self.configuration.fingerprint,
-            "configuration_path": (
-                "configs/experiments/"
-                f"{experiment_id}.yaml"
-            ),
+            "configuration_path": (f"configs/experiments/{experiment_id}.yaml"),
             "initial_policy_path": (
                 None if self.initial_policy is None else self.initial_policy.as_posix()
             ),
