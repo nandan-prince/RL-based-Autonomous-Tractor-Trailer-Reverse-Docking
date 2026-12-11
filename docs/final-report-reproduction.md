@@ -8,11 +8,11 @@ development and evaluation. Run the commands below from the repository root.
 ## Setup
 
 ```sh
-git clone https://github.com/princeixr/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking.git
+git clone https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking.git
 cd RL-based-Autonomous-Tractor-Trailer-Reverse-Docking
 python3.11 -m venv .venv
 source .venv/bin/activate
-python -m pip install -r requirements-report.txt
+python -m pip install -r requirements.txt
 python -m pip install --no-deps -e .
 ```
 
@@ -34,24 +34,21 @@ python scripts/reproduce_final_report.py figures --output runs/final-report-figu
 ```
 
 This regenerates the nominal table and training and noise plots from
-archived episodes. The [final presentation](../reports/presentation/Group20_Presentation.pdf)
-and [campus recording](../reports/presentation/figures/ltl_service_center_40/service_center_policy2.mp4)
-provide the simulation visuals.
+archived episodes. The command also writes `final_paired_analysis.csv`
+with matched outcomes, bootstrap intervals, and time differences for
+starts on which both methods completed docking.
 
-The full-campus isometric still is rendered from the Door 10 planned
-starting pose. Generate it on macOS and refresh the report figures with:
+The [final presentation](../reports/presentation/Group20_Presentation.pdf)
+provides the 2D and 3D simulator views. The Door 10 sequence combines the
+full-campus isometric view with frames at 8, 17, 26, 34, and 40 seconds
+of playback. The source files are in the
+[campus render folder](../reports/presentation/figures/ltl_service_center_40/).
+Generate the full-campus view from the planned start on macOS with:
 
 ```sh
 MUJOCO_GL=cgl python scripts/export_service_center_demo.py --campus --dock-door 10 --isometric-still
 python scripts/reproduce_final_report.py figures --output runs/final-report-figures
 ```
-
-The analysis revision `4e7b85a3489bca0d8fb375b9013d97d4c6866cdf` also
-generates the paired statistics in the final PDF. Its figure command writes
-`final_paired_analysis.csv`, with matched outcomes, bootstrap intervals,
-and time differences for starts on which both methods completed docking.
-For editing, the local Overleaf copy is under `reports/final/overleaf/`.
-Set `main.tex` as the main document and use pdfLaTeX.
 
 | Report evidence | Source |
 | --- | --- |
@@ -158,7 +155,18 @@ The [arc replay script](../scripts/record_policy2_quarter_arc.py) accepts
 Use a fresh working copy and a new run ID when recording, since these
 scripts protect existing media or evidence directories.
 
-## Experiment archive revision
+## Rerun the feature ladder
+
+Use the shipped weights and the experiment definitions in the
+[feature-ladder package](../results/20261208-1410_comparison_maneuver-feature-ladder/).
+
+```sh
+python scripts/evaluate_ladder.py --all --output runs/final-report-replay/ladder
+```
+
+## Submitted revision
 
 Tag `v1.0-final-report` identifies the archived experiment definitions,
-rollouts, and checkpoint bundles used in the report.
+rollouts, and checkpoint bundles used in the report. The revised analysis
+is available on this branch and in commit
+`4e7b85a3489bca0d8fb375b9013d97d4c6866cdf`.

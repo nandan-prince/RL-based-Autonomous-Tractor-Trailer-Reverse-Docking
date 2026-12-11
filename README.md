@@ -11,10 +11,10 @@ Choose a loading door, place the tractor–trailer, and watch it reverse into th
 Run from a terminal with Python 3.11 and Git. The commands below use macOS or Linux shell syntax. The reported PPO checkpoints are included, so you can run the viewer and benchmarks immediately after installation.
 
 ```bash
-git clone https://github.com/princeixr/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking.git
+git clone https://github.com/nandan-prince/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking.git
 cd RL-based-Autonomous-Tractor-Trailer-Reverse-Docking
 python3.11 -m venv .venv
-.venv/bin/python -m pip install -r requirements-report.txt
+.venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m pip install --no-deps -e .
 ```
 

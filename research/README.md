@@ -78,8 +78,6 @@ See the [alignment audit](../docs/design/mujoco-alignment-audit.md).
 
 ## PDF policy
 
-The `papers/` directory contains local study copies and its PDFs are currently
-tracked in this working repository. Tracking is not evidence of redistribution
-permission. Before publishing or sharing the repository, audit every file's
-license and remove any copy that cannot legally be redistributed. Prefer the
+The `papers/` directory holds local study copies that are ignored by Git and
+are not redistributed with this repository. Prefer the
 stable links above in reports and shared documentation.
