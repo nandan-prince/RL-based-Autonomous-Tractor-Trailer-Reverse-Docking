@@ -5,47 +5,35 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
-\title{Trajectory-Aware Control for Autonomous\\
-Tractor--Semitrailer Reverse Docking}
-\author{
-  \IEEEauthorblockN{Nandan Prince}
-  \IEEEauthorblockA{MSML 642}
-  \and
-  \IEEEauthorblockN{Chris Pedretti}
-  \IEEEauthorblockA{MSML 642}
-}
+
+\title{Trajectory-Aware Control for Tractor--Semitrailer Reverse Docking}
+\author{\IEEEauthorblockN{Nandan Prince and Chris Pedretti}}
 
 \begin{document}
-
 \maketitle
 
 \begin{abstract}
-We study trajectory-aware reverse docking for a tractor and semitrailer in a
-simulated logistics yard. The system combines a Gymnasium kinematic plant, a
-MuJoCo plant, predefined and Hybrid A* references, and controllers based on
-Proximal Policy Optimization (PPO) and nonlinear model predictive control
-(NMPC). Phase 1 established low-speed open-loop agreement between the
-plants and successful fixed-speed LQR and NMPC docking on a perturbed
-straight start. Phase 2 separated curve tracking from terminal docking and reproduced
-selected PPO outcomes in both simulators. In matched full-size 2D evaluations, both PPO policies docked on all
-100 open-yard starts. The learned-speed configuration averaged 52.1\,s versus
-73.1\,s for fixed-speed PPO. On hard layouts, NMPC docked in 94 of 100 trials
-and learned-speed PPO in 84. In a separate 100-pair sensor-noise sweep, the
-same learned-speed policy docked 70 times versus 18 for NMPC at
-0.40\,m position and $2^\circ$ angular noise standard deviations. Selected
-MuJoCo runs demonstrate successful transfer, with contact failures on other
-starts. The results characterize a trade-off between maneuver time,
-geometric difficulty, and sensitivity to the tested sensing conditions.
+Reverse docking a tractor--semitrailer requires coordinated steering and
+speed control while keeping the trailer aligned and clear of obstacles.
+We compare fixed-speed and learned-speed versions of trajectory-aware
+Proximal Policy Optimization (PPO) with maneuver nonlinear model
+predictive control (NMPC). The controllers are evaluated on matched
+simulated starts across yard layouts and sensor-noise conditions, with
+selected maneuvers replayed in MuJoCo to examine transfer to a
+contact-based simulator. Learned-speed PPO docked faster in the open
+yard, while NMPC completed more hard-layout trials. Under strong sensor
+noise, learned-speed PPO docked more often. Its failures were
+collisions, while NMPC primarily stalled. These results show why
+docking success, maneuver time, and failure mode should be evaluated
+together when comparing controllers for articulated vehicles.
 \end{abstract}
 
 \begin{IEEEkeywords}
-tractor--semitrailer, reverse docking, reinforcement learning, proximal policy
-optimization, nonlinear model predictive control, MuJoCo
+articulated vehicles, reverse docking, model predictive control,
+reinforcement learning, sensor noise
 \end{IEEEkeywords}
 
 \input{sections/final_report}
-
 \bibliographystyle{IEEEtran}
 \bibliography{references}
-
 \end{document}

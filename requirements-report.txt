@@ -1,12 +1,2 @@
-# Direct dependencies verified for the final report replay on Python 3.11.
-casadi==3.8.2
-gymnasium==1.4.0
-imageio==2.38.1
-imageio-ffmpeg==0.8.1
-matplotlib==3.11.2
-mujoco==3.17.0
-numpy==2.4.6
-pillow==13.0.0
-PyYAML==6.0.3
-stable-baselines3==2.9.2
-torch==2.15.0
+# Kept for older instructions. The pins live in requirements.txt.
+-r requirements.txt

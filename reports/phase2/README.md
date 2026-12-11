@@ -1,22 +1,10 @@
-# Group 20 final report and Phase 2 archive
+# Phase 2 progress archive
 
-- [Unpacked Overleaf project](group20-final-overleaf/)
-- [Overleaf project ZIP](group20-final-overleaf.zip)
-- [Compiled IEEE report](group20-final-report.pdf)
-- [Editable repository source](../../paper/main.tex)
-- [Code and result reproduction](../../docs/final-report-reproduction.md)
-
-For an existing Overleaf project, upload the contents of
-\`group20-final-overleaf/\`, keeping the \`sections/\` and \`figures/\`
-folders. Set \`main.tex\` as the main document and use **pdfLaTeX**. To create
-a fresh Overleaf project in one step, choose **Upload Project** and select
-the ZIP. The unpacked folder and ZIP contain the same report sources.
-
-## Phase 2 progress archive
-
-[The original progress source](main.tex) and the evidence below document
-the Phase 2 recovery experiments. The final cumulative submission is linked
-above.
+[Original Phase 2 source](main.tex) and the evidence below document the
+compact recovery experiments. The earlier cumulative PDF and Overleaf
+files are preserved in the [historical archive](../archive/phase-history/).
+The [current experimental submission](../final/) focuses on the
+full-size comparisons and selected MuJoCo replays.
 
 ## Evidence
 

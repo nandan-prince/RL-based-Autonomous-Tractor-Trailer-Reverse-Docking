@@ -211,3 +211,7 @@ Avoid changing the reward, training budget, or test set after seeing the
 held-out results. If interrupted, the runner records an incomplete manifest
 and preserves available checkpoints and CSVs. Relaunch with a **new ID**;
 the runner refuses to overwrite an existing experiment and does not resume it.
+
+`evaluate_ladder.py` reruns the feature-ladder systems (PPO rungs B0 to B4,
+NMPC and LQR) on the open, obstacle and hard test conditions with the weights
+in `models/`. Pass `--all` or individual specs, and a new `--output` directory.

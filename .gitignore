@@ -1,5 +1,5 @@
-# Third-party academic papers are currently tracked; audit licenses before public release.
-# research/papers/*.pdf
+# Third-party academic papers are local study copies and are not redistributed.
+research/papers/*.pdf
 
 # Generated proposal intermediate
 docs/proposal/*.ps

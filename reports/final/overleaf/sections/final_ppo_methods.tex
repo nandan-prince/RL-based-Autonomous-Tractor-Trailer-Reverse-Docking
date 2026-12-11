@@ -1,0 +1,97 @@
+\subsection{PPO configurations}
+The learned controllers use the Stable-Baselines3 implementation of
+clipped PPO \cite{schulman2017ppo,raffin2021sb3}, with a multilayer
+perceptron actor and critic. The actor samples actions during training.
+Evaluation uses the deterministic action. The clipped surrogate limits
+the contribution of large policy-ratio changes, while generalized
+advantage estimates use the rewards and critic predictions.
+
+\textbf{Fixed-speed PPO} (B0r) learns steering rate at a fixed
+$-0.50$\,m/s target. It trains in the open yard with a predefined
+entry route. \textbf{Learned-speed PPO} (B3) learns the same bounded steering
+rate and a signed target speed in $[-1,+2]$\,m/s. It trains from
+scratch with Hybrid A* references and a bank of 20 layouts that
+includes an open layout. The forward speed authority allows a pull-up
+when the route calls for one. The bounded output is mapped to a
+physical command by the same actuator interface used for NMPC.
+
+The yard runs used a nominal two-million-step budget, learning rate
+$3\times10^{-4}$, discount 0.995, rollout length 2048, batch size 256,
+10 epochs, GAE $\lambda=0.95$, and clip range 0.2. Fixed-speed PPO uses the
+seed-2 final checkpoint selected by open-yard validation over seeds
+0--2. Learned-speed PPO uses the archived variant-Q seed-0 final checkpoint from
+earlier development. Conditions and configuration snapshots are saved
+with the metrics.
+
+\subsection{Reward function}
+Following the additive presentation of Yan \emph{et al.}
+\cite{yan2024trajectory}, we express the reward as a sum of terms
+that correspond to different objectives. Both full-size PPO
+configurations use the same reward.
+\begin{equation}
+\begin{aligned}
+ R_t={}&R_{\mathrm{tracking},t}+R_{\mathrm{progress},t}
+        +R_{\mathrm{motion},t}\\
+      &+R_{\mathrm{dock},t}+R_{\mathrm{failure},t}.
+\end{aligned}
+\label{eq:reward-decomposition}
+\end{equation}
+
+\paragraph{Trajectory tracking}
+Let $e_y$ be the signed lateral error, $W$ the bay width and $e_\psi$
+the trailer heading error in radians. Yan \emph{et al.} use a
+Gaussian tracking term. The yard implementation uses separate
+quadratic costs for lateral and heading error, with a cap on the
+normalized lateral error in the first cost.
+\begin{equation}
+ R_{\mathrm{tracking},t}
+ =-3\min\!\left(\frac{|e_y|}{W},\,0.5\right)^2
+  -0.5e_\psi^2 .
+\end{equation}
+
+\paragraph{Distance progressed along the route}
+Let $\ell_t$ be the remaining route distance, and let
+$\Delta s=\ell_{t-1}-\ell_t$. The reward discounts positive progress
+when the trailer drifts laterally and charges the full cost when
+remaining distance increases.
+\begin{equation}
+\begin{aligned}
+ R_{\mathrm{progress},t}=4\Biggl[
+ &\min(\Delta s,0)\\
+ &+\frac{\max(\Delta s,0)}{1+(e_y/(0.50\,\mathrm{m}))^2}
+ \Biggr].
+\end{aligned}
+\end{equation}
+
+\paragraph{Motion and time}
+Let $\bar\alpha=\alpha/\alpha_{\rm hard}$ and
+$\bar u=u_\delta/u_{\max}$ be the normalized articulation and realized
+steering rate. The excess articulation is
+$\eta_\alpha=\max(0,|\alpha|-\alpha_{\rm soft})/
+(\alpha_{\rm hard}-\alpha_{\rm soft})$, with
+$\alpha_{\rm soft}=35^\circ$ and $\alpha_{\rm hard}=60^\circ$.
+The normalized wrong-direction speed $v_{\rm wrong}$ equals
+$|v|/(2\,\mathrm{m/s})$ when the realized speed opposes the active route
+gear and $|v|>0.02\,\mathrm{m/s}$. It is zero otherwise. The motion
+term charges time, steering effort, articulation and wrong-direction
+travel.
+\begin{equation}
+\begin{aligned}
+ R_{\mathrm{motion},t}={}&-0.05-0.02\bar\alpha^2-0.02\bar u^2\\
+                        &-2\eta_\alpha^2-0.2v_{\rm wrong}.
+\end{aligned}
+\end{equation}
+
+\paragraph{Docking and failure events}
+Write $I_{E}$ for the indicator of event $E$. The dock bonus
+uses the task's pose and containment conditions. Collision,
+jackknife and workspace exit each contribute a penalty when triggered.
+\begin{align}
+ R_{\mathrm{dock},t} &= 150\,I_{\rm dock},\\
+ R_{\mathrm{failure},t}
+  &=-50\bigl(I_{\rm collision}
+      +I_{\rm jackknife}
+      +I_{\rm exit}\bigr).
+\end{align}
+The reference route supplies obstacle context to the tracker. The
+reward accounts for obstacle interactions through the collision event.
