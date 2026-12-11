@@ -1,0 +1,18 @@
+experiment_id: 20261210-0815_service-center-40_long-routes
+kind: deterministic-demonstration
+backend: mujoco
+layout: configs/environments/ltl_service_center_40_v1.yaml
+task: configs/environments/service_center_campus_maneuver_v1.yaml
+vehicle: configs/vehicles/full_size_semitrailer_v1.yaml
+dock: configs/environments/service_center_dock_v1.yaml
+controllers:
+  policy2: models/ladder_b3_obstacle_training.dockpolicy.zip
+  b4: models/yard_maneuver_ppo_selected.dockpolicy.zip
+seed: 500000
+measurement_noise: null
+parked_collisions: true
+start_frame: site
+cases:
+  - {door: 10, start_tail_m_deg: [42, -105, -90, 0]}
+  - {door: 30, start_tail_m_deg: [-72, 105, 90, 0]}
+  - {door: 30, start_tail_m_deg: [20, -86, 0, 0]}

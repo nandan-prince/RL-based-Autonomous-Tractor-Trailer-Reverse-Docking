@@ -1,0 +1,14 @@
+experiment_id: 20261210-0833_campus_high-noise-paired-demo
+layout: configs/environments/ltl_service_center_40_v1.yaml
+backend: 3d
+task: configs/environments/service_center_campus_maneuver_v1.yaml
+nmpc_config: configs/controllers/maneuver_controllers_v1.yaml
+ppo_checkpoint: models/ladder_b3_obstacle_training.dockpolicy.zip
+parked_collisions: true
+measurement_noise_std_m_deg_deg: [0.40, 2.0, 2.0]
+observer_gain: 0.1
+cases:
+  - {id: east-to-west, door: 30, start_tail_site_m_deg: [20, -86, 0, 0]}
+  - {id: east-long, door: 10, start_tail_site_m_deg: [42, -105, -90, 0]}
+seeds: [820000, 820001, 820002, 820003, 820004, 820005, 820006, 820007, 500000]
+selection: First case and seed where Policy 2 docks and matched NMPC stalls or collides. Screen PPO first.

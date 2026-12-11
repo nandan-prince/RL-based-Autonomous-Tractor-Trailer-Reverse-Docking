@@ -942,7 +942,8 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             raise ValueError(
                 f"action must be finite, shape {self.action_space.shape}, in [-1, 1]"
             )
-        state = self.simulator.step(self._command(candidate))
+        requested_command = self._command(candidate)
+        state = self.simulator.step(requested_command)
         self._steps += 1
         self.tracking = self._tracking(state, self.tracking.progress)
         self._sense(state)
@@ -985,6 +986,7 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             self.measured_state, self.measured_tracking, self._measured_errors
         )
         info = self._info()
+        info["requested_command"] = requested_command.to_dict()
         if truncated:
             info["termination_reason"] = "time_limit"
             info["stalled"] = stalled

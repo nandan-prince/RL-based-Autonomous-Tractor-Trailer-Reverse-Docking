@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trailer docking results</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="data.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-content">
+      <a class="brand" href="#top">Trailer docking</a>
+      <nav aria-label="Results sections">
+        <a href="#replays">Replays</a>
+        <a href="#training">Training</a>
+        <a href="#noise">Noise</a>
+        <a href="#mujoco">MuJoCo</a>
+        <a href="#policies">Policies</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="top">
+    <section class="intro" aria-labelledby="page-title">
+      <h1 id="page-title">Trailer docking results</h1>
+      <p>PPO and NMPC on matched compact starts, full-size yard maneuvers, and noisy observations.</p>
+      <div class="summary" id="summary" aria-label="Gymnasium replay summary"></div>
+    </section>
+
+    <section id="replays" aria-labelledby="replay-title">
+      <div class="section-heading">
+        <h2 id="replay-title">Gymnasium replays</h2>
+        <a href="../../results/20261209-1636_submission_gymnasium-replays/metrics.csv">Download full metrics</a>
+      </div>
+      <p>Choose a run to watch the close-up and full route together. Time and distance in the table are simulator measurements.</p>
+      <div class="replay-preview panel">
+        <video id="replay-video" controls preload="metadata" playsinline aria-label="Selected Gymnasium replay"></video>
+        <div class="replay-details">
+          <h3 id="run-label"></h3>
+          <p id="run-meta"></p>
+          <div class="links">
+            <a id="video-link">Open MP4</a>
+            <a id="tracking-link">Tracking CSV</a>
+          </div>
+          <label for="run-note">Presentation note</label>
+          <textarea id="run-note" rows="3" placeholder="Add a note for this run"></textarea>
+          <div class="note-actions">
+            <button type="button" id="save-note">Save note</button>
+            <button type="button" id="export-notes">Export notes</button>
+          </div>
+          <span id="note-status" role="status"></span>
+        </div>
+      </div>
+      <div class="filters">
+        <label>Search<input id="search" type="search" placeholder="e.g. mirrored or detour"></label>
+        <label>Scenario group<select id="group"><option value="">All groups</option></select></label>
+        <label>Controller<select id="method"><option value="">All controllers</option></select></label>
+        <label>Outcome<select id="outcome"><option value="">All outcomes</option></select></label>
+      </div>
+      <p id="replay-count" class="muted" aria-live="polite"></p>
+      <div class="table-scroll replay-table">
+        <table aria-label="Gymnasium replay results">
+          <thead><tr><th>Run</th><th>Controller</th><th>Outcome</th><th>Time (s)</th><th>Tail error (m)</th><th>Path MAE (m)</th></tr></thead>
+          <tbody id="replay-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="training" aria-labelledby="training-title">
+      <h2 id="training-title">PPO training and reward</h2>
+      <div class="figure-grid">
+        <figure class="panel">
+          <a href="../presentation/figures/02a_30deg_archived_full_learning_curves.png"><img loading="lazy" src="../presentation/figures/02a_30deg_archived_full_learning_curves.png" alt="Six panels of archived 30-degree training, including reward, success, and tracking errors"></a>
+          <figcaption><strong>30° training and errors</strong> · <a href="../presentation/data/first_30deg_training_episodes.csv">Episode data</a></figcaption>
+        </figure>
+        <figure class="panel">
+          <a href="../presentation/figures/02a_first_30deg_ppo_training.png"><img loading="lazy" src="../presentation/figures/02a_first_30deg_ppo_training.png" alt="Early 30-degree PPO training showing the initial zero-success period"></a>
+          <figcaption><strong>First two million 30° steps</strong> · <a href="../presentation/data/first_30deg_training_trailing_50.csv">Trailing-50 data</a></figcaption>
+        </figure>
+        <figure class="panel">
+          <a href="../presentation/figures/02a_full_30deg_ppo_training.png"><img loading="lazy" src="../presentation/figures/02a_full_30deg_ppo_training.png" alt="Full 30-degree PPO learning curve through 6.05 million steps"></a>
+          <figcaption><strong>Full 30° learning curve</strong> · <a href="../presentation/data/full_30deg_training_trailing_50.csv">Trailing-50 data</a></figcaption>
+        </figure>
+        <figure class="panel">
+          <a href="../presentation/figures/02_reverse_ppo_training.png"><img loading="lazy" src="../presentation/figures/02_reverse_ppo_training.png" alt="90-degree PPO training return and docking rate"></a>
+          <figcaption><strong>90° training after the 30° warm start</strong> · <a href="../presentation/data/quarter_arc_training_episodes.csv">Episode data</a></figcaption>
+        </figure>
+        <figure class="panel">
+          <a href="../presentation/figures/01b_reverse_ppo_reward_equations.svg"><img loading="lazy" src="../presentation/figures/01b_reverse_ppo_reward_equations.png" alt="Equations for the compact PPO reward, including progress, alignment and dock proximity"></a>
+          <figcaption><strong>Compact reward equations</strong></figcaption>
+        </figure>
+        <figure class="panel">
+          <a href="../presentation/figures/01a_gaussian_reward_and_dock_proximity.svg"><img loading="lazy" src="../presentation/figures/01a_gaussian_reward_and_dock_proximity.png" alt="Gaussian alignment reward and dock-proximity shaping curves"></a>
+          <figcaption><strong>Gaussian alignment and proximity shaping</strong></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="comparisons" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">Compact and full-size comparisons</h2>
+      <div class="figure-grid">
+        <figure class="panel">
+          <a href="../presentation/figures/03_matched_compact_docking.svg"><img loading="lazy" src="../presentation/figures/03_matched_compact_docking.png" alt="Matched compact docking comparison for PPO and NMPC"></a>
+          <figcaption><strong>Matched compact starts</strong> · <a href="../presentation/data/compact_paired_comparison.csv">Paired results</a></figcaption>
+        </figure>
+        <figure class="panel">
+          <a href="../presentation/figures/04_speed_action_open_yard.svg"><img loading="lazy" src="../presentation/figures/04_speed_action_open_yard.png" alt="Open-yard results for B0r fixed reverse and B1 signed speed"></a>
+          <figcaption><strong>Signed speed in the full-size yard</strong> · <a href="../presentation/data/yard_feature_study_metrics.csv">Study data</a></figcaption>
+        </figure>
+      </div>
+      <h3>Full-size yard feature ladder</h3>
+      <p>Docking counts are from the archived test study. Each row is a separately trained full-size yard policy.</p>
+      <div class="table-scroll">
+        <table aria-label="Yard feature ladder docking counts">
+          <thead><tr><th>Configuration</th><th>Open yard</th><th>Obstacle layouts</th><th>Hard layouts</th></tr></thead>
+          <tbody id="ladder-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="noise" aria-labelledby="noise-title">
+      <div class="section-heading">
+        <h2 id="noise-title">Measurement-noise robustness</h2>
+        <a href="../../results/20261205-0026_comparison_maneuver-robustness/episodes_noise_filtered.csv">Download paired trials</a>
+      </div>
+      <p>Full-size 2D yard, four obstacle layouts, 100 paired episodes per setting. Gaussian noise affected measured position, heading, and hitch angle. PPO B3 and maneuver NMPC used the same fixed-gain observer (0.1) at the noisy settings.</p>
+      <div class="evidence-grid">
+        <figure class="panel">
+          <a href="../presentation/figures/06_gaussian_measurement_noise_results.svg"><img loading="lazy" src="../presentation/figures/06_gaussian_measurement_noise_results.png" alt="Docking success decreases under strong noise for both controllers, with PPO retaining more successes"></a>
+        </figure>
+        <div class="table-scroll">
+          <table aria-label="Docking results by noise level">
+            <thead><tr><th>Level</th><th>Position SD (m)</th><th>Angle SD (°)</th><th>PPO</th><th>NMPC</th></tr></thead>
+            <tbody id="noise-rows"></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="muted">The Gymnasium noise videos replay two archived seeds. The 100-trial study supplies the success rates above.</p>
+    </section>
+
+    <section id="mujoco" aria-labelledby="mujoco-title">
+      <div class="section-heading">
+        <h2 id="mujoco-title">MuJoCo camera previews</h2>
+        <a href="../../results/20261209-1636_submission_mujoco-replays/notes.md">Yard-design handoff</a>
+      </div>
+      <p>Three views of the same successful B4 obstacle detour in the current scene. Final recording is pending the revised yard and camera approval.</p>
+      <div class="camera-grid">
+        <figure class="panel">
+          <video controls preload="none" playsinline aria-label="High oblique MuJoCo preview" src="../../artifacts/20261209-1636_submission_mujoco-replays/camera-previews/camera_A.mp4"></video>
+          <figcaption>A · High oblique overview</figcaption>
+        </figure>
+        <figure class="panel">
+          <video controls preload="none" playsinline aria-label="Low follow MuJoCo preview" src="../../artifacts/20261209-1636_submission_mujoco-replays/camera-previews/camera_B.mp4"></video>
+          <figcaption>B · Low follow camera</figcaption>
+        </figure>
+        <figure class="panel">
+          <video controls preload="none" playsinline aria-label="Near top-down MuJoCo preview" src="../../artifacts/20261209-1636_submission_mujoco-replays/camera-previews/camera_C.mp4"></video>
+          <figcaption>C · Near top-down</figcaption>
+        </figure>
+      </div>
+      <div class="links">
+        <a href="../../artifacts/20261209-1636_submission_mujoco-replays/camera-previews/camera_comparison.png">Compare angles at the same instant</a>
+        <a href="../presentation/figures/05_obstacle_maneuver_sequence.png">Presentation obstacle sequence</a>
+      </div>
+    </section>
+
+    <section id="policies" aria-labelledby="policy-title">
+      <div class="section-heading">
+        <h2 id="policy-title">Policy catalog</h2>
+        <a href="../../models/best_policies/catalog.yaml">Catalog and checksums</a>
+      </div>
+      <p id="missing-policy" class="muted"></p>
+      <div class="table-scroll">
+        <table aria-label="Policy checkpoint catalog">
+          <thead><tr><th>Policy bundle</th><th>Training scenario</th><th>Actions</th><th>Observations</th><th>Source experiment</th></tr></thead>
+          <tbody id="policy-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a href="README.md">Edit this page or refresh its data</a>
+    <a href="../presentation/data/figure_sources.csv">Figure sources</a>
+  </footer>
+  <noscript><p class="wrap">Enable JavaScript to filter results, select a replay, and edit presentation notes.</p></noscript>
+</body>
+</html>

@@ -1,0 +1,51 @@
+experiment_id: 20261209-2319_ppo_noise_wall_diagnostic
+status: complete
+config: configs/experiments/20261209-2319_ppo_noise_wall_diagnostic.yaml
+git_commit: 63b303ceba2d04f80db6c46139a121e21ba5851c
+episode_fingerprint: 3c5df40d11b488f607ae4fc3ab556c088f82d858e35ce88fe6e00d2d22178925
+checkpoint_sha256: 82debec4f193af3328db57998b7bffc1566ef60bcf9de4d66d29a12662225695
+shared_case_geometry:
+- rear_wall
+- building_left_facade
+- building_right_facade
+results:
+- trial: gymnasium_baseline
+  backend: 2d
+  outcome: success
+  time_s: 40.9
+  steps: 409
+  task_collision_contacts: ''
+  wall_contacts_observed_at_control_ticks: {}
+  trailer_inside_usable_bay: true
+  trailer_footprint_min_x_m: 0.888683
+  rear_wall_safety_boundary_x_m: 0.15
+  longitudinal_error_m: 0.163151
+  lateral_error_m: 0.06292
+  trailer_heading_error_deg: 1.0996
+- trial: mujoco_baseline
+  backend: 3d
+  outcome: collision
+  time_s: 52.0
+  steps: 520
+  task_collision_contacts: trailer:rear_wall
+  wall_contacts_observed_at_control_ticks:
+    dock_left_wall: 59
+  trailer_inside_usable_bay: false
+  trailer_footprint_min_x_m: 0.138155
+  rear_wall_safety_boundary_x_m: 0.15
+  longitudinal_error_m: -0.552668
+  lateral_error_m: -0.156954
+  trailer_heading_error_deg: 2.66025
+- trial: mujoco_disable_side_wall_contacts
+  backend: 3d
+  outcome: collision
+  time_s: 44.2
+  steps: 442
+  task_collision_contacts: trailer:rear_wall
+  wall_contacts_observed_at_control_ticks: {}
+  trailer_inside_usable_bay: false
+  trailer_footprint_min_x_m: 0.093816
+  rear_wall_safety_boundary_x_m: 0.15
+  longitudinal_error_m: -0.611629
+  lateral_error_m: -0.113363
+  trailer_heading_error_deg: 2.00262

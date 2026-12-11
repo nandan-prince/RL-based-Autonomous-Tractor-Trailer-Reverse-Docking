@@ -1,0 +1,32 @@
+# Illustrative cross-dock design. Dimensions in m.
+# The selected target door defines the dock-local origin; +x faces the yard.
+specification_id: ltl-service-center-v1
+yard_width: 160.0
+yard_depth: 100.0
+terminal_length: 65.0
+terminal_depth: 18.0
+terminal_height: 6.0
+doors: 12
+door_pitch: 4.27
+door_width: 2.74
+door_height: 2.74
+platform_height: 1.25
+target_door: 6
+occupied_doors: [1, 2, 3, 4, 8, 10, 12]
+apron_depth: 58.0
+gate_center: -27.0
+gate_width: 11.0
+fence_height: 2.4
+# Positions are (outward depth, lateral coordinate from terminal center).
+staging: [[81, 48], [86, 54]]
+# Trailer tail x/y, trailer yaw and hitch angle in degrees for the live demo.
+demo_start: [46.5, 12.0, 55.0, 0.0]
+palette:
+  asphalt: '0.20 0.23 0.25 1'
+  concrete: '0.47 0.49 0.48 1'
+  wall: '0.47 0.54 0.59 1'
+  roof: '0.70 0.74 0.74 1'
+  trim: '0.10 0.20 0.29 1'
+  yellow: '0.88 0.68 0.22 1'
+  green: '0.20 0.74 0.43 1'
+  white: '0.83 0.86 0.83 1'

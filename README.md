@@ -381,6 +381,9 @@ pass the new path.
 
 ### 6. See the reference route in the MuJoCo viewer — Available
 
+For the 40-door cross-dock and the original 12-door demo, see the
+[LTL service-center guide](docs/design/ltl-service-center.md).
+
 Every docking episode starts by building a reference route for the trailer's
 docking point from the start pose to the dock target; the controller's job is
 to follow it. The MuJoCo viewer from steps 2–4 draws that route as a green
@@ -689,12 +692,21 @@ see the [NMPC integration handoff](docs/design/nmpc-integration-handoff.md).
 
 The Gymnasium environment is functional and interactive, the PPO pipeline
 trains and tests policies in 2D and 3D, and basic NMPC and LQR vertical slices
-are implemented. No trained PPO policy or controller comparison has been
-registered as an experiment. The 2D `--demo` is a
+are implemented. The final study includes trained PPO checkpoints and
+archived comparisons for the full-size yard. The 2D `--demo` is a
 constant reverse command used to validate the complete success path; it is not
 a controller-performance result. The 3D task uses the same observation,
 reward, and event definitions as 2D, but agreement of its episode events with
 2D has not been validated.
+
+## Final report and reproduction
+
+The [final report and Overleaf source](reports/phase2/) cover the compact
+development, full-size PPO and NMPC comparisons, matched sensor-noise sweep,
+and selected MuJoCo demonstrations. The
+[reproduction guide](docs/final-report-reproduction.md) provides pinned
+dependencies, training and evaluation commands, checkpoint locations, and
+the command that rebuilds the report's table and curves from archived trials.
 
 ## Team workflow
 

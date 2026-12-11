@@ -1,0 +1,4 @@
+case,controller,seed,outcome,terminal_reason,steps,time_s,tail_to_goal_m,route_remaining_m,solve_failures,wall_seconds
+east-to-west,ppo,820000,collision,collision,2357,235.70000000039732,0.584283498701096,0.0,,7.317784084007144
+east-to-west,ppo,820001,success,success,2341,234.10000000038968,0.20551757134469398,0.1865617496469527,,7.276930416934192
+east-to-west,nmpc,820001,stalled,time_limit,3948,394.800000001157,7.4892247666190945,7.484715677217941,2,77.8815447918605

@@ -649,6 +649,37 @@ objective and can favor aggressive corrections, so articulation, steering,
 and absolute-error terms remain active. It must be evaluated against version 1
 with identical training seeds, budgets, scenarios, and validation episodes.
 
+## Compact PPO speed-authority ablation
+
+**Status:** configured and software-checked; training and evaluation pending.
+
+Compare steering-only PPO to steering plus signed target speed in the same
+compact kinematic task. Use independent straight and mirrored 30° training
+cells, the same alignment/proximity reward, identical observation schema,
+and three paired training seed labels per cell. Both arms start from random
+weights. The signed arm uses the plant speed limits and the existing
+acceleration supervisor. In particular, its reverse-speed ceiling is equal
+to the fixed arm's reverse speed. Learning curves and final-checkpoint
+evaluation remain separate. The latter replays a frozen 100-start set for
+each route and reports paired docking differences per training seed.
+
+The full-size yard speed study remains a separate experiment. A result in
+this ablation does not isolate a reward change or establish a benefit on
+the yard. See the [runbook](../scripts/README.md#compact-ppo-speed-control-ablation)
+for config and output locations.
+
+## Single mixed-route compact PPO speed policy
+
+**Status:** configured; training and evaluation pending.
+
+The active handoff trains one signed-speed checkpoint from scratch with
+straight and mirrored 30° episodes in alternating route families. This
+retains the compact plant and Gaussian alignment/proximity reward. Evaluate
+the same final checkpoint on the straight and 30° frozen sets and show
+training curves by route. Older fixed-speed policies are descriptive
+references. The paired ablation remains available only with its explicit
+configuration.
+
 ## D-023 — Obstacle avoidance belongs to the route planner; controllers track and sense
 
 **Date:** 2026-12-03

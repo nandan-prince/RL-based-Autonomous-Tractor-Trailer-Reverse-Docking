@@ -1,0 +1,12 @@
+experiment_id: 20261209-2251_ppo_policy2_quarter_arc_transfer
+purpose: Replay the unchanged full-size Policy 2 checkpoint on an original-side quarter arc
+checkpoint: models/ladder_b3_obstacle_training.dockpolicy.zip
+checkpoint_sha256: 82debec4f193af3328db57998b7bffc1566ef60bcf9de4d66d29a12662225695
+training_run: 20261204-1235_ppo_yardman8-q-s0-run-1-of-1
+scenario: configs/scenarios/b4_probes/quarter_positive_v1.yaml
+route: 12 m radius positive-side quarter arc with a tangent straight approach
+seed: 500000
+backends: [2d, 3d]
+max_episode_steps: 2500
+action_mode: maneuver
+playback: 4

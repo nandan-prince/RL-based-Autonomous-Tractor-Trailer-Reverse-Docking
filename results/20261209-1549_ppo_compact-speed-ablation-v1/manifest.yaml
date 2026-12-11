@@ -1,0 +1,37 @@
+experiment_id: 20261209-1549_ppo_compact-speed-ablation-v1
+status: interrupted
+config: configs\experiments\20261209-1549_ppo_compact-speed-ablation-v1.yaml
+git:
+  commit: 6fa917e367c6adece7f5e8df3a86e707165470af
+  dirty: true
+  diff_sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+runtime:
+  python: 3.12.0
+  platform: Windows-11-10.0.26300-SP0
+  machine: AMD64
+  command:
+  - C:\Users\chris\Documents\Github Repos\tractor-trailer-docking\src\trailer_docking\training\speed_ablation.py
+  - --experiment-id
+  - 20261209-1549_ppo_compact-speed-ablation-v1
+dependencies:
+  gymnasium: 1.4.0
+  stable-baselines3: 2.9.2
+  torch: 2.15.0
+  numpy: 2.5.4
+  matplotlib: 3.11.2
+inputs:
+  C:\Users\chris\Documents\Github Repos\tractor-trailer-docking\src\trailer_docking\training\speed_ablation.py: cd4618520d1fe37cd5a80ba627efc707523584a64a878f2f41537f5d036a4b60
+  configs\environments\gymnasium_open_arc_speed_ablation_v1.yaml: fd201ffd4495dab12d2f82d9597b8ec25295a1e27c5cd8a4859f86836782c743
+  configs\environments\open_dock_training_v1.yaml: 51c6a69c21f87a327f51d363d3034024950bb582f7d3cf40b432084c82ee8d25
+  configs\scenarios\speed_ablation_arc30_v1.yaml: 8ffb5c3313b00dd49dff0a30f41e5d28bde5b5d94e8c928246f288c597723c68
+  configs\scenarios\speed_ablation_straight_v1.yaml: 1256bfbdaf9232b5bd03017c8496c6495c1441f5b53ccac2ca76f5feb00180e5
+  configs\training\ppo_compact_speed_ablation_v1.yaml: ca4716fa380d2a8af0bc4c9cf1813e8f14d19b7789af286e33add30a336b0db5
+  configs\vehicles\compact_semitrailer_v1.yaml: a04a3e7188caeb55c3db1473349e34ac90b45fe34d62815414965660bacc7f25
+resolved_episodes: resolved_episodes.yaml
+runs:
+- route: straight
+  arm: fixed_reverse
+  seed: 0
+  status: running
+  training_csv: training/straight_fixed_reverse_seed0.csv
+presentation_figures: reports\presentation\20261209-1549_ppo_compact-speed-ablation-v1

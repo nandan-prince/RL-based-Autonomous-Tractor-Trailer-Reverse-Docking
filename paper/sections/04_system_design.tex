@@ -73,6 +73,64 @@ regression test separately transforms the tractor pose, trailer pose, and hitch
 point and requires both transformed body hitch locations to agree with the
 transformed hitch marker to numerical precision.
 
+\subsection{Full-size MuJoCo terminal demonstrator}
+
+The optional terminal scene retains the full-size rig and the active door's
+dock-local frame. Procedural geometry depicts a bounded cross-dock facility
+with numbered doors, an apron, and separate staging. Published terminal
+examples and loading-dock planning guidance informed the visual layout
+\cite{xpoSaltLakeCenter,setzerPontiacTerminal,sercoDockPlanning}. The dimensions
+in Table~\ref{tab:ltl-demo} define this illustrative simulation. The visual
+door opening and platform are independent of the project scoring envelope.
+
+\begin{table}[ht]
+  \centering
+  \caption{Full-size terminal demonstration geometry.}
+  \label{tab:ltl-demo}
+  \begin{tabular}{ll}
+    \toprule
+    Parameter & Value \\
+    \midrule
+    Operating yard (width $\times$ depth) & $160\times100\,\mathrm{m}$ \\
+    Terminal (length $\times$ depth $\times$ height) & $65\times18\times6\,\mathrm{m}$ \\
+    Concrete apron depth & $58\,\mathrm{m}$ \\
+    Door count, pitch & 12, $4.27\,\mathrm{m}$ \\
+    Visual door (width $\times$ height) & $2.74\times2.74\,\mathrm{m}$ \\
+    Scoring bay (width $\times$ depth) & $3.70\times18\,\mathrm{m}$ \\
+    Occupied doors, staged trailers & 7, 2 \\
+    Fence entrance width & $11\,\mathrm{m}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/ltl_service_center_approach.png}
+  \caption{MuJoCo terminal demonstrator from the loading apron. The green
+  guide marks the planned route to the assigned door, 06.}
+  \label{fig:ltl-service-center}
+\end{figure}
+
+Hybrid A* and the 3D task share planar obstacle footprints for fencing,
+structures, and parked trailers. Each footprint has a corresponding static
+MuJoCo collision box in the physical scene. The renderer adds shape detail
+separately and uses the same simulated rig state. A visual-only parked-trailer
+mode excludes those footprints from physics and planning. The fixed-seed
+physical replay \texttt{20261210-0735\_service-center\_mujoco-demo} is a separate
+functional demonstration. The original controller benchmarks use their
+original scenario definitions.
+
+The follow-up campus variant expands the operating area to $320\times200\,\mathrm{m}$,
+with 20 doors on each face of the central terminal and staging rows beside
+both aprons. The 40-door manifest assigns a site pose to each bay. A live
+assignment changes the dock frame, including a $180^\circ$ rotation when
+switching faces. The same transformation is applied to the initial rig pose
+and the static collision footprints before Hybrid A* generates the reference.
+The render frame stays fixed during reassignment. The controller consumes the
+resulting dock-relative reference through the existing interface. These long
+routes use a separate simulation task configuration so the original timing
+and policy-comparison protocols remain reproducible.
+
 \subsection{Implemented software contracts}
 
 \implemented{} components currently include immutable state and command

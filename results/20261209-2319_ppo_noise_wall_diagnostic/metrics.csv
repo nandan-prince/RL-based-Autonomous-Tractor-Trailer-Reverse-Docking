@@ -1,0 +1,4 @@
+trial,backend,outcome,time_s,steps,task_collision_contacts,wall_contacts_observed_at_control_ticks,trailer_inside_usable_bay,trailer_footprint_min_x_m,rear_wall_safety_boundary_x_m,longitudinal_error_m,lateral_error_m,trailer_heading_error_deg
+gymnasium_baseline,2d,success,40.9,409,,{},True,0.888683,0.15,0.163151,0.06292,1.0996
+mujoco_baseline,3d,collision,52.0,520,trailer:rear_wall,{'dock_left_wall': 59},False,0.138155,0.15,-0.552668,-0.156954,2.66025
+mujoco_disable_side_wall_contacts,3d,collision,44.2,442,trailer:rear_wall,{},False,0.093816,0.15,-0.611629,-0.113363,2.00262

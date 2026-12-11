@@ -95,7 +95,11 @@ class MujocoFrameRenderer:
         self._renderer = mujoco.Renderer(model, height=height, width=width)
 
     def render(
-        self, data: Any, route: Sequence[Point2D] | None = None
+        self,
+        data: Any,
+        route: Sequence[Point2D] | None = None,
+        *,
+        camera: Any = None,
     ) -> NDArray[np.uint8]:
         """Return a ``(height, width, 3)`` image of the current simulation.
 
@@ -105,7 +109,9 @@ class MujocoFrameRenderer:
 
         import mujoco
 
-        self._renderer.update_scene(data, camera=self._camera)
+        self._renderer.update_scene(
+            data, camera=self._camera if camera is None else camera
+        )
         scene = self._renderer.scene
         color = np.array(ROUTE_COLOR, dtype=np.float32)
         for start, end in pairwise(route or ()):

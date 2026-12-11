@@ -1,0 +1,12 @@
+experiment_id: 20261209-2310_comparison_mujoco_noise_slide_pair
+purpose: MuJoCo counterparts to the two strongest-noise GIFs on the presentation slide
+frozen_cases: results/20261209-1636_submission_mujoco-replays/resolved_cases.yaml
+case: noise-high-820000
+seed: 820000
+backend: 3d
+policy2_checkpoint: models/ladder_b3_obstacle_training.dockpolicy.zip
+policy2_checkpoint_sha256: 82debec4f193af3328db57998b7bffc1566ef60bcf9de4d66d29a12662225695
+measurement_noise_std_m_rad_rad: [0.40, 0.03490658503988659, 0.03490658503988659]
+observer_gain: 0.1
+follow_camera: true
+playback: 4

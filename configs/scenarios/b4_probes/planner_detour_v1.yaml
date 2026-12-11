@@ -1,0 +1,15 @@
+# Layout adapted from reports/maneuver_demo, with B4's variant-S task.
+name: b4-probe-planner-detour-v1
+vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+dock_path: configs/environments/service_center_dock_v1.yaml
+task_path: configs/environments/service_center_maneuver_s_v1.yaml
+action_mode: maneuver
+planner: hybrid_astar
+start:
+  standoff: [30.0, 30.0]
+  lateral: [14.0, 14.0]
+  trailer_yaw: [1.5707963267948966, 1.5707963267948966]
+  articulation: [0.0, 0.0]
+obstacles:
+  - {x: 26.0, y: 6.0, length: 6.0, width: 2.5, yaw: 1.2, height: 3.0}
+  - {x: 16.0, y: -6.0, length: 2.4, width: 1.2, yaw: 0.0, height: 2.0}

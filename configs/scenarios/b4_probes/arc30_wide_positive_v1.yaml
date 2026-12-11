@@ -1,0 +1,13 @@
+# Exploratory B4 policy probe in dock-local coordinates.
+name: b4-probe-arc30-wide-positive-v1
+vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+dock_path: configs/environments/service_center_dock_v1.yaml
+task_path: configs/environments/service_center_maneuver_s_v1.yaml
+action_mode: maneuver
+planner: arc_30
+start:
+  standoff: [30, 30]
+  lateral: [2.411542731880104, 2.411542731880104]
+  trailer_yaw: [0.5235987755982988, 0.5235987755982988]
+  articulation: [0.0, 0.0]
+obstacles: []

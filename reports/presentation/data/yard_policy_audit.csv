@@ -1,0 +1,10 @@
+condition,controller,episodes,obstacle_layouts_sampled,docks,mean_dock_time_s
+open,Policy 1,100,0,100,73.09100
+open,Policy 2,100,0,100,52.08400
+open,Maneuver NMPC,100,0,97,81.66598
+obst,Policy 1,100,4,94,72.87021
+obst,Policy 2,100,4,99,54.17273
+obst,Maneuver NMPC,100,4,96,84.59479
+hard,Policy 1,100,12,39,108.03333
+hard,Policy 2,100,12,84,71.67024
+hard,Maneuver NMPC,100,12,94,115.19255

@@ -1,0 +1,4 @@
+seed,outcome,stalled,steps,time_s,lateral_error_m,longitudinal_error_m,trailer_heading_error_deg,solve_failures,planner_fallback,archived_fingerprint,replay_fingerprint
+900000,time_limit,True,1055,105.5,0.25026,-0.056196,1.34061,0,False,006387397611c4e35e043989196e2f568471f5be167ad1dda19e894e9991d9fa,62242a4830276aff9cd6c134494d8ea4c8c7f3bdb2a03eebd26dafbd7811f035
+900023,time_limit,True,790,79.0,0.239616,-0.008814,-4.01514,0,False,45c9e084ccd03a761a9e02403de687849783679a357249e354b1379bff90bc9c,b43f78cefedddc54faff06a3d77aeb2aac21915d9cfdd454a7849b764fa7d5c3
+900031,time_limit,True,952,95.2,0.503135,-0.058309,-4.14896,0,False,d3192288a6603f3ba2777cf7a616adbb9b21fb28df7b0ea0fdc321665f197994,215c25507f90d309c0d7492277ae048d56343ddfe2feeffb929d80b27c010116

@@ -1,0 +1,13 @@
+# Exploratory B4 policy probe in dock-local coordinates.
+name: b4-probe-s-curve-positive-v1
+vehicle_path: configs/vehicles/full_size_semitrailer_v1.yaml
+dock_path: configs/environments/service_center_dock_v1.yaml
+task_path: configs/environments/service_center_maneuver_s_v1.yaml
+action_mode: maneuver
+planner: curve_gentle
+start:
+  standoff: [26.0, 26.0]
+  lateral: [12, 12]
+  trailer_yaw: [0.0, 0.0]
+  articulation: [0.0, 0.0]
+obstacles: []

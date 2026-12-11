@@ -1,0 +1,4 @@
+figure,source
+yard_policy2_vs_nmpc_noise,results/20261205-0026_comparison_maneuver-robustness/metrics.csv
+yard_policy2_training,results/20261204-1235_ppo_yardman8-q-s0-run-1-of-1/metrics.csv
+yard_policy2_poster and yard_policy2_docked,results/20261209-1636_submission_gymnasium-replays/cases/yard-detour__yard-b3-obstacle-training.json

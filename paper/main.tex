@@ -1,18 +1,10 @@
 \documentclass[conference]{IEEEtran}
 
+\usepackage[T1]{fontenc}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
-\usepackage{xcolor}
-
-\definecolor{implementedgreen}{RGB}{0,110,55}
-\definecolor{plannedblue}{RGB}{30,80,160}
-\definecolor{openorange}{RGB}{180,95,0}
-\newcommand{\implemented}{\textcolor{implementedgreen}{\textbf{Implemented}}}
-\newcommand{\planned}{\textcolor{plannedblue}{\textbf{Planned}}}
-\newcommand{\openitem}{\textcolor{openorange}{\textbf{Open}}}
-
 \title{Trajectory-Aware Control for Autonomous\\
 Tractor--Semitrailer Reverse Docking}
 \author{
@@ -28,32 +20,22 @@ Tractor--Semitrailer Reverse Docking}
 \maketitle
 
 \begin{abstract}
-This report documents the staged development of a simulation-based autonomous
-reverse-docking system for a tractor connected to one conventional
-semitrailer. The core study will compare a trajectory-relative Proximal Policy
-Optimization (PPO) controller with a nonlinear model predictive controller
-(NMPC) under a shared vehicle, task, safety, and evaluation definition. A fast
-two-dimensional kinematic implementation is the required experimental
-platform. The shared vehicle core, canonical two-dimensional kinematic backend,
-and a configuration-generated MuJoCo vehicle, dock, and adapter are implemented
-and covered by engineering validation. Direct low-speed plant trajectories are
-compared across the two backends. The two-dimensional Gymnasium docking task,
-path-relative observation, safety events, reward decomposition, and interactive
-renderer are also implemented. A separately configured full-size interactive
-case demonstrates the same 2D stack in a $200\times100\,\mathrm{m}$ service
-yard. A deterministic trajectory-error LQR and a basic fixed-speed NMPC now
-complete straight-path closed-loop acceptance maneuvers through a shared
-controller interface. A PPO training framework runs the task on either plant,
-repeats and tests training runs, and exports reloadable policies. Its optimizer
-and reward settings are explicit, and a fingerprinted episode resolver supports
-paired controller/backend evaluation. Classical-controller settings and
-train/validation/test split ownership are versioned, formal comparisons can
-write immutable evidence packages, and a gated three-stage PPO curriculum is
-implemented. Three smooth predefined curve templates, deterministic
-per-episode template sampling, a curved-path curriculum, and a controlled
-multi-seed reward-study runner are also implemented. The framework is
-software-tested. Exploratory 2D PPO runs evaluate aligned-start reversing and
-small-perturbation recovery in an open bay. A separately named maneuver variant with speed authority, planned forward/reverse routes, and obstacle layouts has exploratory multi-seed PPO runs, development-level comparisons with two-action NMPC and LQR, one validation-selected comparison with a single test run, and development-level measurement-noise and model-mismatch sweeps. Tuned PPO on the primary task, curved-path validation, MuJoCo task-event parity, and held-out comparative results on the primary task remain planned.
+We study trajectory-aware reverse docking for a tractor and semitrailer in a
+simulated logistics yard. The system combines a Gymnasium kinematic plant, a
+MuJoCo plant, predefined and Hybrid A* references, and controllers based on
+Proximal Policy Optimization (PPO) and nonlinear model predictive control
+(NMPC). Phase 1 established low-speed open-loop agreement between the
+plants and successful fixed-speed LQR and NMPC docking on a perturbed
+straight start. Phase 2 separated curve tracking from terminal docking and reproduced
+selected PPO outcomes in both simulators. In matched full-size 2D evaluations, both PPO policies docked on all
+100 open-yard starts. The learned-speed configuration averaged 52.1\,s versus
+73.1\,s for fixed-speed PPO. On hard layouts, NMPC docked in 94 of 100 trials
+and learned-speed PPO in 84. In a separate 100-pair sensor-noise sweep, the
+same learned-speed policy docked 70 times versus 18 for NMPC at
+0.40\,m position and $2^\circ$ angular noise standard deviations. Selected
+MuJoCo runs demonstrate successful transfer, with contact failures on other
+starts. The results characterize a trade-off between maneuver time,
+geometric difficulty, and sensitivity to the tested sensing conditions.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -61,16 +43,7 @@ tractor--semitrailer, reverse docking, reinforcement learning, proximal policy
 optimization, nonlinear model predictive control, MuJoCo
 \end{IEEEkeywords}
 
-\input{sections/01_introduction}
-\input{sections/02_related_work}
-\input{sections/03_problem_formulation}
-\input{sections/04_system_design}
-\input{sections/05_methods}
-\input{sections/06_experimental_protocol}
-\input{sections/07_development_status}
-\input{sections/08_results}
-\input{sections/09_discussion}
-\input{sections/10_conclusion}
+\input{sections/final_report}
 
 \bibliographystyle{IEEEtran}
 \bibliography{references}

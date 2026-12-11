@@ -1,0 +1,15 @@
+experiment_id: 20261209-2342_ppo_policy1_mirrored_quarter_arc
+purpose: Matched full-size mirrored quarter-arc replay of the fixed-reverse checkpoint
+title: Policy 1 PPO · Mirrored 90° curve
+policy_number: 1
+checkpoint: models/ladder_b0r_fixed_speed_new_reward.dockpolicy.zip
+checkpoint_sha256: 07c1e00c1d4bcb72060e36a07b4fb2b5fcad118e9d1793be654c0a01b34d1079
+scenario: configs/scenarios/b4_probes/quarter_negative_v1.yaml
+mirror_of: results/20261209-2300_ppo_policy1_quarter_arc_transfer/resolved_episode.yaml
+seed: 500000
+backends: [2d, 3d]
+max_episode_steps: 2500
+action_mode: fixed_reverse
+camera_lateral: -9
+playback: 4
+media_folder: policy1_mirrored_quarter_arc

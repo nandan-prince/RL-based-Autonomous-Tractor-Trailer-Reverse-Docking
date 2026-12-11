@@ -1,0 +1,3 @@
+route,arm,seed,episodes,docks,success_rate,outcomes,mean_success_time_s,trials_with_forward_motion
+arc30,signed_speed,0,100,0,0.0,{'time_limit': 100},,100
+straight,signed_speed,0,100,10,0.1,"{'success': 10, 'time_limit': 90}",84.11,90

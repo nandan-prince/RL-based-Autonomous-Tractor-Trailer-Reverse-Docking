@@ -1,0 +1,13 @@
+scenario,controller,experiment_id,set,condition,rung,method,episodes,successes,success_percent,wilson95_low,wilson95_high,n_collision,n_jackknife,n_time_limit,n_out_of_bounds,mean_time_s_successes,mean_path_m_successes,mean_policy_ms,solve_failures,planner_fallbacks
+open,Policy 1,20261208-1410_comparison_maneuver-feature-ladder,test,open,b0r,ppo,100,100,100.0,96.3,100.0,0,0,0,0,73.09,36.08,0.192,0,0
+open,Policy 2,20261208-1410_comparison_maneuver-feature-ladder,test,open,b3,ppo,100,100,100.0,96.3,100.0,0,0,0,0,52.08,51.72,0.183,0,0
+open,NMPC,20261208-1410_comparison_maneuver-feature-ladder,test,open,b2,nmpc,100,97,97.0,91.5,99.0,0,0,3,0,81.67,51.16,20.301,0,0
+open,Fixed-speed NMPC,20261208-1410_comparison_maneuver-feature-ladder,test,open,b0,nmpc,100,70,70.0,60.4,78.1,16,14,0,0,73.1,36.09,6.5,0,0
+obst,Policy 1,20261208-1410_comparison_maneuver-feature-ladder,test,obst,b0r,ppo,100,94,94.0,87.5,97.2,6,0,0,0,72.87,35.94,0.199,0,0
+obst,Policy 2,20261208-1410_comparison_maneuver-feature-ladder,test,obst,b3,ppo,100,99,99.0,94.6,99.8,1,0,0,0,54.17,54.16,0.186,0,1
+obst,NMPC,20261208-1410_comparison_maneuver-feature-ladder,test,obst,b2,nmpc,100,96,96.0,90.2,98.4,1,0,3,0,84.59,53.49,20.575,0,1
+obst,Fixed-speed NMPC,20261208-1410_comparison_maneuver-feature-ladder,test,obst,b0,nmpc,100,70,70.0,60.4,78.1,18,12,0,0,72.38,35.69,6.508,0,0
+hard,Policy 1,20261208-1410_comparison_maneuver-feature-ladder,test,hard,b0r,ppo,100,39,39.0,30.0,48.8,6,55,0,0,108.03,52.16,0.2,0,0
+hard,Policy 2,20261208-1410_comparison_maneuver-feature-ladder,test,hard,b3,ppo,100,84,84.0,75.6,89.9,1,3,12,0,71.67,71.12,0.188,0,1
+hard,NMPC,20261208-1410_comparison_maneuver-feature-ladder,test,hard,b2,nmpc,100,94,94.0,87.5,97.2,0,4,2,0,115.19,72.68,23.104,1,1
+hard,Fixed-speed NMPC,20261208-1410_comparison_maneuver-feature-ladder,test,hard,b0,nmpc,100,13,13.0,7.8,21.0,10,77,0,0,104.0,51.38,9.665,0,0

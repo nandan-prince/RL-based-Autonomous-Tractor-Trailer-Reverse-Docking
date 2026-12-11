@@ -1,0 +1,6 @@
+experiment_id: 20261209-2319_ppo_noise_wall_diagnostic
+purpose: Check whether MuJoCo's physical side walls explain the noisy Policy 2 collision
+source_comparison: configs/experiments/20261209-2310_comparison_mujoco_noise_slide_pair.yaml
+seed: 820000
+checks: [gymnasium_baseline, mujoco_baseline, mujoco_disable_side_wall_contacts]
+exclusion: Keep rear-wall physics, all obstacles, and shared task collision scoring enabled

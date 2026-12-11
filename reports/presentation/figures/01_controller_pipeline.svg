@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="838.8pt" height="151.2pt" viewBox="0 0 838.8 151.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-09T13:21:08.455791</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 151.2 
+L 838.8 151.2 
+L 838.8 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 2.097 101.895652 
+L 155.877 101.895652 
+L 155.877 12.490435 
+L 2.097 12.490435 
+z
+" clip-path="url(#p7a9e3d4ddc)" style="fill: #eaf2ee; stroke: #d7e4de; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 178.245 101.895652 
+L 347.403 101.895652 
+L 347.403 12.490435 
+L 178.245 12.490435 
+z
+" clip-path="url(#p7a9e3d4ddc)" style="fill: #eaf2ee; stroke: #d7e4de; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 370.47 101.895652 
+L 555.705 101.895652 
+L 555.705 12.490435 
+L 370.47 12.490435 
+z
+" clip-path="url(#p7a9e3d4ddc)" style="fill: #eaf2ee; stroke: #d7e4de; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 578.772 101.895652 
+L 834.606 101.895652 
+L 834.606 12.490435 
+L 578.772 12.490435 
+z
+" clip-path="url(#p7a9e3d4ddc)" style="fill: #eaf2ee; stroke: #d7e4de; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 719.97 101.895652 
+L 719.97 128.848696 
+L 262.125 128.848696 
+" clip-path="url(#p7a9e3d4ddc)" style="fill: none; stroke: #475e5c; stroke-width: 1.2; stroke-linecap: square"/>
+   </g>
+   <g id="text_1">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #205a48" x="78.987" y="44.702609" transform="rotate(-0 78.987 44.702609)">Reference</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #172b2b" x="78.987" y="77.572174" transform="rotate(-0 78.987 77.572174)">Known dock + route</text>
+   </g>
+   <g id="text_3">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #205a48" x="262.824" y="44.702609" transform="rotate(-0 262.824 44.702609)">State and preview</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #172b2b" x="262.824" y="77.572174" transform="rotate(-0 262.824 77.572174)">Pose, hitch, path error</text>
+   </g>
+   <g id="text_5">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #205a48" x="463.0875" y="44.702609" transform="rotate(-0 463.0875 44.702609)">PPO or NMPC</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #172b2b" x="463.0875" y="77.572174" transform="rotate(-0 463.0875 77.572174)">Bounded steering rate</text>
+   </g>
+   <g id="text_7">
+    <text style="font-weight: 700; font-size: 15px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #205a48" x="706.689" y="44.702609" transform="rotate(-0 706.689 44.702609)">Vehicle simulator</text>
+   </g>
+   <g id="text_8">
+    <text style="font-size: 12px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #172b2b" x="706.689" y="77.572174" transform="rotate(-0 706.689 77.572174)">2D Gymnasium / 3D MuJoCo</text>
+   </g>
+   <g id="patch_6">
+    <path d="M 158.580335 57.850435 
+Q 166.712479 57.850435 173.055769 57.850435 
+" style="fill: none; stroke: #475e5c; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 168.255769 55.450435 
+L 173.055769 57.850435 
+L 168.255769 60.250435 
+" style="fill: none; stroke: #475e5c; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 350.101215 57.850435 
+Q 358.588511 57.850435 365.286952 57.850435 
+" style="fill: none; stroke: #475e5c; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 360.486952 55.450435 
+L 365.286952 57.850435 
+L 360.486952 60.250435 
+" style="fill: none; stroke: #475e5c; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 558.403215 57.850435 
+Q 566.890511 57.850435 573.588952 57.850435 
+" style="fill: none; stroke: #475e5c; stroke-width: 1.6; stroke-linecap: round"/>
+    <path d="M 568.788952 55.450435 
+L 573.588952 57.850435 
+L 568.788952 60.250435 
+" style="fill: none; stroke: #475e5c; stroke-width: 1.6; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 262.125 126.851565 
+Q 262.125 115.374343 262.125 105.238762 
+" style="fill: none; stroke: #475e5c; stroke-width: 1.2; stroke-linecap: round"/>
+    <path d="M 259.725 110.038762 
+L 262.125 105.238762 
+L 264.525 110.038762 
+" style="fill: none; stroke: #475e5c; stroke-width: 1.2; stroke-linecap: round"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #475e5c" x="489.3" y="148.570435" transform="rotate(-0 489.3 148.570435)">Measured simulator state feeds back at the next step</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p7a9e3d4ddc">
+   <rect x="0" y="0" width="838.8" height="151.2"/>
+  </clipPath>
+ </defs>
+</svg>

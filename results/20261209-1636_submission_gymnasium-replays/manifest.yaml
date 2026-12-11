@@ -1,0 +1,36 @@
+experiment_id: 20261209-1636_submission_gymnasium-replays
+status: complete
+backend: 2d
+git_commit: cc7fa5d72d5ab3c8705ea5d522ad346fc3665ba2
+versions:
+  gymnasium: 1.4.0
+  casadi: 3.8.2
+  numpy: 2.4.6
+  torch: 2.15.0
+  matplotlib: 3.11.2
+inputs_sha256:
+  /Users/nandanprince/Desktop/Autonomous Trailer reverse docking/scripts/record_submission_3d.py: 0bdc3e124aa2bea6825787cd62f5fa1b8dd6747c3617224c2bba944138a3bbd2
+  configs/controllers/baseline_controllers_v1.yaml: d3ba057bcae4b63cbd41624aa29a9671ca6491c66e0fe0aa5e61092e71e7fecd
+  configs/controllers/maneuver_controllers_v1.yaml: 0ab44430770cbb9f9478422ed7dfbca2eed94d6cd31085bb3bf68df83bcb2331
+  configs/environments/gymnasium_docking_v1.yaml: 9d74b6fe9081069dadb574fcdcbb7897f4613a8b3b4b0e48b838f934b92d4a0f
+  configs/environments/gymnasium_open_arc_alignment_proximity_v1.yaml: 36696d8b69d7618094309626f856d8abd6615960a45702c56b13b0215dd22b70
+  configs/environments/gymnasium_open_arc_full_rig_finish_v1.yaml: 94a85589276e3294f078bef1899ada2c4eeb81168cd268433fbe0003fe986829
+  configs/environments/open_dock_training_v1.yaml: 228046a7489fa74feeb6321fed2e12fa774c4b960086cc3db49767db73e1dddf
+  configs/environments/service_center_dock_v1.yaml: 12aa08e60263a3f7c45804701f9c9f688d94422ba539e91c3654ca4634fc043c
+  configs/environments/service_center_maneuver_p_v1.yaml: 6ebb51f45a92e53f2ed78ccbc68057ce16bb85d677899b3afea394616edd1b96
+  configs/environments/service_center_maneuver_s_v1.yaml: eb205c0602aa965757c8273c48bb462fd971972682336fc3ff89cae0f3457abd
+  configs/vehicles/compact_semitrailer_v1.yaml: 795c256aa9e8683a035083bdf5cd01fe1fc05e267ba7c632877c89871856252d
+  configs/vehicles/full_size_semitrailer_v1.yaml: e7d1b30f0beec4022cdca5d0dc236fb6be667c79d661553794348bff1b278474
+catalog: models/best_policies/catalog.yaml
+resolved_cases: resolved_cases.yaml
+videos: artifacts/20261209-1636_submission_gymnasium-replays/videos
+expected_runs: 51
+noise_evidence_2d: results/20261205-0026_comparison_maneuver-robustness/metrics.csv
+interpretation: Selected Gymnasium video replays and paired two-seed probes.
+tracking: artifacts/20261209-1636_submission_gymnasium-replays/tracking
+frozen_source: results/20261209-1636_submission_mujoco-replays/resolved_cases.yaml
+frozen_sha256: c54330c8af934c345b9bdf5bcba0b2900249d9c185a57312afa74799a97a3709
+replay_runner_sha256: 2945fd4efa6a47b43d545ae5bfbd6b26d8be2e0bc81315695ece1b1295e40fd3
+recorded_runs: 51
+failures: {}
+docks: 39

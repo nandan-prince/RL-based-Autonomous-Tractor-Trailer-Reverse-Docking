@@ -1,0 +1,4 @@
+status: complete
+config: configs/experiments/20261209-2325_comparison_mujoco_noise_demo_search.yaml
+candidate_count: 16
+selected_seed: 820002

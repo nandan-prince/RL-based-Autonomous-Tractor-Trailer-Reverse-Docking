@@ -1,10 +1,22 @@
-# Phase 2 progress report
+# Group 20 final report and Phase 2 archive
 
-The cumulative submission is now the [existing IEEE course report](../phase1/ieee/main.tex).
-This directory holds supplementary Phase 2 notes and reproduction commands.
+- [Unpacked Overleaf project](group20-final-overleaf/)
+- [Overleaf project ZIP](group20-final-overleaf.zip)
+- [Compiled IEEE report](group20-final-report.pdf)
+- [Editable repository source](../../paper/main.tex)
+- [Code and result reproduction](../../docs/final-report-reproduction.md)
 
-Upload [main.tex](main.tex) to an IEEE conference project in Overleaf and
-select it as the main document. This report uses only standard LaTeX packages.
+For an existing Overleaf project, upload the contents of
+\`group20-final-overleaf/\`, keeping the \`sections/\` and \`figures/\`
+folders. Set \`main.tex\` as the main document and use **pdfLaTeX**. To create
+a fresh Overleaf project in one step, choose **Upload Project** and select
+the ZIP. The unpacked folder and ZIP contain the same report sources.
+
+## Phase 2 progress archive
+
+[The original progress source](main.tex) and the evidence below document
+the Phase 2 recovery experiments. The final cumulative submission is linked
+above.
 
 ## Evidence
 

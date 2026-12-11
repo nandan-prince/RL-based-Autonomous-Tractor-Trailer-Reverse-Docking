@@ -1,0 +1,168 @@
+{
+  "experiment_id": "20261205-1837_comparison_maneuver-final-test",
+  "results": {
+    "candidates_heldout_p|heldout-p|ppo-slr-s0-final": {
+      "successes": 100,
+      "episodes": 100,
+      "wilson95": [
+        0.963,
+        1.0
+      ]
+    },
+    "candidates_heldout_p|heldout-p|ppo-slr-s1-final": {
+      "successes": 100,
+      "episodes": 100,
+      "wilson95": [
+        0.963,
+        1.0
+      ]
+    },
+    "candidates_heldout_p|heldout-p|ppo-slr-s2-final": {
+      "successes": 100,
+      "episodes": 100,
+      "wilson95": [
+        0.963,
+        1.0
+      ]
+    },
+    "candidates_heldout_p|heldout-p|ppo-warm-s1-1200000": {
+      "successes": 99,
+      "episodes": 100,
+      "wilson95": [
+        0.9455,
+        0.9982
+      ]
+    },
+    "test2_s|test2-s|nmpc": {
+      "successes": 92,
+      "episodes": 100,
+      "wilson95": [
+        0.85,
+        0.9589
+      ]
+    },
+    "test2_s|test2-s|lqr": {
+      "successes": 30,
+      "episodes": 100,
+      "wilson95": [
+        0.2189,
+        0.3958
+      ]
+    },
+    "test2_s|test2-s|ppo-selected": {
+      "successes": 93,
+      "episodes": 100,
+      "wilson95": [
+        0.8625,
+        0.9657
+      ]
+    },
+    "test2_s|test2-s|ppo-slr-s1-final": {
+      "successes": 86,
+      "episodes": 100,
+      "wilson95": [
+        0.7786,
+        0.9147
+      ]
+    },
+    "test2_s|test2-s|ppo-slr-s2-final": {
+      "successes": 87,
+      "episodes": 100,
+      "wilson95": [
+        0.7902,
+        0.9224
+      ]
+    },
+    "test2_s|test2-s|ppo-warm-s1-1200000": {
+      "successes": 95,
+      "episodes": 100,
+      "wilson95": [
+        0.8882,
+        0.9785
+      ]
+    },
+    "test2_s|test2-s|ppo-q-final": {
+      "successes": 82,
+      "episodes": 100,
+      "wilson95": [
+        0.7333,
+        0.883
+      ]
+    },
+    "heldout_p_new_seed|heldout-p-newseed|nmpc": {
+      "successes": 99,
+      "episodes": 100,
+      "wilson95": [
+        0.9455,
+        0.9982
+      ]
+    },
+    "heldout_p_new_seed|heldout-p-newseed|lqr": {
+      "successes": 57,
+      "episodes": 100,
+      "wilson95": [
+        0.4722,
+        0.6627
+      ]
+    },
+    "heldout_p_new_seed|heldout-p-newseed|ppo-selected": {
+      "successes": 100,
+      "episodes": 100,
+      "wilson95": [
+        0.963,
+        1.0
+      ]
+    },
+    "heldout_p_new_seed|heldout-p-newseed|ppo-slr-s1-final": {
+      "successes": 99,
+      "episodes": 100,
+      "wilson95": [
+        0.9455,
+        0.9982
+      ]
+    },
+    "heldout_p_new_seed|heldout-p-newseed|ppo-slr-s2-final": {
+      "successes": 99,
+      "episodes": 100,
+      "wilson95": [
+        0.9455,
+        0.9982
+      ]
+    },
+    "heldout_p_new_seed|heldout-p-newseed|ppo-warm-s1-1200000": {
+      "successes": 98,
+      "episodes": 100,
+      "wilson95": [
+        0.93,
+        0.9945
+      ]
+    },
+    "heldout_p_new_seed|heldout-p-newseed|ppo-q-final": {
+      "successes": 99,
+      "episodes": 100,
+      "wilson95": [
+        0.9455,
+        0.9982
+      ]
+    }
+  },
+  "raw_episode_files": {
+    "candidates_heldout_p": {
+      "local_path": "runs/improve1/final/eval-p/episodes.csv",
+      "sha256": "ad676cc6eee68811c2bcec232af5b7a38f568bb75429130ef650e23ff88ad63f",
+      "tracked_copy": "episodes_candidates_heldout_p.csv"
+    },
+    "test2_s": {
+      "local_path": "runs/improve1/final/eval-test2/episodes.csv",
+      "sha256": "95eae5bcd234e61f692ee4576b075015a631b1bf1e07d38dd16c2998fbeeb866",
+      "tracked_copy": "episodes_test2_s.csv"
+    },
+    "heldout_p_new_seed": {
+      "local_path": "runs/improve1/final/eval-p-new/episodes.csv",
+      "sha256": "f038bf4da0908db6610e7342e4044428ca9b710f4093db187c11c9798a16ffa9",
+      "tracked_copy": "episodes_heldout_p_new_seed.csv"
+    }
+  },
+  "checkpoints": {},
+  "metrics_sha256": "7ecedd2f20d9fe2e18833adebafa99ae729576455cf3327cd14124e6825f3b39"
+}

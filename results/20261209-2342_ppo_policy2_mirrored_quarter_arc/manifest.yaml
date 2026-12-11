@@ -1,0 +1,116 @@
+experiment_id: 20261209-2342_ppo_policy2_mirrored_quarter_arc
+status: complete
+git_commit: 63b303ceba2d04f80db6c46139a121e21ba5851c
+versions:
+  mujoco: 3.17.0
+  gymnasium: 1.4.0
+  numpy: 2.4.6
+  torch: 2.15.0
+config: configs/experiments/20261209-2342_ppo_policy2_mirrored_quarter_arc.yaml
+checkpoint_sha256: 82debec4f193af3328db57998b7bffc1566ef60bcf9de4d66d29a12662225695
+episode_fingerprint: 68ca2ae6f1bc89cb472ee735c13c6f406087c728de104d5e1aac75b5a27dd80d
+runs:
+- backend: 2d
+  outcome: success
+  success: true
+  steps: 560
+  total_reward: 293.31732201146303
+  final_longitudinal_error: 0.2317592328345497
+  final_lateral_error: -0.06215334002416136
+  final_yaw_error: 0.008458928012576201
+  max_abs_articulation: 0.7476176453147236
+  maneuver_time: 56.000000000003155
+  path_length: 52.17483923992958
+  steering_rate_rms: 0.08440498105434388
+  controller: ppo-policy
+  solve_failures: 0
+  episode_seed: 500000
+  episode_fingerprint: 68ca2ae6f1bc89cb472ee735c13c6f406087c728de104d5e1aac75b5a27dd80d
+  stalled: false
+  planner_fallback: false
+  mean_policy_time_ms: 0.0869146448427013
+  final_dock_distance_m: 0.23994870218490041
+  final_dock_lateral_error_m: -0.06215334002416136
+  final_dock_heading_error_deg: 0.4846608743256017
+  closest_dock_distance_m: 0.23994870218490041
+  closest_aligned_dock_distance_m: 0.23994870218490041
+  path_mae_m: 0.12503046881958915
+  arc_mae_m: 0.199338008012287
+  straight_mae_m: 0.07766484442190452
+  tractor_heading_mae_deg: 22.160874527329142
+  trailer_heading_mae_deg: 6.751549383715598
+  arc_steps: 218
+  straight_steps: 342
+  drifted: false
+  recovered: false
+  max_articulation_deg: 42.83533576604219
+  reward_terms: '{"articulation": -1.494306198628477, "articulation_soft": -4.738543120440393,
+    "collision": 0.0, "heading": -8.252249641693595, "heading_improvement": 0.0, "jackknife":
+    0.0, "lateral": -3.9813229844481564, "lateral_improvement": 0.0, "out_of_bounds":
+    0.0, "progress": 190.67031117067336, "steering_rate": -0.8865672139998041, "success":
+    150.0, "time": -28.000000000000263, "wrong_direction": 0.0}'
+  positive_reward_terms: '{"progress": 190.67031117067336, "success": 150.0}'
+  negative_reward_terms: '{"articulation": -1.494306198628477, "articulation_soft":
+    -4.738543120440393, "heading": -8.252249641693595, "lateral": -3.9813229844481564,
+    "steering_rate": -0.8865672139998041, "time": -28.000000000000263}'
+  final_tractor_dock_heading_error_deg: -0.08730890054253607
+  full_rig_success: null
+  final_tail_to_target_m: 0.23994870218490041
+  forward_distance_m: 0.0
+  video: reports/presentation/media/policy2_mirrored_quarter_arc/gymnasium_2d.mp4
+  tracking_csv: artifacts/20261209-2342_ppo_policy2_mirrored_quarter_arc/2d_tracking.csv
+  gif_frames: 65
+  gif: reports/presentation/media/policy2_mirrored_quarter_arc/gymnasium_2d.gif
+- backend: 3d
+  outcome: success
+  success: true
+  steps: 590
+  total_reward: 294.2472699523097
+  final_longitudinal_error: 0.20688512162321082
+  final_lateral_error: -0.060427877673767165
+  final_yaw_error: 0.008139169173833007
+  max_abs_articulation: 0.6883897025935799
+  maneuver_time: 59.00000000002614
+  path_length: 52.147191925481124
+  steering_rate_rms: 0.07978366261442849
+  controller: ppo-policy
+  solve_failures: 0
+  episode_seed: 500000
+  episode_fingerprint: 68ca2ae6f1bc89cb472ee735c13c6f406087c728de104d5e1aac75b5a27dd80d
+  stalled: false
+  planner_fallback: false
+  mean_policy_time_ms: 0.09807322600509151
+  final_dock_distance_m: 0.215529538460988
+  final_dock_lateral_error_m: -0.060427877673767165
+  final_dock_heading_error_deg: 0.4663400424036124
+  closest_dock_distance_m: 0.215529538460988
+  closest_aligned_dock_distance_m: 0.215529538460988
+  path_mae_m: 0.12495084908858108
+  arc_mae_m: 0.185526080183873
+  straight_mae_m: 0.08223305606184338
+  tractor_heading_mae_deg: 21.92422095504976
+  trailer_heading_mae_deg: 6.672248717515043
+  arc_steps: 244
+  straight_steps: 346
+  drifted: false
+  recovered: false
+  max_articulation_deg: 39.441824618878066
+  reward_terms: '{"articulation": -1.5176081748919277, "articulation_soft": -1.2296237245499197,
+    "collision": 0.0, "heading": -8.57463059123812, "heading_improvement": 0.0, "jackknife":
+    0.0, "lateral": -4.250151249585296, "lateral_improvement": 0.0, "out_of_bounds":
+    0.0, "progress": 190.15386266233094, "steering_rate": -0.8345789697560111, "success":
+    150.0, "time": -29.500000000000284, "wrong_direction": 0.0}'
+  positive_reward_terms: '{"progress": 190.15386266233094, "success": 150.0}'
+  negative_reward_terms: '{"articulation": -1.5176081748919277, "articulation_soft":
+    -1.2296237245499197, "heading": -8.57463059123812, "lateral": -4.250151249585296,
+    "steering_rate": -0.8345789697560111, "time": -29.500000000000284}'
+  final_tractor_dock_heading_error_deg: -0.5765009048562406
+  full_rig_success: null
+  final_tail_to_target_m: 0.215529538460988
+  forward_distance_m: 0.0
+  video: reports/presentation/media/policy2_mirrored_quarter_arc/mujoco_3d.mp4
+  tracking_csv: artifacts/20261209-2342_ppo_policy2_mirrored_quarter_arc/3d_tracking.csv
+  gif_frames: 113
+  gif: reports/presentation/media/policy2_mirrored_quarter_arc/mujoco_3d.gif
+same_start_and_route_as: results/20261209-2342_ppo_policy1_mirrored_quarter_arc/resolved_episode.yaml
+mirror_of: results/20261209-2251_ppo_policy2_quarter_arc_transfer/resolved_episode.yaml

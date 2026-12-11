@@ -1,0 +1,16 @@
+experiment_id: 20261209-2342_ppo_policy2_mirrored_quarter_arc
+purpose: Matched full-size mirrored quarter-arc replay of the learned-speed checkpoint
+title: Policy 2 PPO · Mirrored 90° curve
+policy_number: 2
+checkpoint: models/ladder_b3_obstacle_training.dockpolicy.zip
+checkpoint_sha256: 82debec4f193af3328db57998b7bffc1566ef60bcf9de4d66d29a12662225695
+scenario: configs/scenarios/b4_probes/quarter_negative_v1.yaml
+mirror_of: results/20261209-2251_ppo_policy2_quarter_arc_transfer/resolved_episode.yaml
+match_episode: results/20261209-2342_ppo_policy1_mirrored_quarter_arc/resolved_episode.yaml
+seed: 500000
+backends: [2d, 3d]
+max_episode_steps: 2500
+action_mode: maneuver
+camera_lateral: -9
+playback: 4
+media_folder: policy2_mirrored_quarter_arc

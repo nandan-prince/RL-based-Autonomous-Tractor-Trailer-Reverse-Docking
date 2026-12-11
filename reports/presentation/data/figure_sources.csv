@@ -1,0 +1,15 @@
+figure,source,processing
+01_controller_pipeline,"Group20_ProposalPresentation.pptx (1).pdf, slide 2",Redrawn for the implemented reverse-only task
+01a_gaussian_reward_and_dock_proximity,d97baaa:configs/environments/gymnasium_open_arc_alignment_proximity_v1.yaml,Two alignment-score slices and the dock-proximity potential
+01b_reverse_ppo_reward_equations,d97baaa:configs/environments/gymnasium_open_arc_alignment_proximity_v1.yaml,Implemented 30-degree alignment-proximity reward
+06_gaussian_measurement_noise_results,controller-worktree/results/20261205-0026_comparison_maneuver-robustness/metrics.csv,"Recorded filtered-observation PPO and NMPC cases, 100 per level"
+02a_full_30deg_ppo_training,d97baaa:results/20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1/metrics.csv,Trailing 50 completed episodes over the full saved 6.05M steps
+02a_first_30deg_ppo_training,d97baaa:results/20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1/metrics.csv,"Trailing 50 completed episodes, zoomed to first two million steps"
+02a_30deg_archived_full_learning_curves,d97baaa:results/20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1/figures/through_6054249_steps/learning_curves.png,Original six-panel training figure through 6.05 million steps
+02_reverse_ppo_training,d97baaa:results/20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1/metrics.csv,Arithmetic mean of the trailing 50 completed episodes
+03_matched_compact_docking,d97baaa:results/20261205-0213_comparison_ppo-docking-baseline-pilot/report_comparison_metrics.csv,Trailer dock counts; paired NMPC source 20261205-0159_comparison_docking-baseline-pilot-exact-mirrors
+04_speed_action_open_yard,controller-worktree/results/20261208-1410_comparison_maneuver-feature-ladder/metrics.csv,"Open-yard test, PPO B0r vs B1; time conditional on docking"
+Compact signed-speed held-out scores (editable slide text),results/20261209-1605_ppo_compact-signed-speed-mixed-v1/summary.json,"Final checkpoint from one seed, 100 held-out starts per route"
+mixed_learning_curves,results/20261209-1605_ppo_compact-signed-speed-mixed-v1/training/mixed_signed_speed_seed0.csv,"Archived six-panel figure, trailing up to 50 episodes per route"
+05_obstacle_maneuver_sequence,artifacts/controller-worktree/reports/maneuver_demo/PPO_3D-MuJoCo_90deg-start_blocked-route.mp4,"MuJoCo frames at playback times 0.8, 12.5 and 25.8 seconds"
+compact_route_overview; reverse_demo_poster; reverse_demo_docked,artifacts/controller-worktree/artifacts/20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1/videos/arc90_original_seed200002_landscape_2d.mp4,Frames cropped or extracted from replay

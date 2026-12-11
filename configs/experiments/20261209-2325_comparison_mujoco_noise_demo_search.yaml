@@ -1,0 +1,10 @@
+experiment_id: 20261209-2325_comparison_mujoco_noise_demo_search
+purpose: Find a clearly labeled successful Policy 2 MuJoCo example for the noise slide
+source_config: configs/experiments/20261209-2310_comparison_mujoco_noise_slide_pair.yaml
+archived_trials: results/20261205-0026_comparison_maneuver-robustness/episodes_noise_filtered.csv
+condition: filtered-L5
+first_candidate_seed: 820001
+max_candidates: 16
+eligibility: Policy 2 docked and maneuver NMPC failed in the archived 2D pair
+selection: Lowest eligible seed that docks in MuJoCo with the unchanged Policy 2 checkpoint
+backend: 3d

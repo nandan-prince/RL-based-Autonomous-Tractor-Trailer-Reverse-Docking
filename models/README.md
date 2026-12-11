@@ -50,3 +50,18 @@ open yard / obstacle layouts / hard layouts (2D, seed 900000).
 
 B0 is kept as a record: it did not learn to dock. Rungs B0-B2 can be
 retrained from the *Ladder* presets in `configs/training/presets/`.
+
+## Submission checkpoint catalog
+
+[`best_policies/catalog.yaml`](best_policies/catalog.yaml) records the
+source, training scenario, action and observation sizes, and both bundle and
+checkpoint SHA-256 digests for 11 local bundles. It includes five compact
+checkpoints and all six full-size yard rungs. The compact mixed straight/30°
+signed-speed checkpoint is pending import from the separate training machine.
+NMPC is loaded from the versioned controller configurations listed for each
+case.
+
+The Gymnasium and planned MuJoCo replay packages share a frozen case list.
+See the [Gymnasium replay notes](../results/20261209-1636_submission_gymnasium-replays/notes.md)
+for outcomes and the [MuJoCo handoff](../results/20261209-1636_submission_mujoco-replays/notes.md)
+for the yard-design work and camera previews.

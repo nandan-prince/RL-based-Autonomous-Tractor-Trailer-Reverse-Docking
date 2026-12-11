@@ -1,0 +1,45 @@
+experiment_id: 20261209-1636_submission_mujoco-replays
+gymnasium_experiment_id: 20261209-1636_submission_gymnasium-replays
+backend: 3d
+purpose: Frozen-checkpoint visual replays for the final submission
+archive_revision: d97baaa
+compact_matrix: configs/experiments/20261205-0159_comparison_docking-baseline-pilot-exact-mirrors.yaml
+noise_evidence: results/20261205-0026_comparison_maneuver-robustness/metrics.csv
+policies:
+  compact-gentle-100k: artifacts/20261126-1213_ppo_ppo-ui-run-1-of-1/gentle_curve_100k.dockpolicy.zip
+  compact-arc30-proximity-1560k: artifacts/controller-worktree/artifacts/20261204-1642_ppo_arc30-alignment-proximity-run-1-of-1/policy_1560000_replay.dockpolicy.zip
+  compact-arc30-original-220k: artifacts/controller-worktree/artifacts/20261204-2024_ppo_arc30-full-rig-finish-run-1-of-1/policy_220000.dockpolicy.zip
+  compact-arc30-mirrored-240k: artifacts/controller-worktree/artifacts/20261204-2111_ppo_arc30-full-rig-mirrored-run-1-of-1/policy_240000_replay.dockpolicy.zip
+  compact-arc90-final: artifacts/controller-worktree/artifacts/20261204-2326_ppo_arc90-full-rig-mirrored-run-1-of-1/policy_final_arc90_replay.dockpolicy.zip
+  yard-b0-original-reward: models/ladder_b0_fixed_speed_original_reward.dockpolicy.zip
+  yard-b0r-new-reward: models/ladder_b0r_fixed_speed_new_reward.dockpolicy.zip
+  yard-b1-signed-speed: models/ladder_b1_speed_action.dockpolicy.zip
+  yard-b2-planned-route: models/ladder_b2_planned_routes.dockpolicy.zip
+  yard-b3-obstacle-training: models/ladder_b3_obstacle_training.dockpolicy.zip
+  yard-b4-hard-layouts: models/yard_maneuver_ppo_selected.dockpolicy.zip
+missing:
+  compact-mixed-signed-speed: No final checkpoint from the separate training machine is present in this checkout.
+compact_showcases:
+  - [gentle, compact-gentle-100k, 100000]
+  - [arc30-proximity, compact-arc30-proximity-1560k, 100000]
+  - [arc30-original, compact-arc30-original-220k, 100002]
+  - [arc30-mirror, compact-arc30-mirrored-240k, 200003]
+  - [arc90-original, compact-arc90-final, 200002]
+  - [arc90-mirror, compact-arc90-final, 200016]
+yard_open:
+  scenario: configs/scenarios/yard_maneuver_heldout_p_v1.yaml
+  seed: 900000
+  conditions:
+    - {action: fixed_reverse, planner: entry, methods: [yard-b0-original-reward, yard-b0r-new-reward, nmpc]}
+    - {action: maneuver, planner: entry, methods: [yard-b1-signed-speed, nmpc]}
+    - {action: maneuver, planner: hybrid_astar, methods: [yard-b2-planned-route, yard-b3-obstacle-training, yard-b4-hard-layouts, nmpc]}
+yard_cases:
+  - {name: yard-detour, scenario: configs/scenarios/b4_probes/planner_detour_v1.yaml, seed: 500000, methods: [yard-b2-planned-route, yard-b3-obstacle-training, yard-b4-hard-layouts, nmpc]}
+  - {name: yard-s-positive, scenario: configs/scenarios/b4_probes/s_curve_positive_v1.yaml, seed: 500000, methods: [yard-b4-hard-layouts, nmpc]}
+  - {name: yard-s-negative, scenario: configs/scenarios/b4_probes/s_curve_negative_v1.yaml, seed: 500000, methods: [yard-b4-hard-layouts, nmpc]}
+noise_probes:
+  scenario: configs/scenarios/yard_maneuver_heldout_p_v1.yaml
+  seeds: [820000, 820001]
+  methods: [yard-b3-obstacle-training, nmpc]
+  high_noise_std: [0.40, 0.03490658503988659, 0.03490658503988659]
+  filter_gain: 0.1

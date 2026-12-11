@@ -1,0 +1,11 @@
+name: compact-speed-ablation-straight-v1
+vehicle_path: configs/vehicles/compact_semitrailer_v1.yaml
+dock_path: configs/environments/open_dock_training_v1.yaml
+task_path: configs/environments/gymnasium_open_arc_speed_ablation_v1.yaml
+observation_mode: path_guided
+planner: centerline
+start:
+  standoff: [9.0, 10.0]
+  lateral: [-0.15, 0.15]
+  trailer_yaw: [-0.017453293, 0.017453293]
+  articulation: [0.0, 0.0]
