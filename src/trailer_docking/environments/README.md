@@ -1,5 +1,59 @@
 # Gymnasium docking environment
 
+## Set up the 40-door campus for PPO
+
+Run these commands from the repository root. If `.venv` already exists, reuse it.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[train,viz]'
+```
+
+Open the 2D campus and run a straight reverse into Door 30.
+
+```bash
+.venv/bin/python -m trailer_docking.environments.viewer --scenario campus --door 30 --demo
+```
+
+The desktop viewer starts fullscreen. Press **F11** to toggle fullscreen,
+**Esc** to close, or launch with `--windowed`. Omit `--demo` for keyboard
+control. To set a different start, pass
+`--start-tail X Y YAW_DEG HITCH_DEG`. These are the trailer tail's site
+coordinates in metres, its site heading, and tractor yaw minus trailer yaw
+in degrees, in that order. Pick any free door on either face.
+
+For headless training, use the registered Gymnasium entry point.
+
+```python
+import gymnasium as gym
+import trailer_docking.environments
+
+with gym.make("CampusDocking-v0", door=30) as env:
+    obs, info = env.reset(seed=0)
+    obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
+```
+
+`CampusDocking-v0` uses the full-size rig in the same 320 m × 200 m map
+as MuJoCo, including the 40 door locations, the perimeter, buildings, parked
+and staged trailers, and the physical walls of the assigned bay. It needs no
+MuJoCo installation. Its default action is a normalized steering rate and
+signed speed, in that order, and its default observation has 23 components
+including route preview and gear-change features. The standard reward and
+episode settings are in
+[`service_center_campus_maneuver_v1.yaml`](../../../configs/environments/service_center_campus_maneuver_v1.yaml).
+Pass `task_path` to select a separately configured reward or observation.
+
+By default the environment resets to the same aligned start and reuses the
+route. Supply `start_tail=(x, y, yaw_deg, hitch_deg)` at construction or in
+`env.reset(options={"start_tail": (...)})` to plan a different start. The
+door is fixed per environment instance. A multi-door PPO experiment can
+instantiate multiple environments and explicitly choose its start/door
+distribution. The 2D task controls one rig. See the
+[MuJoCo fleet instructions](../../../docs/design/ltl-service-center.md#multi-rig-mujoco-campus)
+to run several rigs together.
+
+## Existing compact and 20-door environments
+
 `TrailerDockingEnv(backend="3d")` runs the same task on the MuJoCo plant:
 observation, reward, and events are computed from the shared planar state in
 both cases, but agreement of episode events between the two plants has not

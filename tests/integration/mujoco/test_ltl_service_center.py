@@ -116,6 +116,14 @@ def test_campus_has_both_facades_and_clear_selected_rear_door() -> None:
     assert scene.find("./asset/texture[@type='skybox']") is None
     display = mujoco.MjModel.from_xml_string(ET.tostring(scene, encoding="unicode"))
     assert display.nq == sim.model.nq and display.nu == sim.model.nu
+    paving = display.geom("campus_asphalt")
+    assert tuple(paving.size[:2] * 2) == pytest.approx((200.0, 320.0))
+    assert paving.contype[0] == paving.conaffinity[0] == 0
+    ground = display.geom("ground")
+    assert ground.type[0] == mujoco.mjtGeom.mjGEOM_PLANE
+    assert ground.conaffinity[0] == sim.model.geom("ground").conaffinity[0] == 1
+    assert scene.find(".//geom[@name='east_concrete']") is None
+    assert scene.find(".//geom[@name='west_concrete']") is None
     assert display.geom("door_01_shutter").id != display.geom("door_40_shutter").id
     assert display.geom("parked_01_van").rgba[3] == 1
     parked_box = obstacle_name(len(obstacles) - 1)

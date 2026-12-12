@@ -1,0 +1,92 @@
+\subsection{Phase 2: Path-assisted PPO and reward development}
+\label{sec:phase2-methods}
+We use the Stable-Baselines3 implementation of clipped PPO
+\cite{schulman2017ppo,raffin2021sb3}, with a multilayer perceptron actor
+and critic. At training time the actor samples steering-rate actions.
+Checkpoint evaluation uses the deterministic output. PPO estimates
+advantages from observed rewards and clips the probability ratio
+between the updated and rollout policies in its surrogate objective.
+Initial compact pilots used 1,024-step rollouts, 256-sample minibatches,
+10 epochs per update, discount $\gamma=0.99$, GAE $\lambda=0.95$ and clip
+range 0.2. Learning rates included $3\times10^{-4}$ for initial runs and
+$10^{-4}$ for matched recovery pilots. Warm-start training restores
+policy weights and starts a new optimizer. The goal-only comparison
+masked path-relative features, leaving the observation size, vehicle
+and dock-goal inputs, and path-dependent reward in place.
+
+Let $\ell_t$ be the remaining path distance and
+$\Delta s=\ell_{t-1}-\ell_t$. Let $d_y=|e_y|/W$ be normalized
+lateral error for these bay widths and $e_\psi$ trailer heading error
+relative to the path. Normalized articulation and steering rate are
+$\bar\alpha$ and $\bar u$. The Phase 2 compact baseline used
+\begin{equation}
+\begin{aligned}
+ r^{\mathrm{base}}_t={}&10\Delta s-0.01-0.5d_y^2-0.2e_\psi^2\\
+ &{}-0.15\bar\alpha^2-0.02\bar u^2+r_{\mathrm{event}}.
+\end{aligned}
+\end{equation}
+Docking adds 100, collision and jackknife each subtract 100, and
+workspace exit subtracts 50. Short-arc reward pilots discounted positive
+progress outside a 0.30\,m lateral scale, rewarded reductions in lateral
+error, and evaluated balanced tracking, a heading gate and near-dock
+pose shaping. This sequence tested whether the controller would recover
+after the curve-to-straight transition.
+
+The longer $30^\circ$ training run shown in the presentation used
+Gaussian alignment and near-dock distance shaping. Yan \emph{et al.}
+\cite{yan2024trajectory} add the Gaussian tracking score to their
+reward. Our compact run uses the score to scale positive progress and
+charges misalignment. With tractor heading error $e_t$, trailer
+heading error $e_\psi$ and lateral error $e_y$, write
+\begin{align}
+ G &= \exp\!\left(-e_t^2-16.414\,e_\psi^2-e_y^2\right),\\
+ r^{\mathrm{compact}}_t &=
+ 10\!\left(\min(\Delta s,0)+G\max(\Delta s,0)\right)\\
+ &\quad -0.20(1-G)+\Delta\Phi_t+r_{\mathrm{event}}.\nonumber
+\end{align}
+The headings are expressed in radians and $e_y$ in metres in the
+weighted score. $\Phi=30\max(0,1-d_{\rm dock}/(2\,\mathrm m))$ uses
+planar tail-to-target distance. The implementation adds the
+step-to-step change in this potential and clears it on an unsuccessful
+terminal step. This couples progress with alignment and provides
+feedback near the target before a full docking event. The compact
+controller still has one action at a fixed reverse speed.
+
+\subsection{Full-size PPO configurations and reward}
+\textbf{Policy 1} (B0r) learns steering rate at a fixed
+$-0.50$\,m/s target. It trains in the open yard with a predefined
+entry route. \textbf{Policy 2} (B3) learns the same bounded steering
+rate and a signed target speed in $[-1,+2]$\,m/s. It trains from
+scratch with Hybrid A* references and a bank of 20 layouts that
+includes an open layout. The forward speed authority allows a pull-up
+when the route calls for one. The bounded output is mapped to a
+physical command by the same actuator interface used for NMPC.
+
+Both full-size policies use the same redesigned reward. Let
+$\Delta s^+=\max(\Delta s,0)$, $\Delta s^-=\min(\Delta s,0)$ and
+$D=1+(e_y/(0.50\,\mathrm m))^2$. Let $\eta_\alpha$ be the
+normalized excess between the soft ($35^\circ$) and hard
+($60^\circ$) articulation limits. Let $v_\mathrm{wrong}$ be the
+absolute speed as a fraction of the speed limit when motion opposes the
+current route gear outside a deadband, and zero otherwise. The reward is
+\begin{align}
+ r_t={}&4(\Delta s^-+\Delta s^+/D)-0.05
+        -3\min(d_y,0.5)^2-0.5e_\psi^2\nonumber\\
+      &{}-0.02\bar\alpha^2-0.02\bar u^2-2\eta_\alpha^2
+        -0.2v_\mathrm{wrong}+r_{\mathrm{event}} .
+\end{align}
+The dock bonus is 150. Collision, jackknife and workspace exit each
+carry a penalty of 50. Positive progress pays less when the trailer is
+off-center. The bounded lateral cost limits the penalty from a large
+excursion, while heading, elapsed time and articulation have independent
+costs. This version uses neither range observations nor a clearance
+reward, so obstacle geometry reaches the tracker through the reference
+route and physical interactions with training layouts.
+
+The yard runs used a nominal two-million-step budget, learning rate
+$3\times10^{-4}$, discount 0.995, rollout length 2048, batch size 256,
+10 epochs, GAE $\lambda=0.95$, and clip range 0.2. Policy 1 is the
+seed-2 final checkpoint selected by open-yard validation over seeds
+0--2. Policy 2 is the archived variant-Q seed-0 final checkpoint from
+earlier development. Conditions and configuration snapshots are saved
+with the metrics.

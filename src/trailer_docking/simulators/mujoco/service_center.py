@@ -303,12 +303,17 @@ def _sign(
 
 
 def _door(
-    world: ET.Element, yard: ServiceCenter, door: int, *, y: float | None = None
+    world: ET.Element,
+    yard: ServiceCenter,
+    door: int,
+    *,
+    y: float | None = None,
+    active: bool | None = None,
 ) -> None:
     y = yard.door_y(door) if y is None else y
     prefix = f"door_{door:02d}"
     p = yard.palette
-    active = door == yard.target_door
+    active = door == yard.target_door if active is None else active
     w, h, z = yard.door_width, yard.door_height, yard.platform_height
     dark = "0.072 0.085 0.09 1"
     _box(

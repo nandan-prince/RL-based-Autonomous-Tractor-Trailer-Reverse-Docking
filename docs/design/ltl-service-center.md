@@ -1,5 +1,44 @@
 # LTL service-center demonstrator
 
+## Multi-rig MuJoCo campus
+
+The [2D Gymnasium setup](../../src/trailer_docking/environments/README.md#set-up-the-40-door-campus-for-ppo)
+uses the same 40-door map as the fleet. Install the MuJoCo and controller
+extras to run the fleet demonstration.
+
+```bash
+.venv/bin/python -m pip install -e '.[mujoco,control]'
+.venv/bin/python scripts/run_campus_fleet.py --headless
+```
+
+On macOS, open the live MuJoCo viewer with the bundled launcher.
+
+```bash
+.venv/bin/python .venv/bin/mjpython scripts/run_campus_fleet.py
+```
+
+On Linux, use `.venv/bin/python scripts/run_campus_fleet.py` for the live view.
+The default demonstration assigns one rig each to Doors 10 and 30. Door
+assignments must be distinct and free. To choose starts, repeat
+`--rig DOOR TAIL_X TAIL_Y YAW_DEG HITCH_DEG` once per rig. Coordinates use
+the fixed campus site frame. This example docks three rigs from aligned
+starts, with two on the same face.
+
+```bash
+.venv/bin/python scripts/run_campus_fleet.py --headless \
+  --rig 6 33 -19.215 0 0 --rig 10 33 -2.135 0 0 --rig 30 -63 2.135 180 0
+```
+
+The CLI runs an LQR controller per rig. The
+`CampusFleet` Python API also accepts external actions with `step`, keyed by
+door, and exposes per-rig `controller_context` values.
+
+Each rig has a separate planned route and actuator set within one MuJoCo
+model. Controllers advance together, completed rigs receive a zero-speed
+command, and a physical collision ends the fleet run. Routes are planned
+independently against static geometry. Moving rigs can block each other or
+collide when their routes overlap in time.
+
 ## Forty-door campus
 
 The live viewer's service-center preset is a 320 m by 200 m campus, four times
@@ -9,6 +48,10 @@ parked in staging rows. Entries 01–20 face positive site X. Entries 21–40
 face negative site X. The east facade lies on site X = 0, the west facade on
 site X = −30 m, and site Y runs along the building. The scenery uses the
 supplied reference's central warehouse, opposing aprons, and staging rows.
+One asphalt surface spans the full campus, with painted lane and staging
+markings. MuJoCo uses a single flat ground plane for wheel contact across the
+campus, and the yard's fences, structures, and parked trailers bound the
+drivable area.
 
 ```bash
 .venv/bin/python .venv/bin/mjpython scripts/view_quarter_arc_live.py --service-center

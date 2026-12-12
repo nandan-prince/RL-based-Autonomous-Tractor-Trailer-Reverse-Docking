@@ -27,3 +27,24 @@ def test_headless_viewer_smoke(monkeypatch) -> None:
 
     matplotlib.use("Agg", force=True)
     assert main(["--duration", "0"]) == 0
+
+
+def test_desktop_viewer_requests_fullscreen_with_landscape_campus(monkeypatch) -> None:
+    import matplotlib
+    from matplotlib.backend_bases import FigureManagerBase
+
+    matplotlib.use("Agg", force=True)
+    fullscreen_views = []
+
+    def record_fullscreen(manager):
+        axes = manager.canvas.figure.axes[0]
+        left, right = axes.get_xlim()
+        bottom, top = axes.get_ylim()
+        fullscreen_views.append((right - left, top - bottom))
+
+    monkeypatch.setattr(FigureManagerBase, "full_screen_toggle", record_fullscreen)
+    args = ["--scenario", "campus", "--door", "30", "--duration", "0"]
+    assert main(args) == 0
+    assert fullscreen_views == [(320, 200)]
+    assert main([*args, "--windowed"]) == 0
+    assert fullscreen_views == [(320, 200)]

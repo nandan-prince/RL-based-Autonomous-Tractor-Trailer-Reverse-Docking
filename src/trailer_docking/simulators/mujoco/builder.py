@@ -401,34 +401,33 @@ def dock_collision_height(
     return max(dock.geometry.wall_height, tractor_top, trailer_top)
 
 
+def dock_physical_walls(dock: DockConfiguration) -> tuple[Obstacle, ...]:
+    """Footprints of the three physical MuJoCo bay walls."""
+    bay = dock.geometry
+    if not bay.walls_enabled:
+        return ()
+    width, depth = bay.interior_width, bay.interior_depth
+    thickness, height = bay.wall_thickness, bay.wall_height
+    return (
+        Obstacle(-thickness / 2, 0, thickness, width + 2 * thickness, height=height),
+        Obstacle(depth / 2, (width + thickness) / 2, depth, thickness, height=height),
+        Obstacle(depth / 2, -(width + thickness) / 2, depth, thickness, height=height),
+    )
+
+
 def _dock_geometry(vehicle: VehicleConfiguration, dock: DockConfiguration) -> list[str]:
     """Return dock walls and markers; the dock frame is the world frame."""
-
     bay = dock.geometry
     half_width = bay.interior_width / 2.0
-    half_thickness = bay.wall_thickness / 2.0
     half_depth = bay.interior_depth / 2.0
-    boxes = (
-        (
-            DOCK_WALL_GEOMS[0],
-            (-half_thickness, 0.0),
-            (half_thickness, half_width + bay.wall_thickness),
-        ),
-        (
-            DOCK_WALL_GEOMS[1],
-            (half_depth, half_width + half_thickness),
-            (half_depth, half_thickness),
-        ),
-        (
-            DOCK_WALL_GEOMS[2],
-            (half_depth, -(half_width + half_thickness)),
-            (half_depth, half_thickness),
-        ),
-    )
     collision_half = dock_collision_height(vehicle, dock) / 2.0
     visual_half = bay.wall_height / 2.0
     lines = []
-    for name, (x, y), (half_x, half_y) in boxes if bay.walls_enabled else ():
+    for name, box in zip(
+        DOCK_WALL_GEOMS, dock_physical_walls(dock), strict=bay.walls_enabled
+    ):
+        x, y = box.x, box.y
+        half_x, half_y = box.length / 2, box.width / 2
         # Invisible planar collision volume (group 3 is hidden by default).
         lines.append(
             f'    <geom name="{name}" type="box" contype="0" conaffinity="2"'

@@ -28,15 +28,18 @@ class DockingRenderer:
         x_bounds: Bounds1D,
         y_bounds: Bounds1D,
         controller_label: str | None = None,
+        *,
+        view: TopDownView | None = None,
+        title: str | None = None,
     ) -> None:
         self.mode = mode
-        self._base_title = (
+        self._base_title = title or (
             "Full-size service-center yard — Gymnasium 2D"
             if dock.geometry.specification_id == "service-center-dock-v1"
             else "Gymnasium 2D docking environment"
         )
         self._controller_label: str | None = None
-        self.view = TopDownView(vehicle, dock, title=self._base_title)
+        self.view = view or TopDownView(vehicle, dock, title=self._base_title)
         (self._path_line,) = self.view.axes.plot(
             [], [], "--", color="#69359c", linewidth=1.5, label="reference path"
         )

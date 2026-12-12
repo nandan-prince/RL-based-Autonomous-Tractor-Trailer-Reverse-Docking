@@ -1,0 +1,273 @@
+\section{Introduction}
+Backing a tractor and semitrailer into a loading bay requires coordinated
+steering, clearance management, and stabilization of the unstable reverse
+articulation mode. We ask how a learned trajectory tracker and a model-based
+tracker behave on a shared docking task, and how their behavior changes with
+layout difficulty and sensor noise.
+
+Phase 1 established the 2D articulated kinematics, docking criteria, and
+classical control references. Phase 2 used the MuJoCo plant for controller-transfer checks
+and investigated where PPO could follow curves and achieve the terminal pose.
+The final study compares two trained PPO configurations with maneuver NMPC
+in a full-size yard. Selected 3D runs show how the controllers behave when
+wheel actuation and contact are simulated explicitly.
+
+\section{Literature Survey}
+Yan \emph{et al.} \cite{yan2024trajectory} formulate articulated reverse
+tracking in terms of trajectory-relative tractor heading, trailer heading
+and lateral errors. Their reward combines a Gaussian tracking score with
+collision, parking and travel-distance terms. Their learned trajectory
+model and comparisons among PPO, recurrent PPO and LQR informed our
+observation design and the Gaussian compact reward. Our implementation
+uses clipped PPO \cite{schulman2017ppo} with a simulator for rollouts and
+uses a reference path to condition its actions. We chose PPO for the
+bounded continuous control problem and the reproducible Stable-Baselines3
+implementation \cite{raffin2021sb3}.
+
+Moradi and Mehrandezh \cite{moradi2022nmpc} formulate forward and backward
+tractor--trailer maneuvering as constrained nonlinear optimization with
+steering and speed authority. Their formulation includes obstacle avoidance
+inside the optimization. Our local NMPC uses the same general
+receding-horizon principle, with collision-aware reference search and
+environment-level collision checks. We retained the implemented
+trajectory-error LQR as a simpler local feedback reference for checking
+state signs, actuation and straight tracking. NMPC was the primary
+model-based comparator because it represents nonlinear articulation and
+actuator limits over a prediction horizon.
+
+Ma \emph{et al.} \cite{ma2025hierarchical} combine graph search and
+reinforcement learning for tractor--trailer motion planning. Their
+hierarchical design motivates the distinction between route selection
+and control. Our predefined paths provide repeatable tests, and Hybrid
+A* handles gear choices and footprint clearance for configurable starts
+\cite{dolgov2010path}. Geometric path generation and masking the path
+features were considered as useful reference and ablation choices.
+The compact LQR and goal-only pilot are the relevant implemented
+comparisons. Recurrent PPO and imitation learning address different
+sources of information and supervision. We selected a feed-forward policy
+because the simulator supplies explicit state and preview features, and we
+could train from rewards without expert demonstrations. Menz and Wenzel
+\cite{menz2026imitation} illustrate the alternative use of imitation for
+tractor--trailer positioning.
+
+Prior integral-action NMPC work evaluates articulated tracking with
+uncertain geometry and sensor noise in hardware-in-the-loop experiments
+\cite{you2023integral}. The question here is how a trajectory-aware learned
+policy and maneuver NMPC behave under matched docking starts, layout
+difficulty and a shared state-estimation protocol.
+
+\section{Methodology}
+\input{sections/final_phase1_methods}
+\input{sections/final_ppo_methods}
+
+\subsection{Evaluation protocol}
+The main 2D evaluation uses 100 matched physical starts and layouts per
+condition (seeds 900000--900099), with each controller using its specified
+route source. Open yard removes sampled obstacles. The obstacle condition
+samples parked vehicles and yard objects from the held-out yard layout
+bank (four layouts with two or three obstacles). The hard condition uses
+12 layouts with two to six obstacles, wider initial trailer headings
+($\pm1.6$ versus $\pm0.3$\,rad), 26--42\,m standoff, and up to 14\,m
+lateral displacement. The first two conditions use 12--25\,m and 6\,m.
+Time limits are 150\,s and 250\,s for the nominal and hard conditions,
+respectively. A run is marked stalled after 150 consecutive control
+updates without reducing its best remaining route distance by more than
+0.05\,m. The nominal 2D suite was separate from seed selection. Outcome
+counts include failed episodes, and maneuver times condition on successful
+docks. Consequently, timings can describe different subsets when two
+controllers dock at different rates.
+
+A separate 2D study compares Policy 2 and maneuver NMPC on 100 paired starts
+per noise setting (seeds 820000--820099). Zero-mean Gaussian perturbations
+affect measured planar position, tractor heading, and hitch angle at each
+step. For nonzero noise, both controllers receive the output of the same
+kinematic observer, which applies 0.1 of the measurement innovation each
+update. Speed, steering angle and route gear remain exact. At zero noise the
+controllers receive exact state. The layout bank had been used in
+development. The five nonzero standard-deviation pairs are
+(0.02\,m, $0.10^\circ$), (0.05\,m, $0.25^\circ$),
+(0.10\,m, $0.50^\circ$), (0.20\,m, $1.00^\circ$), and
+(0.40\,m, $2.00^\circ$). The observer predicts from the previous
+estimate using the kinematic model and corrects with a fraction of the
+new measurement. Its gain was chosen on 30 separate medium-noise
+episodes. The exact-state row and the sensor sweep use different
+physical starts from the nominal table. Selected MuJoCo replays reuse
+frozen starts and references and serve as qualitative transfer evidence.
+
+\section{Contribution}
+Group 20 implemented a shared vehicle specification, a 2D Gymnasium task
+and a configuration-driven MuJoCo plant, with predefined and planned
+references, docking and collision checks, and common evaluation interfaces.
+We added PPO training with explicit rewards and reusable checkpoints,
+the LQR and NMPC baselines, seeded layout and sensor-noise experiments, and
+trial-level metrics. The interactive $320\times200$\,m campus has
+40 selectable doors, adjustable initial poses, noise controls, and live plots
+(Fig.~\ref{fig:campus}).
+
+The course GitHub repository listed below contains these implementations.
+We consulted the public repository accompanying Yan \emph{et al.}
+\cite{yanTrajectoryCode} for the path-relative representation. The system
+uses \href{https://github.com/Farama-Foundation/Gymnasium}{Gymnasium} for
+the environment API,
+\href{https://github.com/DLR-RM/stable-baselines3}{Stable-Baselines3} for PPO,
+\href{https://github.com/casadi/casadi}{CasADi} for NMPC, and
+\href{https://github.com/google-deepmind/mujoco}{MuJoCo} for 3D simulation.
+
+The main local changes were as follows.
+\begin{itemize}
+ \item \textbf{Phase 1.} Versioned the compact vehicle and dock and
+ implemented RK4 dynamics, coordinate transforms and task checks.
+ Generated the MuJoCo model and adapter from the shared specification.
+ Added LQR, compact NMPC and numerical plant parity and controller
+ acceptance evidence.
+ \item \textbf{Phase 2.} Implemented PPO training, path preview, reward
+ decomposition, warm starts and checkpoint replay. Built matched
+ tracking and docking diagnostics and carried selected compact policies
+ from Gymnasium to MuJoCo.
+ \item \textbf{Final study.} Added the gear-aware planner, signed speed
+ interface, full-size controllers and yard layouts. Packaged policy bundles,
+ frozen episode and noise configurations, per-episode metrics, and
+ plotting and recording scripts. Added live door selection and pose
+ placement for the campus demonstration.
+\end{itemize}
+The course repository contains the vehicle, planner, controller
+adaptations and experimental harness. Yan's repository served as a
+research reference. Moradi and Mehrandezh informed the NMPC formulation,
+which we implemented for the shared vehicle interface.
+
+\subsection{Code submission and reproducibility}
+\textbf{Public GitHub repository}\\
+\href{https://github.com/princeixr/RL-based-Autonomous-Tractor-Trailer-Reverse-Docking}
+{Group 20 tractor--trailer docking repository}
+
+\textbf{Final commit hash or release tag}\\
+\emph{Pending publication of the final submission revision.}
+
+\textbf{Setup and reproduction instructions}\\
+The README and the reproduction guide at
+\path{docs/final-report-reproduction.md} specify setup, training, rollout,
+and figure commands. Policy bundles are in \texttt{models/}.
+Versioned configurations and episode CSVs are under
+\texttt{configs/experiments/} and \texttt{results/}.
+
+\section{Results}
+\input{sections/final_phase_results}
+
+\subsection{Shared full-size yard evaluation}
+Table~\ref{tab:nominal} reports the matched-start evaluation. Policy 2
+averaged 28.7\% less time than Policy 1 in the open yard. NMPC's three
+open-yard misses were stalls, with zero solver failures on those
+episodes. NMPC docked on ten more hard starts than Policy 2. Times on
+the hard condition reflect each controller's own successful trials.
+
+The feature ladder gives context on what changed between systems. With
+the original yard reward, all three fixed-speed PPO seeds scored 0/100
+on open-yard validation. With the same training configuration and the
+redesigned reward, the scores were 85/100, 87/100 and 100/100. Under the
+common new reward and entry route, adding signed speed (B0r to B1)
+reduced mean successful docking time from 73.1 to 37.2\,s on open-yard
+tests. Dock counts were 100 and 98, respectively. On hard layouts, B0r,
+B1, B2 (planned routes) and B3 (obstacle training) docked on 39, 30, 61
+and 84 starts. These rung-wise comparisons use selected checkpoints.
+Training-seed variation and the reuse of an earlier B3 run affect
+interpretation.
+
+\begin{table}[t]
+ \centering
+ \caption{Docks out of 100 and mean seconds among successful trials.
+ Each row shares physical starts and layouts.}
+ \label{tab:nominal}
+ \input{figures/final_nominal_table.tex}
+\end{table}
+
+\subsection{Response to measurement noise}
+Figure~\ref{fig:noise} shows the separate noise sweep. Policy 2 and NMPC
+docked 100 and 99 times with exact state. At the strongest setting
+($0.40\,\mathrm{m}$, $2^\circ$), they docked 70 and 18 times. In the
+100 paired trials, 59 succeeded only with Policy 2 and seven only with
+NMPC. Policy 2's 30 failures were all collisions. NMPC had 81 stalled
+time-limit outcomes and one collision. The 52-percentage-point gap
+reflects dock success for this observer and noise model. The collision
+and stall counts describe different behavior after the methods lose the
+ability to complete the maneuver.
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.73\textwidth]{figures/final_deck_noise.jpg}
+ \caption{2D measurement-noise sweep from slide 12, with 100 paired starts
+ per setting. Tick labels give the standard deviations of position and
+ angular noise. At nonzero noise both controllers use the shared observer.}
+ \label{fig:noise}
+\end{figure*}
+
+\subsection{Selected MuJoCo replays}
+Both full-size PPO policies docked on the selected original and mirrored
+$90^\circ$ routes in 2D and 3D. The original 3D route took 114.5\,s with
+Policy 1 and 58.4\,s with Policy 2. The mirrored route took 114.7\,s and
+59.0\,s, respectively. These examples use a shared prescribed route and
+one fixed start on each side.
+
+Under strong noise, Policy 2 docked without contact at 70.8\,s on a
+selected 3D replay (seed 820002). NMPC stalled 6.67\,m short at
+118.6\,s. A separate seed (820000)
+gave Policy 2 a dock in 2D and a wall collision in 3D. On the campus
+(Fig.~\ref{fig:campus}), a selected 217.2\,m route to Door~30 with
+$0.40\,\mathrm{m}$/$2^\circ$ noise gave a Policy 2 dock at 234.1\,s
+and an NMPC stall at 394.8\,s, 7.49\,m short of the target. The
+campus pair was selected after screening and serves as a demonstration.
+
+The Gymnasium times for the original route were 110.4\,s with
+Policy 1 and 55.4\,s with Policy 2. On the mirrored route they were
+110.4\,s and 56.0\,s. None of these reflected or original-side replays
+required forward travel. Figure~\ref{fig:noise-3d} shows frames from the
+matched noisy replay in the final presentation.
+
+\begin{figure*}[t]
+ \centering
+ \includegraphics[width=0.47\textwidth]{figures/final_deck_noise_3d_ppo.jpg}
+ \hfill
+ \includegraphics[width=0.47\textwidth]{figures/final_deck_noise_3d_nmpc.jpg}
+ \caption{Selected 3D high-noise replay frames from slide 13. Policy 2
+ docked in 70.8\,s. Maneuver NMPC stalled after 118.6\,s with the trailer
+ tail 6.67\,m from the target. These frames illustrate a matched pair.}
+ \label{fig:noise-3d}
+\end{figure*}
+
+\begin{figure}[t]
+ \centering
+ \includegraphics[width=\columnwidth]{figures/final_campus.png}
+ \caption{Isometric MuJoCo view of the full 40-door service center, with
+ 20 doors on each face. The green line shows a planned approach to Door 10.}
+ \label{fig:campus}
+\end{figure}
+
+\section{Discussion}
+The yard comparison measures complete controller configurations. Policy 2
+combines speed authority, plan-based references, and exposure to obstacle
+layouts. The time difference between PPO and NMPC also depends on the configured
+NMPC cruise target. In an earlier development check, increasing the
+NMPC cruise fraction from 0.6 to 1.0 reduced its mean time from 81.9 to
+51.9\,s, near Policy 2's 52.1\,s on those starts. This speed-matched
+check used the development layout bank. The hard-suite comparison
+retains the configured baseline.
+
+The noise sweep is specific to the simulated zero-mean perturbations,
+shared fixed-gain observer, and selected controller settings. Steering
+angle, speed and active gear remain exact. NMPC projects from the
+estimated pose at each solve, so a noisy estimate can change feasible
+or attractive corrections even when the solver converges. This is a
+plausible mechanism for slow progress. The archived runs establish the
+stall outcome and cannot isolate the cause from horizon, speed policy
+and observer tuning. The selected 3D examples also expose sensitivity to
+physical contact. A broader transfer study would compare multiple training
+seeds, fresh layouts and paired 3D rollouts with stronger state estimators
+and noise models that include bias and latency.
+
+\section{Conclusion}
+The project developed a reproducible articulated docking task in 2D,
+trained fixed- and learned-speed PPO policies, and compared them with
+maneuver NMPC. Learned-speed PPO docked faster in the open yard, NMPC
+docked more often on hard layouts, and PPO docked more often under the
+strongest tested sensor noise. Selected MuJoCo runs demonstrate route
+tracking and docking with explicit contacts, while failed transfers show
+why 2D success rates and 3D demonstrations answer different questions.

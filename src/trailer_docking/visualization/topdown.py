@@ -50,6 +50,7 @@ class TopDownView:
         *,
         title: str | None = None,
         axes: Any = None,
+        rotate_for_landscape: bool = False,
     ) -> None:
         import matplotlib.pyplot as plt
         from matplotlib.patches import Polygon, Rectangle
@@ -60,6 +61,7 @@ class TopDownView:
             dock is not None
             and dock.geometry.specification_id == "service-center-dock-v1"
         )
+        self._rotate_for_landscape = rotate_for_landscape
         self._polygon = Polygon
         if axes is None:
             self.figure, self.axes = plt.subplots(figsize=(11, 5.5))
@@ -68,7 +70,7 @@ class TopDownView:
         self.axes.set_aspect("equal", adjustable="box")
         self.axes.set_xlabel(
             "x [m]  (along service-center building)"
-            if self._service_center
+            if self._service_center or self._rotate_for_landscape
             else "x [m]  (dock frame: +x outward from the rear wall)"
         )
         self.axes.set_ylabel("y [m]")
@@ -317,13 +319,17 @@ class TopDownView:
                 min(x_bounds.minimum, -SERVICE_BUILDING_DEPTH - 1.0), x_bounds.maximum
             )
         else:
-            self.axes.set_xlim(x_bounds.minimum, x_bounds.maximum)
-            self.axes.set_ylim(y_bounds.minimum, y_bounds.maximum)
+            low = self._display_point(Point2D(x_bounds.minimum, y_bounds.minimum))
+            high = self._display_point(Point2D(x_bounds.maximum, y_bounds.maximum))
+            self.axes.set_xlim(min(low.x, high.x), max(low.x, high.x))
+            self.axes.set_ylim(min(low.y, high.y), max(low.y, high.y))
         self._limits_set = True
 
     def _display_point(self, point: Point2D) -> Point2D:
         if self._service_center:
             return Point2D(SERVICE_DOCK_X - point.y, point.x)
+        if self._rotate_for_landscape:
+            return Point2D(-point.y, point.x)
         return point
 
     def dock_point(self, x: float, y: float) -> Point2D:
@@ -331,15 +337,14 @@ class TopDownView:
 
         if self._service_center:
             return Point2D(y, SERVICE_DOCK_X - x)
+        if self._rotate_for_landscape:
+            return Point2D(y, -x)
         return Point2D(x, y)
 
     def _display_pose(self, pose: Pose2D) -> Pose2D:
-        if self._service_center:
-            return Pose2D(
-                SERVICE_DOCK_X - pose.y,
-                pose.x,
-                pose.yaw + pi / 2.0,
-            )
+        if self._service_center or self._rotate_for_landscape:
+            point = self._display_point(pose.position)
+            return Pose2D(point.x, point.y, pose.yaw + pi / 2.0)
         return pose
 
     def display_pose(self, pose: Pose2D) -> Pose2D:

@@ -95,8 +95,16 @@ class MujocoSimulator:
         self.tuning = tuning or MujocoTuning()
         self.obstacles = tuple(obstacles)
         self.xml = build_scene_xml(vehicle, dock, self.tuning, obstacles=self.obstacles)
-        self.model = mujoco.MjModel.from_xml_string(self.xml)
-        self.data = mujoco.MjData(self.model)
+        model = mujoco.MjModel.from_xml_string(self.xml)
+        self._bind(model, mujoco.MjData(model))
+        self.reset()
+
+    def _bind(
+        self, model: mujoco.MjModel, data: mujoco.MjData, prefix: str = ""
+    ) -> None:
+        self.model, self.data = model, data
+        self._prefix = prefix
+        vehicle, dock = self.vehicle, self.dock
         self._substeps = vehicle.timing.mujoco_substeps_per_control
         if not isclose(
             self.model.opt.timestep, vehicle.timing.mujoco_physics_step, rel_tol=1e-12
@@ -105,23 +113,24 @@ class MujocoSimulator:
 
         self._validate_required_names()
         self._site = {
-            name: self._id(mujoco.mjtObj.mjOBJ_SITE, name)
+            name: self._rig_id(mujoco.mjtObj.mjOBJ_SITE, name)
             for name in vehicle.mujoco.required_names.sites
         }
         joint = mujoco.mjtObj.mjOBJ_JOINT
-        self._free_qpos = int(self.model.jnt_qposadr[self._id(joint, "tractor_free")])
-        self._free_qvel = int(self.model.jnt_dofadr[self._id(joint, "tractor_free")])
+        free = self._rig_id(joint, "tractor_free")
+        self._free_qpos = int(self.model.jnt_qposadr[free])
+        self._free_qvel = int(self.model.jnt_dofadr[free])
         self._qpos = {
-            name: int(self.model.jnt_qposadr[self._id(joint, name)])
+            name: int(self.model.jnt_qposadr[self._rig_id(joint, name)])
             for name in ("hitch_yaw", "front_left_steer", "front_right_steer")
         }
         self._qvel = {
-            name: int(self.model.jnt_dofadr[self._id(joint, name)])
+            name: int(self.model.jnt_dofadr[self._rig_id(joint, name)])
             for name in ("front_left_steer", "front_right_steer")
         }
         actuator = mujoco.mjtObj.mjOBJ_ACTUATOR
         self._ctrl = {
-            name: self._id(actuator, name)
+            name: self._rig_id(actuator, name)
             for name in vehicle.mujoco.required_names.actuators
         }
         geom = mujoco.mjtObj.mjOBJ_GEOM
@@ -132,7 +141,23 @@ class MujocoSimulator:
         self._steering_target = 0.0
         self._speed_target = 0.0
         self._applied = VehicleCommand(0.0, 0.0)
-        self.reset()
+
+    @classmethod
+    def _attach(
+        cls,
+        model: mujoco.MjModel,
+        data: mujoco.MjData,
+        prefix: str,
+        vehicle: VehicleConfiguration,
+        obstacles: tuple[Obstacle, ...],
+        xml: str,
+    ) -> MujocoSimulator:
+        """Bind one rig's state and actuator access to a shared fleet model."""
+        rig = cls.__new__(cls)
+        rig.vehicle, rig.dock, rig.obstacles = vehicle, None, obstacles
+        rig.tuning, rig.xml = MujocoTuning(), xml
+        rig._bind(model, data, prefix)
+        return rig
 
     # ------------------------------------------------------------------ setup
 
@@ -141,6 +166,9 @@ class MujocoSimulator:
         if identifier < 0:
             raise MujocoModelError(f"compiled model has no {kind.name} named {name!r}")
         return identifier
+
+    def _rig_id(self, kind: Any, name: str) -> int:
+        return self._id(kind, self._prefix + name)
 
     def _validate_required_names(self) -> None:
         names = self.vehicle.mujoco.required_names
@@ -151,7 +179,7 @@ class MujocoSimulator:
             (mujoco.mjtObj.mjOBJ_ACTUATOR, names.actuators),
         ):
             for name in required:
-                self._id(kind, name)
+                self._rig_id(kind, name)
 
     # ------------------------------------------------------------ properties
 
@@ -243,6 +271,19 @@ class MujocoSimulator:
                     f" +-{mechanical} rad mechanical range"
                 )
         mujoco.mj_resetData(self.model, self.data)
+        self._place(tractor_pose, trailer_yaw, steering)
+        mujoco.mj_forward(self.model, self.data)
+        if settle > 0.0:
+            for _ in range(round(settle / self.model.opt.timestep)):
+                mujoco.mj_step(self.model, self.data)
+            self.data.time = 0.0
+            mujoco.mj_forward(self.model, self.data)
+        return self.state
+
+    def _place(
+        self, tractor_pose: Pose2D | None, trailer_yaw: float | None, steering: float
+    ) -> None:
+        """Place this rig after the owner has reset the simulation data."""
         base = self._free_qpos
         if tractor_pose is not None:
             self.data.qpos[base : base + 3] = (tractor_pose.x, tractor_pose.y, 0.0)
@@ -267,19 +308,24 @@ class MujocoSimulator:
         self._speed_target = 0.0
         self._applied = VehicleCommand(0.0, 0.0)
         self._write_controls()
-        mujoco.mj_forward(self.model, self.data)
-        if settle > 0.0:
-            for _ in range(round(settle / self.model.opt.timestep)):
-                mujoco.mj_step(self.model, self.data)
-            self.data.time = 0.0
-            mujoco.mj_forward(self.model, self.data)
-        return self.state
 
     # ------------------------------------------------------------------- step
 
     def step(self, command: VehicleCommand) -> VehicleState:
         """Advance exactly one controller period under a held command."""
 
+        steering_before = self._steering_target
+        for _ in range(self._substeps):
+            self._advance_controls(command)
+            mujoco.mj_step(self.model, self.data)
+        # mj_step integrates positions and velocities but leaves site poses,
+        # body velocities, and contacts from the start of its last substep.
+        # Recompute them so every field of the returned state is at time t.
+        mujoco.mj_forward(self.model, self.data)
+        self._finish_control_period(steering_before)
+        return self.state
+
+    def _advance_controls(self, command: VehicleCommand) -> None:
         limits = self.vehicle.limits
         rate = _clip(
             command.steering_rate,
@@ -293,28 +339,22 @@ class MujocoSimulator:
         )
         timestep = float(self.model.opt.timestep)
         speed_increment = limits.longitudinal_acceleration_abs_max * timestep
-        steering_before = self._steering_target
-        for _ in range(self._substeps):
-            self._steering_target = _clip(
-                self._steering_target + rate * timestep,
-                -limits.steering_angle_abs_max,
-                limits.steering_angle_abs_max,
-            )
-            self._speed_target += _clip(
-                speed - self._speed_target, -speed_increment, speed_increment
-            )
-            self._write_controls()
-            mujoco.mj_step(self.model, self.data)
-        # mj_step integrates positions and velocities but leaves site poses,
-        # body velocities, and contacts from the start of its last substep.
-        # Recompute them so every field of the returned state is at time t.
-        mujoco.mj_forward(self.model, self.data)
+        self._steering_target = _clip(
+            self._steering_target + rate * timestep,
+            -limits.steering_angle_abs_max,
+            limits.steering_angle_abs_max,
+        )
+        self._speed_target += _clip(
+            speed - self._speed_target, -speed_increment, speed_increment
+        )
+        self._write_controls()
+
+    def _finish_control_period(self, steering_before: float) -> None:
         self._applied = VehicleCommand(
             steering_rate=(self._steering_target - steering_before)
             / self.controller_period,
             target_speed=self._speed_target,
         )
-        return self.state
 
     def _model_start_yaw(self) -> float:
         """Tractor yaw of the model's own initial pose."""

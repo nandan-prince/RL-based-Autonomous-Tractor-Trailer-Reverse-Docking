@@ -1204,3 +1204,23 @@ the ignored `runs/improve1/scripts/`; the scenario files are the record.
   UI lists the bundles and shows the stored results.
 - **Not changed.** The compact-vehicle baseline of the proposal is still a
   separate, unfinished comparison; the ladder does not replace it.
+
+## D-037 — Shared forty-door campus and first multi-rig scene
+
+**Date:** 2026-12-11
+**Status:** implemented and smoke-tested
+
+The single-rig Gymnasium entry point uses the full-size plant, same campus
+layout and poses as MuJoCo, and Hybrid A* planned references. The assigned
+bay walls use the existing MuJoCo footprints. This resolves the discrepancy
+with the synthetic facade in the legacy 20-door Gymnasium task. The default
+campus reward and maneuver action are initial settings for environment
+development. Policy, reward, and scenario-distribution studies are pending.
+
+The fleet shares one MuJoCo clock, namespaces each rig's actuators and
+semantic frames, and stops the run on contact. Each route is planned against
+the campus and the walls of the assigned bays. The two-rig run to Doors 10
+and 30 and the three-rig run to Doors 06, 10 and 30 docked from aligned
+starts in headless smoke tests. The regression suite
+exercises forced physical contact. Yielding, conflict scheduling, mixed
+traffic, and broader controller validation remain open.

@@ -578,9 +578,7 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         if selected_path is not None and not isinstance(selected_path, ReferencePath):
             raise ValueError("options['reference_path'] must be ReferencePath")
         self.path = selected_path or self._build_path(state)
-        self._x_bounds, self._y_bounds = workspace_bounds(
-            pose, self.dock.geometry, self.settings, self.vehicle
-        )
+        self._x_bounds, self._y_bounds = self._workspace_bounds(pose)
         self._obstacle_polygons = tuple(
             tuple(obstacle.polygon()) for obstacle in self.obstacles
         )
@@ -657,6 +655,9 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         if self.render_mode == "human":
             self.render()
         return observation, self._info()
+
+    def _workspace_bounds(self, pose: Pose2D) -> tuple[Bounds1D, Bounds1D]:
+        return workspace_bounds(pose, self.dock.geometry, self.settings, self.vehicle)
 
     def _command(self, action: ActionArray) -> VehicleCommand:
         rate = float(action[0]) * self.vehicle.limits.steering_rate_abs_max
@@ -935,6 +936,10 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
     ) -> tuple[FloatArray, float, bool, bool, dict[str, Any]]:
         """Advance one controller period and evaluate all task conditions."""
 
+        command = self._command(self._validate_action(action))
+        return self._finish_step(self.simulator.step(command), command)
+
+    def _validate_action(self, action: ActionArray) -> ActionArray:
         if self._episode_ended:
             raise RuntimeError("step() called after episode end; call reset()")
         candidate = np.asarray(action, dtype=np.float32)
@@ -942,8 +947,11 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
             raise ValueError(
                 f"action must be finite, shape {self.action_space.shape}, in [-1, 1]"
             )
-        requested_command = self._command(candidate)
-        state = self.simulator.step(requested_command)
+        return candidate
+
+    def _finish_step(
+        self, state: VehicleState, requested_command: VehicleCommand
+    ) -> tuple[FloatArray, float, bool, bool, dict[str, Any]]:
         self._steps += 1
         self.tracking = self._tracking(state, self.tracking.progress)
         self._sense(state)
@@ -1000,20 +1008,23 @@ class TrailerDockingEnv(gym.Env[FloatArray, ActionArray]):
         if self.render_mode is None:
             return None
         if self._renderer is None:
-            self._renderer = DockingRenderer(
-                self.vehicle,
-                self.dock,
-                self.path,
-                cast(Literal["human", "rgb_array"], self.render_mode),
-                self._x_bounds,
-                self._y_bounds,
-                self._controller_label,
-            )
+            self._renderer = self._make_renderer()
         return self._renderer.render(
             self.state,
             self.tracking,
             self.status,
             self._last_reward,
+        )
+
+    def _make_renderer(self) -> DockingRenderer:
+        return DockingRenderer(
+            self.vehicle,
+            self.dock,
+            self.path,
+            cast(Literal["human", "rgb_array"], self.render_mode),
+            self._x_bounds,
+            self._y_bounds,
+            self._controller_label,
         )
 
     @property

@@ -10,6 +10,7 @@ Controls:
     Left / Right    increase / decrease desired steering angle
     Space           stop while holding steering
     R / Backspace   reset the episode
+    F11             toggle full screen
     Escape          close the window
 """
 
@@ -26,6 +27,7 @@ from numpy.typing import NDArray
 
 from trailer_docking.core.config import VehicleLimits
 from trailer_docking.environments import TrailerDockingEnv
+from trailer_docking.environments.campus import CampusDockingEnv
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 SCENARIOS = {
@@ -98,12 +100,25 @@ def _parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--scenario",
-        choices=tuple(SCENARIOS),
+        choices=(*SCENARIOS, "campus"),
         default="service-center",
         help="visual scenario (default: service-center)",
     )
     parser.add_argument("--variant", choices=("short", "nominal", "long"))
+    parser.add_argument(
+        "--door", type=int, help="free loading door in the 40-door campus"
+    )
+    parser.add_argument(
+        "--start-tail",
+        type=float,
+        nargs=4,
+        metavar=("X", "Y", "YAW_DEG", "HITCH_DEG"),
+        help="campus trailer-tail start in site coordinates",
+    )
     parser.add_argument("--demo", action="store_true", help="straight reverse demo")
+    parser.add_argument(
+        "--windowed", action="store_true", help="start in a desktop window"
+    )
     parser.add_argument(
         "--random-start", action="store_true", help="seeded lateral/yaw perturbation"
     )
@@ -121,24 +136,55 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.speed <= 0.0:
         raise SystemExit("--speed must be positive")
-    vehicle_path, dock_path, task_path = SCENARIOS[args.scenario]
-    env = TrailerDockingEnv(
-        vehicle_path=vehicle_path,
-        dock_path=dock_path,
-        task_path=task_path,
-        trailer_variant=args.variant,
-        action_mode="teleop",
-        render_mode="human",
-    )
+    env: TrailerDockingEnv
+    if args.scenario == "campus":
+        if args.variant is not None or args.random_start:
+            raise SystemExit("use --start-tail to vary the campus start")
+        if args.demo and args.start_tail is not None:
+            raise SystemExit("--demo uses the default aligned campus start")
+        env = CampusDockingEnv(
+            door=args.door, start_tail=args.start_tail, render_mode="human"
+        )
+        reset_options = {}
+    else:
+        if args.door is not None or args.start_tail is not None:
+            raise SystemExit("--door and --start-tail require --scenario campus")
+        vehicle_path, dock_path, task_path = SCENARIOS[args.scenario]
+        env = TrailerDockingEnv(
+            vehicle_path=vehicle_path,
+            dock_path=dock_path,
+            task_path=task_path,
+            trailer_variant=args.variant,
+            action_mode="teleop",
+            render_mode="human",
+        )
+        reset_options = {"randomize": args.random_start}
     env.set_controller_label("MANUAL KEYBOARD")
-    env.reset(seed=args.seed, options={"randomize": args.random_start})
+    env.reset(seed=args.seed, options=reset_options)
     control = KeyboardControl(env.vehicle.limits, env.simulator.controller_period)
     figure = env.figure
     if figure is None:  # pragma: no cover - human mode always creates a figure
         raise RuntimeError("human renderer did not create a figure")
-    figure.canvas.mpl_connect("key_press_event", lambda event: control.press(event.key))
-
     import matplotlib.pyplot as plt
+    from matplotlib.backend_bases import KeyEvent
+
+    figure.subplots_adjust(left=0.06, right=0.98, bottom=0.08, top=0.91)
+    manager = figure.canvas.manager
+
+    def on_key(event: KeyEvent) -> None:
+        if event.key == "f11":
+            manager.full_screen_toggle()
+        elif event.key == "escape":
+            plt.close(figure)
+        else:
+            control.press(event.key)
+
+    figure.canvas.mpl_connect("key_press_event", on_key)
+    if figure.canvas.required_interactive_framework is not None:
+        plt.show(block=False)
+        figure.canvas.flush_events()
+    if not args.windowed:
+        manager.full_screen_toggle()
 
     print(__doc__)
     ended = False
@@ -149,7 +195,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 break
             if control.reset_requested:
                 control.clear()
-                env.reset(seed=args.seed, options={"randomize": args.random_start})
+                env.reset(seed=args.seed, options=reset_options)
                 ended = False
             if not ended:
                 action = (

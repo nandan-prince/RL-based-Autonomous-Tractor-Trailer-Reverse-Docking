@@ -252,6 +252,11 @@ platforms without that event-loop restriction, the commands below can use
 
 ### 1. Drive the Gymnasium 2D environment — Available
 
+For the full 40-door campus, see the
+[Gymnasium setup and PPO entry point](src/trailer_docking/environments/README.md#set-up-the-40-door-campus-for-ppo).
+The [multi-rig MuJoCo launch instructions](docs/design/ltl-service-center.md#multi-rig-mujoco-campus)
+use the same campus map.
+
 ```bash
 .venv/bin/python -m trailer_docking.environments.viewer
 ```

@@ -249,6 +249,8 @@ class CampusServiceCenter(ServiceCenter):
 def _campus_paving(site: ET.Element, yard: CampusServiceCenter) -> None:
     p = yard.palette
     front, back = yard.yard_depth, -yard.yard_depth - yard.terminal_depth
+    # One visual surface across both faces. The shared MuJoCo ground plane
+    # provides wheel contact, and painted markings sit above this surface.
     _box(
         site,
         "campus_asphalt",
@@ -264,21 +266,6 @@ def _campus_paving(site: ET.Element, yard: CampusServiceCenter) -> None:
         p["asphalt"],
     )
     for face, edge, side in (("east", 0, 1), ("west", -yard.terminal_depth, -1)):
-        _box(
-            site,
-            f"{face}_concrete",
-            (edge + side * yard.apron_depth / 2, 0, 0.008),
-            (yard.apron_depth, yard.terminal_length + 13, 0.008),
-            p["concrete"],
-        )
-        for seam in range(8, int(yard.apron_depth), 8):
-            _box(
-                site,
-                f"{face}_seam_{seam}",
-                (edge + side * seam, 0, 0.014),
-                (0.028, yard.terminal_length + 13, 0.003),
-                "0.39 0.42 0.43 1",
-            )
         for lane_y in range(-145, 146, 9):
             _box(
                 site,
@@ -351,6 +338,8 @@ def style_campus(
     vehicle: VehicleConfiguration,
     dock: DockConfiguration,
     parked_collisions: bool,
+    *,
+    assigned_doors: tuple[int, ...] | None = None,
 ) -> None:
     """Dress the campus in a fixed display frame, separate from the live plant."""
     world = scene.find("worldbody")
@@ -399,7 +388,13 @@ def style_campus(
     )
     for door in range(1, yard.doors + 1):
         _, y, side = yard.door_frame(door)
-        _door(site if side == 1 else rear_face, yard, door, y=side * y)
+        _door(
+            site if side == 1 else rear_face,
+            yard,
+            door,
+            y=side * y,
+            active=None if assigned_doors is None else door in assigned_doors,
+        )
     for number, box in enumerate(yard.site_parked(vehicle, dock), 1):
         parent = ET.SubElement(
             site,
