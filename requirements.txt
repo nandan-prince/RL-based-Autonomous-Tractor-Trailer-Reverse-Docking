@@ -1,0 +1,16 @@
+# Pinned direct dependencies for running, evaluating and training.
+# Verified for the final report replay on Python 3.11.
+# Install:  python -m pip install -r requirements.txt
+#           python -m pip install --no-deps -e .
+# Tests and linters are extra:  python -m pip install -e ".[dev]"
+casadi==3.8.2
+gymnasium==1.4.0
+imageio==2.38.1
+imageio-ffmpeg==0.8.1
+matplotlib==3.11.2
+mujoco==3.17.0
+numpy==2.4.6
+pillow==13.0.0
+PyYAML==6.0.3
+stable-baselines3==2.9.2
+torch==2.15.0
